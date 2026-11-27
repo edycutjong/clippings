@@ -144,7 +144,11 @@ app.post("/internal/menu/open-today", async (c) => {
   const n = Number((await kv.get(K.current)) ?? 0);
   // never closes early: with an edition open and not yet due it changes nothing and says when the edition closes
   const r = await close("menu");
-  if (r.action === "rolled") return toast(c, `No. ${r.opened} is open${r.winner ? ` · “${r.winner.text}” titles it` : ""}`, "success");
+  // the tray yield is in the toast, so a mod sees a HOUSE-heavy edition (a quiet sub, no source sub set) the moment it opens
+  if (r.action === "rolled") {
+    const yieldNote = ` · ${r.tiles} tiles, ${r.houseCount} HOUSE`;
+    return toast(c, `No. ${r.opened} is open${yieldNote}${r.winner ? ` · “${r.winner.text}” titles it` : ""}`, "success");
+  }
   if (r.action === "not-due") return toast(c, `No. ${n} is open; it closes at 13:00 UTC`);
   if (r.action === "paused") return toast(c, "The presses are paused — resume first");
   return toast(c, `Close: ${r.action}`);

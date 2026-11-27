@@ -202,11 +202,15 @@ export async function runClose(d: CloseDeps, opts: { source: string; force?: boo
     }
     return { action: "busy", n };
   }
-  // re-read after the mutex: another run may have rolled between our first read and the lock
-  if (Number((await d.kv.get(K.current)) ?? 0) !== n || (await d.kv.hGet(K.close(n), "rolled"))) {
+  // re-read after the mutex: another run may have rolled, or finished stages, between our first read and the lock —
+  // the stage map this run resumes from is the one read under the lock, never the pre-lock copy
+  const fresh = await d.kv.hGetAll(K.close(n));
+  if (Number((await d.kv.get(K.current)) ?? 0) !== n || fresh.rolled) {
     await d.kv.del(K.closing(n));
     return { action: "already-rolled", n };
   }
+  for (const k of Object.keys(prog)) delete prog[k];
+  Object.assign(prog, fresh);
 
   const next = n + 1;
   const s = await d.settings();
