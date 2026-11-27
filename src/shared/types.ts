@@ -49,6 +49,8 @@ export type EditionView = {
   teaser: string[]; // up to 4 tile ids for the front-page teaser row
   credit: string; // "Tiles cut from 9 posts by 6 redditors"
   paused: boolean;
+  /** the edition is frozen for the close (crowned, not yet rolled): filing and judging are refused until the next edition */
+  closed: boolean;
   now: number;
   user: { name: string } | null;
   use: Record<string, number>; // cut tile id → times filed today (scarcity marks; never HOUSE/glue)

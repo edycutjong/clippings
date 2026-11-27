@@ -142,7 +142,7 @@ describe("filing + scoop", () => {
     const r = await fileHeadline(s.d, "a", [s.glue("YOU"), "c90"]);
     expect(r.status).toBe(422);
     expect((r.body as { code?: string }).code).toBe("blocked");
-    expect((r.body as { error?: string }).error).toContain("Swap YOU"); // the note names the clash to fix
+    expect((r.body as { error?: string }).error).toContain("Swap the YOU tile"); // the note names the clash to fix
   });
 
   it("a closed edition refuses filings (409)", async () => {
@@ -479,6 +479,25 @@ describe("moderation + share", () => {
     expect(desk).toBeTruthy();
     expect(s.reddit.appComments.at(-1)!.parent).toBe(desk);
     expect(s.reddit.appComments.length).toBeLessThanOrEqual(before + 2); // at most the desk + the share
+  });
+
+  it("read model says closed while frozen, a legacy 'pending' share reads not-posted, a failed desk creation frees its lock", async () => {
+    const s = await setup();
+    await fileHeadline(s.d, "alice", [s.cut[0]!.id, s.cut[1]!.id]);
+    await s.kv.hSet(K.shared(1), { alice: "pending" });
+    let v = await editionView(s.d, "alice", 1);
+    expect(v.closed).toBe(false);
+    expect(v.me?.shared).toBe(false); // the button stays live: the server allows the retry
+    await s.kv.hSet(K.meta(1), { deskId: "" });
+    s.reddit.fail.add("findAppComments");
+    expect((await shareLine(s.d, "alice")).status).toBe(500);
+    expect(await s.kv.get(K.deskLock(1))).toBeFalsy();
+    s.reddit.fail.delete("findAppComments");
+    expect((await shareLine(s.d, "alice")).status).toBe(200);
+    await s.kv.set(K.closed(1), "1");
+    v = await editionView(s.d, "alice", 1);
+    expect(v.closed).toBe(true);
+    expect(v.me?.pairsLeft).toBe(0);
   });
 
   it("winner flair never overwrites a flair the user chose; our own flair is updated", async () => {

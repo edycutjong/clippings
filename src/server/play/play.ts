@@ -33,9 +33,9 @@ const TX_TRIES = 3;
 const uk = (u: string) => u.toLowerCase();
 /** The 422 names the clash to fix (the tiles are already on the player's screen); unknown rules keep the generic line. */
 const COMBO_NOTE: Record<string, string> = {
-  "soft×you": "The desk won't aim a sharp word at YOU. Swap YOU or the sharp tile",
-  "self×death": "The desk won't run a line that reads as self-harm. Swap MY or the dark tile",
-  "no×death": "The desk won't run a line that reads as self-harm. Swap the dark tile",
+  "soft×you": "The desk won't aim a sharp word at someone. Swap the YOU tile or the sharp one",
+  "self×death": "The desk won't run a line that reads as self-harm. Swap the MY / I / ME tile or the dark one",
+  "no×death": "The desk won't run a line that reads as self-harm. Swap the NO tile or the dark one",
 };
 /** Per-user, per-edition keys expire with the edition (best-effort; the next write retries a failed TTL). */
 const keep = (kv: KV, key: string) => kv.expire(key, RETENTION_S).catch(() => {});
@@ -143,6 +143,7 @@ export async function editionView(
     snip: snipFor(ed.meta?.story),
     credit: ed.meta ? creditLine(ed.meta) : "",
     paused: ed.paused,
+    closed: false,
     now: d.now(),
     user: user ? { name: user } : null,
     use: {},
@@ -156,7 +157,7 @@ export async function editionView(
   };
   if (!ed.meta) return base;
   const n = ed.meta.n;
-  const [use, b, yesterday] = await Promise.all([d.kv.hGetAll(K.use(n)), board(d.kv, n), pastWinner(d.kv, n - 1)]);
+  const [use, b, yesterday, closed] = await Promise.all([d.kv.hGetAll(K.use(n)), board(d.kv, n), pastWinner(d.kv, n - 1), d.kv.get(K.closed(n))]);
   const list = eligibleOrder(b, d.modWords);
   const top: TopLine[] = list.slice(0, 3).map(({ id, hl }) => ({ id, text: hl.text, user: hl.user, scoop: hl.scoop, tiles: hl.tiles }));
   // HOUSE tiles never show a count: strip any stray field so the tray cannot mark them
@@ -186,13 +187,13 @@ export async function editionView(
       filed,
       streak,
       votedCount,
-      pairsLeft: (await d.kv.get(K.closed(n))) ? 0 : await pairsLeft(d, n, uk(user)),
+      pairsLeft: closed ? 0 : await pairsLeft(d, n, uk(user), b),
       wins: Number(ustats.wins ?? 0),
-      shared: !!shared,
+      shared: !!shared && shared !== "pending", // same predicate as shareLine: only a stored comment id means posted
     };
   }
   const columnMax = Number((await d.kv.hGet(K.meta(n), "columnMax")) ?? COLUMN_MAX);
-  return { ...base, columnMax, teaser: freshTeaser(ed.tiles, ed.teaser, use), use: cleanUse, top, filedCount: Object.keys(b.all).length, yesterday, post, me };
+  return { ...base, closed: !!closed, columnMax, teaser: freshTeaser(ed.tiles, ed.teaser, use), use: cleanUse, top, filedCount: Object.keys(b.all).length, yesterday, post, me };
 }
 
 // ---------------------------------------------------------------- filing
@@ -374,9 +375,9 @@ async function pairState(d: PlayDeps, n: number, u: string): Promise<PairState> 
 }
 
 /** Pairs this player can still be dealt today (outstanding + new, capped). Same pool as /api/pairs. */
-async function pairsLeft(d: PlayDeps, n: number, u: string): Promise<number> {
-  // a count, never the O(n²) pool (this runs on every /api/edition, QA r2)
-  const [issued, voted, ownId, b] = await Promise.all([d.kv.hGetAll(K.issued(n, u)), d.kv.hGetAll(K.voted(n, u)), d.kv.get(K.filed(n, u)), board(d.kv, n)]);
+async function pairsLeft(d: PlayDeps, n: number, u: string, known?: Board): Promise<number> {
+  // a count, never the O(n²) pool (this runs on every /api/edition, QA r2); the page's board is reused when the caller has it
+  const [issued, voted, ownId, b] = await Promise.all([d.kv.hGetAll(K.issued(n, u)), d.kv.hGetAll(K.voted(n, u)), d.kv.get(K.filed(n, u)), known ?? board(d.kv, n)]);
   const live = new Set(eligibleOrder(b, d.modWords).filter((x) => x.id !== ownId).map((x) => x.id));
   const realTotal = (live.size * (live.size - 1)) / 2;
   const isLiveReal = (key: string) => {
@@ -518,6 +519,9 @@ export async function shareLine(d: PlayDeps, user: string | null): Promise<Reply
     return fail(409, "sharing", "Posting to the thread, one moment");
   }
   try {
+    // re-read under the lock: a second tab that passed the first check while this player's post was landing stops here
+    const landed = await d.kv.hGet(K.shared(n), u);
+    if (landed && landed !== "pending") return fail(409, "shared", "Already posted to the thread");
     const deskId = await deskFor(d, n);
     if (!deskId) return fail(409, "no-desk", "The Copy desk comment isn't up yet — try again in a moment");
     const c = await d.reddit.submitComment(deskId, shareText(hl));
@@ -537,7 +541,13 @@ async function deskFor(d: PlayDeps, n: number): Promise<string | undefined> {
   if (m.deskId) return m.deskId;
   if (!m.postId) return undefined;
   if (!(await d.kv.set(K.deskLock(n), "1", { nx: true, expiration: new Date(d.now() + 30_000) }))) return undefined;
-  const deskId = await ensureDesk(d, m.postId);
+  let deskId: string;
+  try {
+    deskId = await ensureDesk(d, m.postId);
+  } catch (e) {
+    await d.kv.del(K.deskLock(n)).catch(() => {}); // a failed creation never blocks the next sharer for 30 s
+    throw e;
+  }
   await d.kv.hSet(K.meta(n), { deskId });
   d.log(`SHARE re-created the Copy desk for edition ${n}: ${deskId}`);
   return deskId;
@@ -547,13 +557,11 @@ async function deskFor(d: PlayDeps, n: number): Promise<string | undefined> {
 export async function archive(d: PlayDeps, cursor = 0): Promise<{ rows: ArchiveRow[]; next: number | null }> {
   const start = Math.max(0, Math.floor(cursor));
   const rows = await d.kv.zRange(K.morgue, start, start + 19, { by: "rank", reverse: true });
-  const deleted = await d.kv.hGetAll(K.deleted);
+  // ≤ 20 single-field lookups instead of reading the whole (append-only) deleted hash per page
+  const parsed = rows.map((r) => JSON.parse(r.member) as ArchiveRow);
+  const gone = await Promise.all(parsed.map((row) => (row.postId ? d.kv.hGet(K.deleted, row.postId) : Promise.resolve(undefined))));
   return {
-    rows: rows.map((r) => {
-      const row = JSON.parse(r.member) as ArchiveRow;
-      if (row.postId && deleted[row.postId]) row.postId = "";
-      return row;
-    }),
+    rows: parsed.map((row, i) => (gone[i] ? { ...row, postId: "" } : row)),
     next: rows.length === 20 ? start + 20 : null,
   };
 }
