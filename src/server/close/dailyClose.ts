@@ -112,6 +112,9 @@ async function cutForEdition(d: CloseDeps, n: number, next: number, s: Settings)
 
   const recentRows = await d.kv.zRange(K.recent, 0, -1, { by: "rank" });
   const recentWords = new Set(recentRows.filter((r) => r.score > next - 1 - RECENT_EDITIONS).map((r) => r.member));
+  // words older than the freshness window are dropped, so the set stays a few days of tiles (best-effort, never blocks the cut)
+  const aged = recentRows.filter((r) => r.score <= next - 1 - RECENT_EDITIONS).map((r) => r.member);
+  if (aged.length) await d.kv.zRem(K.recent, aged).catch((e) => d.log(`CLOSE recent-words trim failed: ${String(e)}`));
   const yRaw = n > 0 ? await d.kv.get(K.tiles(n)) : undefined;
   const yesterdayWords = new Set((yRaw ? (JSON.parse(yRaw) as Tile[]) : []).filter((t) => !t.glue && !t.house).map((t) => t.text.toLowerCase()));
 
