@@ -1,7 +1,7 @@
-LIVE Devvit runtime — clippings-press v0.0.9 installed in r/semalam_market_dev (dev sub), onAppUpgrade 2026-11-28 ~04:50 WIB.
+LIVE Devvit runtime — clippings-press v0.0.10 installed in r/semalam_market_dev (dev sub), onAppUpgrade 2026-11-28 ~05:00 WIB.
 LOOP-PROBE = the real play + close code on the real Devvit Redis under a throwaway key prefix (expires 1 h); Reddit READS real
 (home sub + r/Devvit source rung), Reddit WRITES stubbed: no post, comment or flair was created; probe_* users exist only in the prefix.
-v0.0.9 adds a forced watch conflict through the game's own adapter (must return null = the retry path).
+Includes a forced watch conflict through the game's own adapter (must return null = the retry path).
 Source: npx devvit logs semalam_market_dev clippings-press --since 3m
 
 CLOSE upgrade {"action":"not-due","n":1}
@@ -20,4 +20,4 @@ LOOP-PROBE (stub) would post: “PUZZLE PLAYERS” — headline by u/probe_c · 
 LOOP-PROBE close-crowns ok {"hlId":"h3","text":"PUZZLE PLAYERS","user":"probe_c","scoop":2,"chosenBy":"votes"}
 LOOP-PROBE morgue ok {"n":1,"date":"2026-11-27","text":"PUZZLE PLAYERS","user":"probe_c","postId":"t3_probe1","titled":"t3_probe4","chosenBy":"votes","srcPosts":23,"srcAuthors":23}
 LOOP-PROBE streak-carries ok {"streak":1,"y":"probe_c"}
-LOOP-PROBE done 13/13 ok in 3326 ms (prefix probe:1795815695380:, keys expire in 1 h)
+LOOP-PROBE done 13/13 ok in 3575 ms (prefix probe:1795816183218:, keys expire in 1 h)
