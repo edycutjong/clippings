@@ -79,7 +79,7 @@ export function App() {
     return () => clearInterval(id);
   }, [load, mode]);
 
-  if (failed) return <Shell><p className="empty">The press jammed. <button className="link" onClick={() => void load()}>Try again</button></p></Shell>;
+  if (failed) return <Shell><p className="empty">The press jammed, so today’s front page could not load. Nothing you filed is lost. <button className="link" onClick={() => void load()}>Try again</button></p></Shell>;
   if (!view) return <Shell><p className="empty">Setting type…</p></Shell>;
   if (!view.edition) return <Shell><Nameplate /><p className="empty">The first edition is at the printer. A moderator can open it from the subreddit menu.</p></Shell>;
 
