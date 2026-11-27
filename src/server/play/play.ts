@@ -146,7 +146,7 @@ export async function editionView(d: PlayDeps, user: string | null, postEdition:
   const [use, b, yesterday] = await Promise.all([d.kv.hGetAll(K.use(n)), board(d.kv, n), pastWinner(d.kv, n - 1)]);
   const list = eligibleOrder(b, d.modWords);
   const top: TopLine[] = list.slice(0, 3).map(({ id, hl }) => ({ id, text: hl.text, user: hl.user, scoop: hl.scoop, tiles: hl.tiles }));
-  // HOUSE tiles never show a count (a2a r02): strip any stray field so the tray cannot mark them
+  // HOUSE tiles never show a count: strip any stray field so the tray cannot mark them
   const houseIds = new Set(ed.tiles.filter((t) => t.house || t.glue).map((t) => t.id));
   const cleanUse: Record<string, number> = {};
   for (const [id, v] of Object.entries(use)) if (!houseIds.has(id)) cleanUse[id] = Number(v);

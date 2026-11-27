@@ -24,6 +24,8 @@ export function journeyStart(): void {
 
 /** Milestones: 0.5 = headline filed, 0.9 = a pair judged. `action` is a fixed label, never user text. */
 export function journeyProgress(progress: number, action: "filed" | "judged"): void {
+  // the package auto-starts a journey on progress(); only ever report inside one the player started with a tap
+  if (!started) return;
   try { safe(telemetry.progress({ progress, action })); } catch { /* telemetry off */ }
 }
 

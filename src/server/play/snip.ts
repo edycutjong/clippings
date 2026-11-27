@@ -23,7 +23,8 @@ export function snipFor(story: Story | undefined | null): Snip {
     w.some((x) => HARD.has(x) || SOFT.has(x) || VIOLENCE.has(x) || x.startsWith("u/")) ||
     !checkTitle(raw).ok ||
     /[^\x20-\x7E’‘“”–—…]/.test(raw) || // no emoji / odd glyphs: the tiles are a Latin display face
-    /https?:|www\.|\/r\//i.test(raw);
+    /https?:|www\.|\/r\//i.test(raw) ||
+    /[0-9*@$#_]/.test(raw); // digits/symbols inside words can hide a masked word ("sh1t", "f*ck") that the tokenizer would split
   if (risky || tokens.length > SNIP_MAX_WORDS || raw.length > SNIP_MAX_CHARS || tokens.length < 2) return { text: SNIP_FALLBACK, real: false };
   return { text: raw, real: true };
 }

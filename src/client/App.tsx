@@ -1,4 +1,4 @@
-// One route, card states not pages (ui.md): front → compose → filed (stamp) → vote → result; the morgue in expanded mode.
+// One route, card states, not pages: front → compose → filed (stamp) → vote → result; the morgue in expanded mode.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent } from "react";
 import { getWebViewMode, navigateTo, requestExpandedMode, showLoginPrompt } from "@devvit/web/client";
@@ -19,6 +19,7 @@ function webMode(): "inline" | "expanded" {
     return window.innerHeight > 700 ? "expanded" : "inline";
   }
 }
+let seenThisSession = false;
 const store = {
   get: (k: string) => {
     try {
@@ -102,6 +103,7 @@ export function App() {
     setScreen("compose");
   };
   const onFiled = (line: FiledLine) => {
+    journeyStart(); // a restored draft can be filed without a fresh tile tap: the journey still begins at an explicit action
     journeyProgress(0.5, "filed");
     store.set(draftKey(view), null);
     setPlaced([]);
@@ -219,12 +221,15 @@ function Front(p: {
   const ref = useRef<HTMLDivElement>(null);
   const [teaserN, setTeaserN] = useState(4);
   const [showTop, setShowTop] = useState(true);
-  const firstVisit = useMemo(() => !store.get("clip:seen"), []);
-  useEffect(() => store.set("clip:seen", "1"), []);
+  const firstVisit = useMemo(() => !seenThisSession && !store.get("clip:seen"), []);
+  useEffect(() => {
+    seenThisSession = true; // storage may be blocked in the webview: the session flag keeps the intro to once per load
+    store.set("clip:seen", "1");
+  }, []);
   const [snipping, setSnipping] = useState(() => firstVisit && !filed && !reducedMotion());
   const endSnip = useCallback(() => setSnipping(false), []);
 
-  // the measured card decides (ui.md teaser ladder): 4 teasers → 2 → collapse the top-line row. Never clip, never scroll.
+  // the measured card decides (teaser ladder): 4 teasers → 2 → collapse the top-line row. Never clip, never scroll.
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;

@@ -1,4 +1,4 @@
-/* Daylight newsprint (design.md §4). Colour carries meaning only: --before = draft (blue pencil), --after = stamp/winner. */
+/* Daylight newsprint (design tokens). Colour carries meaning only: --before = draft (blue pencil), --after = stamp/winner. */
 :root {
   --bg: #efeae0;
   --paper-hi: #f8f5ee;
@@ -74,6 +74,7 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
 .glue.sm .paper { font-size: 15px; }
 .tile.used { opacity: 0.22; cursor: default; }
 .house .paper { padding-bottom: 13px; }
+.s1.house::after { color: var(--paper-hi); }
 .house::after { content: "HOUSE"; position: absolute; right: 4px; bottom: 2px; font: 700 10px/1 var(--font-data); color: var(--ink); pointer-events: none; }
 .count { position: absolute; top: -5px; right: -5px; font: 700 10px/1 var(--font-data); color: var(--before); background: var(--stock-glossy); border: 1px solid var(--before); border-radius: 2px; padding: 1px 2px; font-variant-numeric: tabular-nums; pointer-events: none; }
 .paste { animation: paste 0.12s ease-out; }
@@ -174,7 +175,8 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
 @keyframes snipout { to { opacity: 0; visibility: hidden; } }
 /* interaction feedback (/interaction-qa P1c): hover only where a pointer exists (the inline card is touch-first, expanded mode is
    often a desktop), press on touch, focus ring everywhere. Colours stay in classes so :hover can win (no inline colour). */
-.stampbtn, .link, .back, .tabs button, .proof, button.tile, .snip { transition: transform 0.12s ease-out, background-color 0.12s, color 0.12s, border-color 0.12s, box-shadow 0.12s, filter 0.12s; }
+.stampbtn, .link, .back, .tabs button, .proof, button.tile, .snip { transition: transform 0.12s ease-out, opacity 0.12s, background-color 0.12s, color 0.12s, border-color 0.12s, box-shadow 0.12s, filter 0.12s; }
+.proof { transition: transform 0.22s ease-in, opacity 0.22s ease-in, border-color 0.12s, box-shadow 0.12s; }
 @media (hover: hover) {
   .stampbtn:not(:disabled):hover { background: var(--ink); color: var(--paper-hi); }
   .stampbtn.ghost:not(:disabled):hover { background: var(--before); color: var(--paper-hi); }
@@ -183,6 +185,7 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
   .tabs button:not([aria-selected="true"]):hover { color: var(--ink); border-bottom-color: var(--rule); }
   .proof:not(.won):not(.lost):hover { border-color: var(--ink); box-shadow: 2px 2px 0 var(--ink); transform: translate(-1px, -1px); }
   button.tile:not(.used):hover { transform: rotate(var(--r)) translateY(-2px); filter: brightness(1.05); }
+  button.tile:not(.used):active { transform: rotate(var(--r)) scale(0.94); }
   .storyline a:hover { color: var(--ink); }
 }
 .link:active, .back:active, .tabs button:active { opacity: 0.6; }

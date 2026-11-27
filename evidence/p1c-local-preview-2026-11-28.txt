@@ -1,5 +1,5 @@
 LOCAL PREVIEW — not the Devvit runtime. scripts/preview-server.ts serves dist/client over the real play + close code, in-memory fakes and the
-test fixture sub (r/kitchenmishaps fixture). Headless Chromium (Playwright python), device scale 2. Measured 2026-11-28 after P1c commit 8d0b856 + hover CSS.
+test fixture sub (r/kitchenmishaps fixture). Headless Chromium (Playwright python), device scale 2. Measured 2026-11-28 on the FINAL P1c bundle (React aliased to preact/compat, 52 KB; after the loop-QA round-1 fixes).
 overflow = .state scrollHeight − clientHeight (0 = nothing clipped, no inner scroll).
 
 Walk (first visit → teaser tap → compose-1 → compose-6 → tabs I-III → file → stamp → vote → vote-end → result):
@@ -14,3 +14,7 @@ Journeys (C1) client calls seen by the preview stub over the walk: app-ready on 
 progress 0.9 {action:"judged"}; end {complete:true} on the result card. No PII in any field. The platform drops events until the app is allowlisted (docs l.140).
 Hover/press feedback byte-diff (13 element classes, desktop pointer): 13/13 change (front CTA hover+active, teaser tile, footer link, back, story link, tab, quick glue,
 tray tile, filed primary, vote proof hover+active, skip link).
+
+Loop-QA round-1 fixes re-measured on this bundle: HOUSE slug now readable on the black stock (ink-on-black was ~1.1:1; slug is paper-coloured there). Slug contrast vs each stock:
+s0 13.95 · s1 16.9 · s2 15.11 (lowest gradient stop) · s3 12.25 · s4 10.69 (all >= 4.5:1; computed from the CSS colours, WCAG relative luminance). Journeys now only report inside a
+journey the player started with a tap (a result-card 'judge more' no longer opens a second journey); the server routes have 5 vitest cases (109 tests total).

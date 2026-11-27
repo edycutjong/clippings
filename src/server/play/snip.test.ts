@@ -12,7 +12,7 @@ describe("snipFor (M12 SnipIntro source)", () => {
     expect(snipFor(s("   "))).toEqual({ text: SNIP_FALLBACK, real: false });
   });
   it("holds the TEASER tier: SOFT, HARD, violence, handles, links, emoji → fallback", () => {
-    for (const t of ["My ficus is dead", "Damn this kettle works", "Hitler era toaster review", "Thanks u/someone for the tip", "See https://x.com/a now", "Best soup ever 🍲 today", "Bomb the old lamp"]) {
+    for (const t of ["My ficus is dead", "Damn this kettle works", "Hitler era toaster review", "Thanks u/someone for the tip", "See https://x.com/a now", "Best soup ever 🍲 today", "Bomb the old lamp", "My sh1t kettle works", "A f*ck of soup"]) {
       expect(snipFor(s(t)).real, t).toBe(false);
     }
   });
