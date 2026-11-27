@@ -1,0 +1,105 @@
+// The cut-paper vocabulary: one Tile, one CutLine renderer (front page, top line, vote, result, morgue), one Stamp.
+import type { ReactNode } from "react";
+import type { Tile } from "../shared/types.ts";
+
+const GLUE = new Set(["THE", "A", "OF", "TO", "IN", "IS", "MY", "AND", "NO", "WHY", "YOU", "!", "?"]);
+
+export function hash(s: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
+/** A small, stable tilt per tile so the column reads as hand-glued, never re-shuffled between renders. */
+const tilt = (seed: string) => `${(((hash(seed) % 7) - 3) * 0.55).toFixed(2)}deg`;
+
+export type Part = { key: string; text: string; stock?: number; glue?: boolean; house?: boolean };
+
+export const partsFromTiles = (ids: string[], byId: Map<string, Tile>): Part[] =>
+  ids.map((id, i) => {
+    const t = byId.get(id);
+    return { key: `${id}-${i}`, text: t?.text ?? "…", stock: t?.stock, glue: t?.glue, house: t?.house };
+  });
+
+/** Lines from another edition only have text: re-cut them with a stable stock per word so they still read as clippings. */
+export function partsFromText(text: string, seed: string): Part[] {
+  const tokens = text.match(/[^\s!?]+|[!?]/g) ?? [];
+  return tokens.map((w, i) => ({ key: `${seed}-${i}`, text: w, glue: GLUE.has(w), stock: hash(`${seed}:${w}`) % 5 }));
+}
+
+export function Scrap({ p, size = "sm", className = "" }: { p: Part; size?: "sm" | "md"; className?: string }) {
+  const cls = p.glue ? "glue" : `s${p.stock ?? 0}`;
+  return (
+    <span className={`tile ${size} ${cls} ${p.house ? "house" : ""} ${className}`} style={{ ["--r" as string]: tilt(p.key) }}>
+      <span className="paper">{p.text}</span>
+    </span>
+  );
+}
+
+/** The signature: a filed headline as cut paper. `one` keeps it to a single row (front-page top line). */
+export function CutLine({ parts, one, size = "sm", label }: { parts: Part[]; one?: boolean; size?: "sm" | "md"; label: string }) {
+  return (
+    <div className={`cutline ${one ? "one" : ""}`} role="img" aria-label={`headline: ${label}`}>
+      {parts.map((p) => (
+        <Scrap key={p.key} p={p} size={size} />
+      ))}
+    </div>
+  );
+}
+
+export function TileButton({
+  t,
+  count,
+  used,
+  size = "md",
+  onTap,
+  pasted,
+}: {
+  t: Tile;
+  count?: number;
+  used?: boolean;
+  size?: "sm" | "md";
+  onTap: () => void;
+  pasted?: boolean;
+}) {
+  const cls = t.glue ? "glue" : `s${t.stock ?? 0}`;
+  const label = t.glue ? `glue tile: ${t.text}` : t.house ? `house tile: ${t.text}` : `tile: ${t.text}, cut from a post${count ? `, filed ${count} times today` : ", fresh"}`;
+  return (
+    <button
+      type="button"
+      className={`tile ${size} ${cls} ${t.house ? "house" : ""} ${used ? "used" : ""} ${pasted ? "paste" : ""}`}
+      style={{ ["--r" as string]: tilt(t.id) }}
+      aria-label={label}
+      aria-disabled={used || undefined}
+      onClick={used ? undefined : onTap}
+    >
+      <span className="paper">{t.text}</span>
+      {count && !t.house && !t.glue ? <span className="count">×{count}</span> : null}
+    </button>
+  );
+}
+
+/** The only component allowed to use --after. */
+export function Stamp({ children, on }: { children: ReactNode; on: boolean }) {
+  return <span className={`stamp ${on ? "on" : "set"}`}>{children}</span>;
+}
+
+export function countdown(ms: number): string {
+  if (ms <= 0) return "closing now";
+  const h = Math.floor(ms / 3_600_000);
+  const m = Math.floor((ms % 3_600_000) / 60_000);
+  return h ? `${h}h ${String(m).padStart(2, "0")}m` : `${m}m`;
+}
+
+export const dateLabel = (ms: number) =>
+  new Date(ms).toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+
+/** Rendered width: words joined by a space, ! and ? attach (same rule as the server's column check). */
+export function lineText(texts: string[]): string {
+  let out = "";
+  for (const t of texts) out += out && t !== "!" && t !== "?" ? ` ${t}` : t;
+  return out;
+}

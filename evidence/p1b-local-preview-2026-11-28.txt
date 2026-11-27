@@ -1,0 +1,12 @@
+LOCAL PREVIEW — not the Devvit runtime. scripts/preview-server.ts serves dist/client and answers /api/* with the real
+play + close code over in-memory fakes and the test fixture sub (r/kitchenmishaps fixture, src/server/tiles/__fixtures__/sample.ts).
+Headless Chromium (Playwright), device scale 2. Walk: front → teaser tap → compose (6 tiles, every tab, 8 tiles) → file → stamp →
+vote 3 pairs → result → Post to the thread. overflow = state scrollHeight − clientHeight (0 = nothing clipped, no inner scroll).
+Measured 2026-11-28 (build after commit of this file).
+
+320x512: front 0, compose-1 0, compose-6 0, tab1 0, tab2 0, tab3 0, compose-8 0, filed 0, vote 0, vote-end 0, result 0, result-shared 0 · docWidth 320 · teasers 4 · tray tiles/page 6 · console errors 0 · meter with 8 long tiles: RUNS OVER +28 · share button after tap: POSTED TO THE THREAD ✓
+320x440: front 0, compose-1 0, compose-6 0, tab1 0, tab2 0, tab3 0, compose-8 0, filed 0, vote 0, vote-end 0, result 0, result-shared 0 · docWidth 320 · teasers 2 · tray tiles/page 4 · console errors 0 · meter with 8 long tiles: RUNS OVER +28 · share button after tap: POSTED TO THE THREAD ✓
+
+Ladders that fired (measured, not assumed): tray page 8 → 6 tiles at 320 px (the 8 widest tiles overflow the 147 px page);
+at 440 px tall the composer drops to 4 tiles per page and hides the consent line; the result card drops the footer credit, then the
+'judged' row. The real inline `tall` pixel height is still unmeasured on a phone (needs the post opened in the Reddit app).

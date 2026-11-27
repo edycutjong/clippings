@@ -79,8 +79,8 @@ async function streakOf(kv: KV, user: string, n: number): Promise<number> {
   return streakFrom(bits, n);
 }
 
-function toFiled(id: string, hl: Headline, rank: number | null, streak: number): FiledLine {
-  return { id, text: hl.text, tiles: hl.tiles, scoop: hl.scoop, order: hl.order, rank, streak };
+function toFiled(id: string, hl: Headline, rank: number | null, streak: number, shown = 0): FiledLine {
+  return { id, text: hl.text, tiles: hl.tiles, scoop: hl.scoop, order: hl.order, rank, streak, shown };
 }
 
 async function pastWinner(kv: KV, n: number): Promise<PastWinner | null> {
@@ -117,6 +117,7 @@ export async function editionView(d: PlayDeps, user: string | null, postEdition:
     post: null,
     me: null,
     columnMax: COLUMN_MAX,
+    sub: d.sub,
   };
   if (!ed.meta) return base;
   const n = ed.meta.n;
@@ -144,7 +145,8 @@ export async function editionView(d: PlayDeps, user: string | null, postEdition:
     ]);
     const streak = await streakOf(d.kv, uk(user), n);
     const raw = ownId ? b.all[ownId] : undefined;
-    const filed = raw && ownId ? toFiled(ownId, JSON.parse(raw) as Headline, rankOf(list, ownId), streak) : null;
+    const shown = ownId ? Number((await d.kv.hGet(K.votes(n), `${ownId}:n`)) ?? 0) : 0;
+    const filed = raw && ownId ? toFiled(ownId, JSON.parse(raw) as Headline, rankOf(list, ownId), streak, shown) : null;
     const others = list.filter((x) => x.id !== ownId).length;
     const realPairs = (others * (others - 1)) / 2;
     me = {
@@ -156,7 +158,8 @@ export async function editionView(d: PlayDeps, user: string | null, postEdition:
       shared: !!shared,
     };
   }
-  return { ...base, use: cleanUse, top, filedCount: Object.keys(b.all).length, yesterday, post, me };
+  const columnMax = Number((await d.kv.hGet(K.meta(n), "columnMax")) ?? COLUMN_MAX);
+  return { ...base, columnMax, use: cleanUse, top, filedCount: Object.keys(b.all).length, yesterday, post, me };
 }
 
 // ---------------------------------------------------------------- filing
@@ -271,6 +274,7 @@ export async function issuePairs(d: PlayDeps, user: string | null, want = 3): Pr
   ]);
   const list = eligibleOrder(b, d.modWords).filter((x) => x.id !== ownId);
   const text = new Map(list.map((x) => [x.id, x.hl.text]));
+  const tilesOf = new Map(list.map((x) => [x.id, x.hl.tiles]));
 
   // yesterday's finalists (top-up only, no rank effect): eligible lines of n−1 that are not yours
   const prevText = new Map<string, string>();
@@ -283,7 +287,8 @@ export async function issuePairs(d: PlayDeps, user: string | null, want = 3): Pr
     const fin = a.startsWith("f:");
     const ta = fin ? prevText.get(a) : text.get(a);
     const tc = fin ? prevText.get(c) : text.get(c);
-    return ta && tc ? { a: { id: a, text: ta }, b: { id: c, text: tc }, finalists: fin } : null;
+    if (!ta || !tc) return null;
+    return fin ? { a: { id: a, text: ta }, b: { id: c, text: tc }, finalists: true } : { a: { id: a, text: ta, tiles: tilesOf.get(a) }, b: { id: c, text: tc, tiles: tilesOf.get(c) }, finalists: false };
   };
 
   // outstanding issued-but-unvoted pairs first (never re-counted)

@@ -105,7 +105,7 @@ describe("filing + scoop", () => {
     await fileHeadline(s.d, "alice", [s.cut[0]!.id, s.cut[1]!.id]);
     const r = await fileHeadline(s.d, "Alice", [s.cut[2]!.id, s.cut[3]!.id]);
     expect(r.status).toBe(409);
-    expect(r.body.code).toBe("filed");
+    expect((r.body as { code?: string }).code).toBe("filed");
     expect(r.body.headline?.text).toBe(`${s.cut[0]!.text} ${s.cut[1]!.text}`);
     expect((await s.kv.hGetAll(K.use(1)))[s.cut[2]!.id]).toBeUndefined(); // the rejected filing inflated nothing
   });
@@ -120,7 +120,7 @@ describe("filing + scoop", () => {
     await s.kv.hSet(K.meta(1), { columnMax: "8" });
     const over = await fileHeadline(s.d, "a", [s.cut[0]!.id, s.cut[1]!.id, s.cut[2]!.id]);
     expect(over.status).toBe(422);
-    expect(over.body.code).toBe("runs-over");
+    expect((over.body as { code?: string }).code).toBe("runs-over");
   });
 
   it("blocks a harm combination (YOU + a SOFT death word) at filing", async () => {
@@ -129,7 +129,7 @@ describe("filing + scoop", () => {
     await s.kv.set(K.tiles(1), JSON.stringify([...tiles, { id: "c90", text: "DEAD", soft: true, src: "t3_x", item: "t3_x" }]));
     const r = await fileHeadline(s.d, "a", [s.glue("YOU"), "c90"]);
     expect(r.status).toBe(422);
-    expect(r.body.code).toBe("blocked");
+    expect((r.body as { code?: string }).code).toBe("blocked");
   });
 
   it("a closed edition refuses filings (409)", async () => {
@@ -137,7 +137,7 @@ describe("filing + scoop", () => {
     await s.kv.set(K.closed(1), "1");
     const r = await fileHeadline(s.d, "a", [s.cut[0]!.id, s.cut[1]!.id]);
     expect(r.status).toBe(409);
-    expect(r.body.code).toBe("closed");
+    expect((r.body as { code?: string }).code).toBe("closed");
   });
 
   it("a failure injected inside the filing transaction writes nothing; a retry files normally", async () => {

@@ -29,7 +29,7 @@ export type EditionMeta = {
 };
 
 /** A filed headline as its filer sees it (result card). scoop 0 renders "ON THE PAGE · No. {order}", never a 0. */
-export type FiledLine = { id: string; text: string; tiles: string[]; scoop: number; order: number; rank: number | null; streak: number };
+export type FiledLine = { id: string; text: string; tiles: string[]; scoop: number; order: number; rank: number | null; streak: number; shown: number };
 
 export type TopLine = { id: string; text: string; user: string; scoop: number; tiles: string[] };
 
@@ -38,7 +38,8 @@ export type PastWinner = { n: number; text: string; user: string; scoop: number;
 
 export type UserState = { filed: FiledLine | null; streak: number; votedCount: number; pairsLeft: number; wins: number; shared: boolean };
 
-export type PairView = { a: { id: string; text: string }; b: { id: string; text: string }; finalists: boolean };
+export type PairSide = { id: string; text: string; tiles?: string[] };
+export type PairView = { a: PairSide; b: PairSide; finalists: boolean };
 
 export type ArchiveRow = { n: number; date?: string; text: string; user: string; postId: string; titled: string; chosenBy: "votes" | "scoop"; srcPosts?: number; srcAuthors?: number };
 
@@ -57,4 +58,5 @@ export type EditionView = {
   post: { n: number; ranLine: PastWinner | null; crowned: PastWinner | null } | null; // set when this post is an older edition
   me: UserState | null;
   columnMax: number;
+  sub: string;
 };
