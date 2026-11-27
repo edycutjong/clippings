@@ -270,7 +270,7 @@ export async function fileHeadline(d: PlayDeps, user: string | null, tileIds: un
       if (scoop !== scoopPre) {
         hl.scoop = scoop;
         await d.kv.hSet(K.hl(n), { [hlId]: JSON.stringify(hl) });
-        await d.kv.zAdd(K.rank(n), { member: hlId, score: compositeScore(0, 0, scoop, order) });
+        await rescoreLine(d, n, hlId, hl); // from the stored counts, never a hard 0 votes over a vote that landed first
       }
       rank = rankOf(eligibleOrder(await board(d.kv, n), d.modWords), hlId);
     } catch (e) {
@@ -423,6 +423,36 @@ export async function issuePairs(d: PlayDeps, user: string | null, want = 3): Pr
 // ---------------------------------------------------------------- vote
 export type VoteBody = { topId: string | null; topChanged: boolean; rank: number | null; votedCount: number };
 
+/**
+ * Write one line's rank score from the stored vote counts. The counts are watched, so a write computed from counts that changed
+ * before it landed aborts and recomputes: whichever voter writes last writes the latest counts, and the zset cannot keep a stale
+ * score that the crown would read. A spiked/held line is never re-added.
+ */
+async function rescoreLine(d: PlayDeps, n: number, id: string, hl: Headline): Promise<void> {
+  for (let attempt = 0; attempt < TX_TRIES; attempt++) {
+    const tx = await d.kv.watch(K.votes(n));
+    try {
+      const [w, shown, spiked, held] = await Promise.all([
+        d.kv.hGet(K.votes(n), `${id}:w`),
+        d.kv.hGet(K.votes(n), `${id}:n`),
+        d.kv.hGet(K.spiked(n), id),
+        d.kv.hGet(K.held(n), id),
+      ]);
+      if (spiked || held) {
+        await tx.unwatch();
+        return;
+      }
+      await tx.multi();
+      await tx.zAdd(K.rank(n), { member: id, score: compositeScore(Number(w ?? 0), Number(shown ?? 0), hl.scoop, hl.order) });
+      if (await tx.exec()) return;
+    } catch (e) {
+      await tx.unwatch().catch(() => {});
+      throw e;
+    }
+  }
+  d.log(`VOTE rescore of ${id} lost ${TX_TRIES} races; the next vote on it re-scores`);
+}
+
 export async function castVote(d: PlayDeps, user: string | null, body: unknown): Promise<Reply<VoteBody>> {
   if (!user) return fail(401, "login", "Log in to judge the headlines");
   const { a, b, winner } = (body ?? {}) as { a?: unknown; b?: unknown; winner?: unknown };
@@ -475,12 +505,8 @@ export async function castVote(d: PlayDeps, user: string | null, body: unknown):
     const res = await tx!.exec();
     if (!res) continue;
     await keep(d.kv, K.voted(n, u));
-    // a same-line race between two voters: re-score both from the stored counts (idempotent)
-    for (const { id, hl } of rescore) {
-      const w = Number((await d.kv.hGet(K.votes(n), `${id}:w`)) ?? 0);
-      const shownN = Number((await d.kv.hGet(K.votes(n), `${id}:n`)) ?? 0);
-      await d.kv.zAdd(K.rank(n), { member: id, score: compositeScore(w, shownN, hl.scoop, hl.order) });
-    }
+    // a same-line race between two voters: re-score both from the stored counts, under a watch on the counts (convergent)
+    for (const { id, hl } of rescore) await rescoreLine(d, n, id, hl);
     const list = eligibleOrder(await board(d.kv, n), d.modWords);
     const ownId = await d.kv.get(K.filed(n, u));
     const topId = list[0]?.id ?? null;

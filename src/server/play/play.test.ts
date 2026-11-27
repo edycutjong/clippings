@@ -219,6 +219,30 @@ describe("pairs + votes", () => {
     for (const key of editionKeys(1)) expect(s.kv.ttl.get(key)).toBe(RETENTION_S);
     expect(s.kv.ttl.has(K.meta(1)) || s.kv.ttl.has(K.winner(1))).toBe(false); // the morgue and old posts still read these
   });
+  it("a vote's re-score never leaves a stale score: counts that change under it abort the write and it recomputes", async () => {
+    const s = await withLines(4);
+    const r = await issuePairs(s.d, "p0", 3);
+    if (r.status !== 200) throw new Error("no pairs");
+    const p = r.body.pairs[0]!;
+    const win = p.a.id;
+    // another voter's commit lands between this re-score's read of `w` and its write (it reads the old w, then w moves)
+    const orig = s.kv.hGet.bind(s.kv);
+    let reads = 0;
+    s.kv.hGet = async (key: string, field: string) => {
+      const v = await orig(key, field);
+      if (key === K.votes(1) && field === `${win}:w` && ++reads === 2) {
+        await s.kv.hIncrBy(K.votes(1), `${win}:w`, 1);
+        await s.kv.hIncrBy(K.votes(1), `${win}:n`, 1);
+      }
+      return v;
+    };
+    expect((await castVote(s.d, "p0", { a: p.a.id, b: p.b.id, winner: win })).status).toBe(200);
+    s.kv.hGet = orig;
+    const hl = JSON.parse((await s.kv.hGet(K.hl(1), win))!) as { scoop: number; order: number };
+    const score = (await s.kv.zRange(K.rank(1), 0, -1)).find((x) => x.member === win)!.score;
+    expect(score).toBe(compositeScore(2, 2, hl.scoop, hl.order)); // both votes, not the stale (1, 2)
+  });
+
   it("never deals your own line, never a pair you voted, outstanding pairs come back first", async () => {
     const s = await withLines(4);
     const own = (await s.kv.get(K.filed(1, "p0")))!;
