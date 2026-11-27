@@ -148,10 +148,16 @@ app.post("/internal/triggers/comment-delete", async (c) => {
 app.post("/internal/menu/open-today", async (c) => {
   const n = Number((await kv.get(K.current)) ?? 0);
   // never closes early: with an edition open and not yet due it changes nothing and says when the edition closes
-  const r = await close("menu");
+  let r: Awaited<ReturnType<typeof close>>;
+  try {
+    r = await close("menu");
+  } catch (e) {
+    // a mod gets a toast, not app.onError's JSON (the critical path already enqueued its own catch-up)
+    return toast(c, `Close failed: ${String((e as Error).message ?? e).slice(0, 80)} — a retry is queued`);
+  }
   // the tray yield is in the toast, so a mod sees a HOUSE-heavy edition (a quiet sub, no source sub set) the moment it opens
   if (r.action === "rolled") {
-    const yieldNote = ` · ${r.tiles} tiles, ${r.houseCount} HOUSE`;
+    const yieldNote = ` · ${(r.tiles ?? 0) - (r.houseCount ?? 0)} cut from Reddit, ${r.houseCount ?? 0} HOUSE`;
     return toast(c, `No. ${r.opened} is open${yieldNote}${r.winner ? ` · “${r.winner.text}” titles it` : ""}`, "success");
   }
   if (r.action === "not-due") return toast(c, `No. ${n} is open; it closes at 13:00 UTC`);

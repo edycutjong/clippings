@@ -207,16 +207,21 @@ export async function runClose(d: CloseDeps, opts: { source: string; force?: boo
   }
   // re-read after the mutex: another run may have rolled, or finished stages, between our first read and the lock —
   // the stage map this run resumes from is the one read under the lock, never the pre-lock copy
-  const fresh = await d.kv.hGetAll(K.close(n));
-  if (Number((await d.kv.get(K.current)) ?? 0) !== n || fresh.rolled) {
-    await d.kv.del(K.closing(n));
-    return { action: "already-rolled", n };
-  }
-  for (const k of Object.keys(prog)) delete prog[k];
-  Object.assign(prog, fresh);
-
   const next = n + 1;
-  const s = await d.settings();
+  let s: Settings;
+  try {
+    const fresh = await d.kv.hGetAll(K.close(n));
+    if (Number((await d.kv.get(K.current)) ?? 0) !== n || fresh.rolled) {
+      await d.kv.del(K.closing(n));
+      return { action: "already-rolled", n };
+    }
+    for (const k of Object.keys(prog)) delete prog[k];
+    Object.assign(prog, fresh);
+    s = await d.settings();
+  } catch (e) {
+    await d.kv.del(K.closing(n)).catch(() => {}); // a failed read under the lock never holds the 5-minute mutex
+    throw e;
+  }
   let criticalFailed = false;
   const overBudget = () => d.now() - t0 > STAGE_BUDGET_MS;
   const attempt = opts.attempt ?? 0;
