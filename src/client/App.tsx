@@ -154,6 +154,11 @@ export function App() {
           setNote={setNote}
           onBack={() => setScreen("front")}
           onFiled={onFiled}
+          onPressed={() => {
+            store.set(draftKey(view), null);
+            setPlaced([]);
+            void load();
+          }}
         />
       )}
       {screen === "vote" && (
@@ -367,6 +372,7 @@ function Composer(p: {
   setNote: (s: string | null) => void;
   onBack: () => void;
   onFiled: (l: FiledLine) => void;
+  onPressed: () => void;
 }) {
   const { view, placed, setPlaced } = p;
   const ed = view.edition!;
@@ -439,11 +445,15 @@ function Composer(p: {
       return;
     }
     setBusy(true);
-    const r = await api.file(placed);
+    const r = await api.file(placed, ed.n);
     setBusy(false);
     if (r.status === 200) return p.onFiled(r.body.headline);
     if (r.status === 409 && r.body.code === "filed" && r.body.headline) return p.onFiled(r.body.headline);
-    if (r.status === 409 && r.body.code === "closed") return p.setNote("The presses are running — next edition in a moment. Your tiles are kept.");
+    if (r.status === 409 && (r.body.code === "closed" || r.body.code === "stale")) {
+      // the tray belongs to an edition that went to press: drop it and fetch today's paper (fresh tiles, same screen)
+      p.setNote(r.body.code === "stale" ? "That edition went to press, so here is today’s paper. Start a fresh line." : "The presses are running. The next edition opens in a moment, with fresh tiles.");
+      return p.onPressed();
+    }
     if (r.status === 401) {
       try {
         showLoginPrompt();

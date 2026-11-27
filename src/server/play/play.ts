@@ -187,10 +187,12 @@ export async function editionView(d: PlayDeps, user: string | null, postEdition:
 // ---------------------------------------------------------------- filing
 export type FileBody = { headline: FiledLine; filedCount: number };
 
-export async function fileHeadline(d: PlayDeps, user: string | null, tileIds: unknown): Promise<Reply<FileBody>> {
+export async function fileHeadline(d: PlayDeps, user: string | null, tileIds: unknown, edition?: unknown): Promise<Reply<FileBody>> {
   if (!user) return fail(401, "login", "Log in to file your headline — your tiles are kept");
   const n = await currentN(d.kv);
   if (!n) return fail(409, "no-edition", "The first edition is still at the printer");
+  // tile ids (c0.., g0..) repeat every edition: a tray composed in another edition would file different words under this name
+  if (edition !== undefined && edition !== n) return fail(409, "stale", `That edition went to press. Today's paper is No. ${n}`);
   if (await d.kv.get(K.closed(n))) return fail(409, "closed", "This edition has gone to press — tomorrow's is coming");
   if (!Array.isArray(tileIds) || tileIds.some((x) => typeof x !== "string")) return fail(400, "bad-body", "Send the tile ids you placed");
   const ids = tileIds as string[];

@@ -100,6 +100,18 @@ describe("filing + scoop", () => {
     expect(shareText({ text: "A B", user: "x", scoop: 3, order: 7 })).toContain("SCOOP 3");
   });
 
+  it("a tray from another edition never files: tile ids repeat daily, so the edition the player composed in must match", async () => {
+    const s = await setup();
+    const ids = [s.cut[0]!.id, s.cut[1]!.id];
+    expect((await fileHeadline(s.d, "alice", ids, 1)).status).toBe(200);
+    expect((await closeDay(s)).action).toBe("rolled");
+    const stale = await fileHeadline(s.d, "bob", ids, 1); // c0/c1 exist in No. 2 too, with different words
+    expect(stale.status === 409 && stale.body.code).toBe("stale");
+    expect(await s.kv.hLen(K.byUser(2))).toBe(0);
+    expect((await fileHeadline(s.d, "bob", ids, null)).status).toBe(409); // a client that sent no edition is refused too
+    expect((await fileHeadline(s.d, "bob", ids, 2)).status).toBe(200);
+  });
+
   it("second filing → 409 with the stored line so the client renders the result card", async () => {
     const s = await setup();
     await fileHeadline(s.d, "alice", [s.cut[0]!.id, s.cut[1]!.id]);

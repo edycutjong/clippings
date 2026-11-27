@@ -17,7 +17,7 @@ const post = (body: unknown): RequestInit => ({ method: "POST", headers: { "cont
 
 export const api = {
   edition: () => call<EditionView>("/api/edition"),
-  file: (tileIds: string[]) => call<{ headline: FiledLine; filedCount: number }>("/api/file", post({ tileIds })),
+  file: (tileIds: string[], edition: number) => call<{ headline: FiledLine; filedCount: number }>("/api/file", post({ tileIds, edition })),
   pairs: (n = 3) => call<{ pairs: PairView[]; issued: number; cap: number; available: number }>(`/api/pairs?n=${n}`),
   vote: (a: string, b: string, winner: string) => call<{ topId: string | null; topChanged: boolean; rank: number | null; votedCount: number }>("/api/vote", post({ a, b, winner })),
   share: () => call<{ commentId: string }>("/api/share", post({})),

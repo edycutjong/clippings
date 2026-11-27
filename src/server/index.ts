@@ -39,9 +39,10 @@ app.get("/api/edition", async (c) => {
 });
 
 app.post("/api/file", async (c) => {
-  const body = (await c.req.json().catch(() => ({}))) as { tileIds?: unknown };
+  const body = (await c.req.json().catch(() => ({}))) as { tileIds?: unknown; edition?: unknown };
   try {
-    return reply(c, await fileHeadline(await playDeps(log), username(), body.tileIds));
+    // the edition the player composed in is required: tile ids repeat every day, so a tray from yesterday must never file today
+    return reply(c, await fileHeadline(await playDeps(log), username(), body.tileIds, body.edition ?? null));
   } catch (e) {
     log(`FILE failed (any filing that reached exec is kept; a retry lands on 409 + the result card): ${String(e)}`);
     return c.json({ error: "The press jammed — your tiles are kept, try again", code: "jammed" }, 500);
