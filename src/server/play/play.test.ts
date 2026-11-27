@@ -500,6 +500,18 @@ describe("moderation + share", () => {
     expect(v.me?.pairsLeft).toBe(0);
   });
 
+  it("share is pinned to the card's edition: a line filed yesterday still goes to yesterday's desk after the close", async () => {
+    const s = await setup();
+    await fileHeadline(s.d, "alice", [s.cut[0]!.id, s.cut[1]!.id], 1);
+    const desk1 = (await s.kv.hGet(K.meta(1), "deskId"))!;
+    expect((await closeDay(s)).action).toBe("rolled");
+    expect((await shareLine(s.d, "alice")).status).toBe(404); // no edition → today's (No. 2), where alice filed nothing
+    const r = await shareLine(s.d, "alice", 1);
+    expect(r.status).toBe(200);
+    expect(s.reddit.appComments.at(-1)!.parent).toBe(desk1);
+    expect((await shareLine(s.d, "alice", 99)).status).toBe(404); // out-of-range editions fall back to today
+  });
+
   it("winner flair never overwrites a flair the user chose; our own flair is updated", async () => {
     const kv = new FakeKV();
     const flairs = new Map<string, string>([["chooser", "Sourdough witch"]]);

@@ -58,7 +58,10 @@ app.post("/api/file", async (c) => {
 });
 app.get("/api/pairs", async (c) => reply(c, await issuePairs(d, user(c.req.header("referer")), Number(c.req.query("n") ?? 3))));
 app.post("/api/vote", async (c) => reply(c, await castVote(d, user(c.req.header("referer")), await c.req.json())));
-app.post("/api/share", async (c) => reply(c, await shareLine(d, user(c.req.header("referer")))));
+app.post("/api/share", async (c) => {
+  const body = (await c.req.json().catch(() => ({}))) as { edition?: unknown };
+  return reply(c, await shareLine(d, user(c.req.header("referer")), body.edition));
+});
 app.get("/api/archive", async (c) => c.json(await archive(d, Number(c.req.query("cursor") ?? 0))));
 app.post("/api/height", (c) => c.json({ ok: true }));
 // Journeys stub: records what the client WOULD send (the real routes are src/server/telemetry.ts); GET /__telemetry reads it back

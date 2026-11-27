@@ -693,7 +693,7 @@ function Result(p: { view: EditionView; filed: FiledLine; closesIn: string; onMo
         : "Off the page today";
   const share = async () => {
     setShareState("busy");
-    const r = await api.share();
+    const r = await api.share(view.edition!.n); // the edition this card's line was filed in, even if the close rolled since
     if (r.status === 200 || r.body.code === "shared") {
       setShareState("done");
       void p.reload();

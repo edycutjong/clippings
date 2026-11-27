@@ -20,7 +20,7 @@ export const api = {
   file: (tileIds: string[], edition: number) => call<{ headline: FiledLine; filedCount: number }>("/api/file", post({ tileIds, edition })),
   pairs: (n = 3) => call<{ pairs: PairView[]; issued: number; cap: number; available: number }>(`/api/pairs?n=${n}`),
   vote: (a: string, b: string, winner: string) => call<{ topId: string | null; topChanged: boolean; rank: number | null; votedCount: number }>("/api/vote", post({ a, b, winner })),
-  share: () => call<{ commentId: string }>("/api/share", post({})),
+  share: (edition: number) => call<{ commentId: string }>("/api/share", post({ edition })),
   archive: (cursor = 0) => call<{ rows: ArchiveRow[]; next: number | null }>(`/api/archive?cursor=${cursor}`),
   height: (h: number, w: number, mode: string) => call<{ ok: boolean }>("/api/height", post({ h, w, mode })),
 };

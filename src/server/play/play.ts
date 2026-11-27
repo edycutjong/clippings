@@ -500,9 +500,11 @@ export function shareText(hl: Pick<Headline, "text" | "user" | "scoop" | "order"
   return `Filed via Clippings: “${hl.text}” — ${stamp} · headline by u/${hl.user}`;
 }
 
-export async function shareLine(d: PlayDeps, user: string | null): Promise<Reply<{ commentId: string }>> {
+export async function shareLine(d: PlayDeps, user: string | null, edition?: unknown): Promise<Reply<{ commentId: string }>> {
   if (!user) return fail(401, "login", "Log in to post to the thread");
-  const n = await currentN(d.kv);
+  const cur = await currentN(d.kv);
+  // the card's edition (today or yesterday): a result card held open across the close still shares ITS line to ITS desk
+  const n = typeof edition === "number" && Number.isInteger(edition) && edition > 0 && edition >= cur - 1 && edition <= cur ? edition : cur;
   const u = uk(user);
   const id = await d.kv.get(K.filed(n, u));
   const raw = id ? await d.kv.hGet(K.hl(n), id) : undefined;

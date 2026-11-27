@@ -71,7 +71,10 @@ app.get("/api/pairs", async (c) => {
 
 app.post("/api/vote", async (c) => reply(c, await castVote(await playDeps(log), username(), await c.req.json().catch(() => ({})))));
 
-app.post("/api/share", async (c) => reply(c, await shareLine(await playDeps(log), username())));
+app.post("/api/share", async (c) => {
+  const body = (await c.req.json().catch(() => ({}))) as { edition?: unknown };
+  return reply(c, await shareLine(await playDeps(log), username(), body.edition));
+});
 
 app.get("/api/archive", async (c) => c.json(await archive(await playDeps(log), Number(c.req.query("cursor") ?? 0) || 0)));
 
