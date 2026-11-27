@@ -173,7 +173,7 @@ export async function runSpike(log: (l: string) => void, opts: { comments?: bool
     const pd = await redis.hGetAll("spike:postdata");
     return must(Object.values(pd).some((v) => v.includes('"edition"')), `postData=${JSON.stringify(pd)}`);
   });
-  await probe("journeys (skipped)", async () => "not probed: Journeys is cut #1 in the cut order; decided at the dated trigger");
+  await probe("journeys (routes mounted)", async () => "client + /api/telemetry/journey/* routes shipped (src/server/telemetry.ts); the platform drops events until the app is allowlisted, so receipts are not observable here");
   await probe("trigger.onPostDelete", async () => {
     const posts = Object.keys(await redis.hGetAll(K.deleted)).filter((id) => id.startsWith("t3_"));
     return posts.length ? `deleted-hash has ${posts.length} post id(s): delivered` : "no post deleted in the sub yet (delete any test post, then re-run)";
