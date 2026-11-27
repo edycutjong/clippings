@@ -267,6 +267,42 @@ describe("pairs + votes", () => {
   });
 });
 
+describe("pair pool agrees with the front page (QA r1)", () => {
+  it("alone on a quiet day after a real one: pairsLeft counts yesterday's finalists, so the Judge CTA shows", async () => {
+    const s = await setup();
+    for (let i = 0; i < 4; i++) await fileHeadline(s.d, `p${i}`, [s.cut[i]!.id, s.cut[i + 1]!.id]);
+    await closeDay(s);
+    const c2 = (JSON.parse((await s.kv.get(K.tiles(2)))!) as Tile[]).filter((x) => !x.glue && !x.house);
+    await fileHeadline(s.d, "loner", [c2[0]!.id, c2[1]!.id]);
+    const v = await editionView(s.d, "loner", null);
+    expect(v.me!.pairsLeft).toBeGreaterThan(0);
+    const r = await issuePairs(s.d, "loner", 3);
+    expect(r.status === 200 && r.body.pairs.length).toBe(Math.min(3, v.me!.pairsLeft));
+  });
+
+  it("available says whether 'Judge 3 more' has anything new; a skip is spent and never re-dealt", async () => {
+    const s = await setup();
+    for (let i = 0; i < 4; i++) await fileHeadline(s.d, `p${i}`, [s.cut[i]!.id, s.cut[i + 1]!.id]);
+    const r = await issuePairs(s.d, "p0", 3); // 3 other lines → exactly 3 real pairs
+    if (r.status !== 200) throw new Error("pairs");
+    expect(r.body.available).toBe(0);
+    const p = r.body.pairs[0]!;
+    expect((await castVote(s.d, "p0", { a: p.a.id, b: p.b.id, winner: "skip" })).status).toBe(200);
+    expect(await s.kv.hGetAll(K.votes(1))).toEqual({}); // a skip counts nothing
+    const again = await issuePairs(s.d, "p0", 3);
+    expect(again.status === 200 && again.body.pairs.some((x) => x.a.id === p.a.id && x.b.id === p.b.id)).toBe(false);
+  });
+
+  it("a retry after a crash past exec repairs the streak bit on the 409 path", async () => {
+    const s = await setup();
+    await fileHeadline(s.d, "alice", [s.cut[0]!.id, s.cut[1]!.id]);
+    await s.kv.bitfield(K.streak("alice"), "set", "u1", 1, 0); // simulate the bit lost to a crash after exec
+    const r = await fileHeadline(s.d, "alice", [s.cut[2]!.id, s.cut[3]!.id]);
+    expect(r.status).toBe(409);
+    expect(r.body.headline?.streak).toBe(1);
+  });
+});
+
 describe("the loop end to end", () => {
   it("file → vote → cron close: the winner titles tomorrow's post with a byline, the morgue lists it, flair lands", async () => {
     const s = await setup();

@@ -41,7 +41,7 @@ app.post("/api/file", async (c) => {
   try {
     return reply(c, await fileHeadline(await playDeps(log), username(), body.tileIds));
   } catch (e) {
-    log(`FILE failed before exec: ${String(e)}`);
+    log(`FILE failed (any filing that reached exec is kept; a retry lands on 409 + the result card): ${String(e)}`);
     return c.json({ error: "The press jammed — your tiles are kept, try again", code: "jammed" }, 500);
   }
 });

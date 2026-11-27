@@ -222,7 +222,7 @@ function Front(p: {
       </header>
       {view.post && (
         <p className="poststrip">
-          {view.post.ranLine ? <>This post ran as “{view.post.ranLine.text}” · </> : <>No. {view.post.n}’s post · </>}today’s paper is No. {ed.n}
+          {view.post.ranLine ? <>No. {view.post.n} ran as “{view.post.ranLine.text}”</> : <>No. {view.post.n}’s post</>} · today’s paper is No. {ed.n}
         </p>
       )}
       <div className="kicker">
@@ -245,17 +245,19 @@ function Front(p: {
       {showTop && (
         <>
           <div className="kicker">
-            <span>{filed ? "Your line, filed" : "Today’s top line"}</span>
+            <span>{filed && !(p.movedTop && top) ? "Your line, filed" : "Today’s top line"}</span>
             <small>{view.filedCount} filed</small>
           </div>
-          {filed ? (
+          {p.movedTop && top ? (
+            <CutLine parts={partsFromTiles(top.tiles, byId)} one label={top.text} />
+          ) : filed ? (
             <CutLine parts={partsFromTiles(filed.tiles, byId)} one label={filed.text} />
           ) : top ? (
             <CutLine parts={partsFromTiles(top.tiles, byId)} one label={top.text} />
           ) : (
             <p className="hint">Be the first headline today.</p>
           )}
-          {p.movedTop && <p className="pencil">your votes moved the top line</p>}
+          {p.movedTop && top && <p className="pencil">your votes moved this line to the top</p>}
         </>
       )}
       {!filed && (
@@ -468,6 +470,7 @@ function Vote({ view, onDone }: { view: EditionView; onDone: (moved: boolean) =>
   const [err, setErr] = useState<string | null>(null);
   const [roundDone, setRoundDone] = useState(false);
   const [left, setLeft] = useState(view.me?.pairsLeft ?? 0);
+  const startTop = useRef(view.top[0]?.id ?? null);
 
   const fetchRound = useCallback(async () => {
     setRoundDone(false);
@@ -479,7 +482,7 @@ function Vote({ view, onDone }: { view: EditionView; onDone: (moved: boolean) =>
       return;
     }
     setPairs(r.body.pairs);
-    setLeft(Math.max(0, r.body.cap - r.body.issued));
+    setLeft(r.body.available);
     if (!r.body.pairs.length) onDone(false);
   }, [onDone]);
   useEffect(() => void fetchRound(), [fetchRound]);
@@ -490,7 +493,7 @@ function Vote({ view, onDone }: { view: EditionView; onDone: (moved: boolean) =>
     return (
       <div className="state vote">
         <div className="kicker"><span>Round filed</span><small>{pairs.length} judged</small></div>
-        {moved && <p className="pencil big">your votes moved the top line</p>}
+        {moved && <p className="pencil big">your votes moved a new line to the top</p>}
         <div className="voteend">
           {left > 0 && <button className="stampbtn wide" onClick={() => void fetchRound()}>Judge 3 more</button>}
           <button className="stampbtn wide" onClick={() => onDone(moved)}>See your result</button>
@@ -502,7 +505,7 @@ function Vote({ view, onDone }: { view: EditionView; onDone: (moved: boolean) =>
     if (picked) return;
     setPicked(winner);
     const r = await api.vote(pair.a.id, pair.b.id, winner);
-    if (r.status === 200 && r.body.topChanged) setMoved(true);
+    if (r.status === 200) setMoved(r.body.topId !== startTop.current);
     if (r.status !== 200 && r.status !== 409) setErr(r.body.error ?? "That vote didn't land");
     setTimeout(() => {
       setPicked(null);
@@ -539,7 +542,16 @@ function Vote({ view, onDone }: { view: EditionView; onDone: (moved: boolean) =>
         {side(pair.b)}
       </div>
       {err && <p className="consent">{err}</p>}
-      <button className="link skip" onClick={() => (i + 1 >= pairs.length ? setRoundDone(true) : setI(i + 1))}>Skip this pair</button>
+      <button
+        className="link skip"
+        onClick={() => {
+          void api.vote(pair.a.id, pair.b.id, "skip");
+          if (i + 1 >= pairs.length) setRoundDone(true);
+          else setI(i + 1);
+        }}
+      >
+        Skip this pair
+      </button>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 // The daily loop the webview talks to: read today's paper, file a headline (scoop), vote pairs, share, the morgue,
 // the mod spike. Pure over the two ports (KV + RedditPort) so every rule is unit-tested with in-memory fakes.
-import type { KV, RedditPort } from "../ports.ts";
+import type { KV, RedditPort, TxLike } from "../ports.ts";
 import { K } from "../state/keys.ts";
 import { eligible, readEdition, type Headline } from "../close/dailyClose.ts";
 import { flairText } from "../close/titles.ts";
@@ -147,13 +147,11 @@ export async function editionView(d: PlayDeps, user: string | null, postEdition:
     const raw = ownId ? b.all[ownId] : undefined;
     const shown = ownId ? Number((await d.kv.hGet(K.votes(n), `${ownId}:n`)) ?? 0) : 0;
     const filed = raw && ownId ? toFiled(ownId, JSON.parse(raw) as Headline, rankOf(list, ownId), streak, shown) : null;
-    const others = list.filter((x) => x.id !== ownId).length;
-    const realPairs = (others * (others - 1)) / 2;
     me = {
       filed,
       streak,
       votedCount,
-      pairsLeft: Math.max(0, Math.min(PAIR_CAP - issuedCount, realPairs - votedCount)),
+      pairsLeft: (await d.kv.get(K.closed(n))) ? 0 : await pairsLeft(d, n, uk(user)),
       wins: Number(ustats.wins ?? 0),
       shared: !!shared,
     };
@@ -195,15 +193,18 @@ export async function fileHeadline(d: PlayDeps, user: string | null, tileIds: un
   const fk = K.filed(n, uk(user));
   for (let attempt = 0; attempt < TX_TRIES; attempt++) {
     // (2) watch the freeze flag and THIS user's key only — two different filers never abort each other
-    const tx = await d.kv.watch(K.closed(n), fk);
+    let tx: TxLike | undefined;
+    try {
+    tx = await d.kv.watch(K.closed(n), fk);
     if (await d.kv.get(K.closed(n))) {
-      await tx.unwatch();
+      await tx!.unwatch();
       return fail(409, "closed", "This edition has gone to press — tomorrow's is coming");
     }
     const existing = await d.kv.get(fk);
     if (existing) {
-      await tx.unwatch();
+      await tx!.unwatch();
       const raw = await d.kv.hGet(K.hl(n), existing);
+      await d.kv.bitfield(K.streak(uk(user)), "set", "u1", n, 1).catch(() => [0]); // repair a bit lost to a crash after exec
       const prev = raw ? toFiled(existing, JSON.parse(raw) as Headline, null, await streakOf(d.kv, uk(user), n)) : undefined;
       return fail<FileBody>(409, "filed", "You've filed today's headline", prev ? { headline: prev } : {});
     }
@@ -211,26 +212,37 @@ export async function fileHeadline(d: PlayDeps, user: string | null, tileIds: un
     let scoopPre = 0;
     for (const id of scoopIds) if (Number((await d.kv.hGet(K.use(n), id)) ?? 0) === 0) scoopPre++;
     const hl: Headline = { tiles: ids, text, user, at: d.now(), order, scoop: scoopPre };
-    await tx.multi();
-    await tx.set(fk, hlId);
-    await tx.hSet(K.byUser(n), { [uk(user)]: hlId });
-    await tx.hSet(K.hl(n), { [hlId]: JSON.stringify(hl) });
-    for (const id of scoopIds) await tx.hIncrBy(K.use(n), id, 1);
-    await tx.zAdd(K.rank(n), { member: hlId, score: compositeScore(0, 0, scoopPre, order) });
-    const res = await tx.exec();
+    await tx!.multi();
+    await tx!.set(fk, hlId);
+    await tx!.hSet(K.byUser(n), { [uk(user)]: hlId });
+    await tx!.hSet(K.hl(n), { [hlId]: JSON.stringify(hl) });
+    for (const id of scoopIds) await tx!.hIncrBy(K.use(n), id, 1);
+    await tx!.zAdd(K.rank(n), { member: hlId, score: compositeScore(0, 0, scoopPre, order) });
+    const res = await tx!.exec();
     if (!res) continue; // froze or double-submitted: nothing was written, re-check
     // (7) the true scoop = hIncrBy results equal to 1 (atomic per tile); correct a same-tile race
     const incr = res.slice(3, 3 + scoopIds.length).map(Number);
     const scoop = incr.filter((v) => v === 1).length;
-    if (scoop !== scoopPre) {
+    // (8) after exec the filing is kept; everything below is best-effort and never turns a kept filing into an error
+    let rank: number | null = null;
+    try {
+      if (scoop !== scoopPre) {
+        hl.scoop = scoop;
+        await d.kv.hSet(K.hl(n), { [hlId]: JSON.stringify(hl) });
+        await d.kv.zAdd(K.rank(n), { member: hlId, score: compositeScore(0, 0, scoop, order) });
+      }
+      rank = rankOf(eligibleOrder(await board(d.kv, n), d.modWords), hlId);
+    } catch (e) {
       hl.scoop = scoop;
-      await d.kv.hSet(K.hl(n), { [hlId]: JSON.stringify(hl) });
-      await d.kv.zAdd(K.rank(n), { member: hlId, score: compositeScore(0, 0, scoop, order) });
+      d.log(`FILE after-exec scoop/rank failed (filing kept): ${String(e)}`);
     }
-    // (8) after exec the filing is kept; everything below is best-effort
     const after = await afterFiling(d, n, user, hl, meta.postId);
-    const list = eligibleOrder(await board(d.kv, n), d.modWords);
-    return ok({ headline: toFiled(hlId, hl, rankOf(list, hlId), after.streak), filedCount: after.filedCount });
+    return ok({ headline: toFiled(hlId, hl, rank, after.streak), filedCount: after.filedCount });
+    } catch (e) {
+      // a throw between watch and exec never leaves the watch open (every exit unwatches)
+      await tx?.unwatch().catch(() => {});
+      throw e;
+    }
   }
   return fail(409, "busy", "The press is busy — try again in a moment");
 }
@@ -258,13 +270,16 @@ async function afterFiling(d: PlayDeps, n: number, user: string, hl: Headline, p
 }
 
 // ---------------------------------------------------------------- pairs
-export type PairsBody = { pairs: PairView[]; issued: number; cap: number };
+export type PairsBody = { pairs: PairView[]; issued: number; cap: number; available: number };
 
-export async function issuePairs(d: PlayDeps, user: string | null, want = 3): Promise<Reply<PairsBody>> {
-  if (!user) return fail(401, "login", "Log in to judge the headlines");
-  const n = await currentN(d.kv);
-  if (!n || (await d.kv.get(K.closed(n)))) return ok({ pairs: [], issued: 0, cap: PAIR_CAP });
-  const u = uk(user);
+type PairState = { out: PairView[]; pool: string[]; count: number; view: (key: string) => PairView | null };
+
+/**
+ * The one pair pool both /api/pairs and the front page's `pairsLeft` read, so the CTA never disagrees with the server:
+ * outstanding issued-but-unvoted pairs, then unissued real pairs (least-shown first, seeded tie-break), then — only when
+ * fewer than 3 real pairs exist — yesterday's finalists (`f:` ids, no rank effect).
+ */
+async function pairState(d: PlayDeps, n: number, u: string): Promise<PairState> {
   const [issued, voted, ownId, b, votes] = await Promise.all([
     d.kv.hGetAll(K.issued(n, u)),
     d.kv.hGetAll(K.voted(n, u)),
@@ -275,8 +290,6 @@ export async function issuePairs(d: PlayDeps, user: string | null, want = 3): Pr
   const list = eligibleOrder(b, d.modWords).filter((x) => x.id !== ownId);
   const text = new Map(list.map((x) => [x.id, x.hl.text]));
   const tilesOf = new Map(list.map((x) => [x.id, x.hl.tiles]));
-
-  // yesterday's finalists (top-up only, no rank effect): eligible lines of n−1 that are not yours
   const prevText = new Map<string, string>();
   if (n > 1) {
     const pb = await board(d.kv, n - 1);
@@ -288,19 +301,16 @@ export async function issuePairs(d: PlayDeps, user: string | null, want = 3): Pr
     const ta = fin ? prevText.get(a) : text.get(a);
     const tc = fin ? prevText.get(c) : text.get(c);
     if (!ta || !tc) return null;
-    return fin ? { a: { id: a, text: ta }, b: { id: c, text: tc }, finalists: true } : { a: { id: a, text: ta, tiles: tilesOf.get(a) }, b: { id: c, text: tc, tiles: tilesOf.get(c) }, finalists: false };
+    return fin
+      ? { a: { id: a, text: ta }, b: { id: c, text: tc }, finalists: true }
+      : { a: { id: a, text: ta, tiles: tilesOf.get(a) }, b: { id: c, text: tc, tiles: tilesOf.get(c) }, finalists: false };
   };
-
-  // outstanding issued-but-unvoted pairs first (never re-counted)
   const out: PairView[] = [];
   for (const key of Object.keys(issued)) {
     if (voted[key]) continue;
     const v = view(key);
     if (v) out.push(v);
   }
-  let count = Object.keys(issued).length;
-  if (out.length >= want) return ok({ pairs: out.slice(0, want), issued: count, cap: PAIR_CAP });
-
   const shown = (id: string) => Number(votes[`${id}:n`] ?? 0);
   const rnd = mulberry32(fnv1a(`${d.sub}:${n}:${u}`));
   const real: { key: string; s: number; r: number }[] = [];
@@ -309,24 +319,45 @@ export async function issuePairs(d: PlayDeps, user: string | null, want = 3): Pr
       const key = pairKey(list[i]!.id, list[j]!.id);
       if (!issued[key] && !voted[key]) real.push({ key, s: shown(list[i]!.id) + shown(list[j]!.id), r: rnd() });
     }
-  real.sort((x, y) => x.s - y.s || x.r - y.r); // least-shown first, seeded tie-break
+  real.sort((x, y) => x.s - y.s || x.r - y.r);
+  const realTotal = (list.length * (list.length - 1)) / 2;
   const fin: string[] = [];
   const fids = [...prevText.keys()];
-  for (let i = 0; i < fids.length; i++)
-    for (let j = i + 1; j < fids.length; j++) {
-      const key = pairKey(fids[i]!, fids[j]!);
-      if (!issued[key] && !voted[key]) fin.push(key);
-    }
-  const pool = [...real.map((x) => x.key), ...(out.length + real.length < 3 ? fin : [])];
-  if (pool.length && count >= PAIR_CAP && out.length === 0) return fail(403, "cap", `You've judged ${PAIR_CAP} pairs today — that's the desk's limit`);
-  const take = pool.slice(0, Math.max(0, Math.min(want - out.length, PAIR_CAP - count)));
+  if (realTotal < 3)
+    for (let i = 0; i < fids.length; i++)
+      for (let j = i + 1; j < fids.length; j++) {
+        const key = pairKey(fids[i]!, fids[j]!);
+        if (!issued[key] && !voted[key]) fin.push(key);
+      }
+  return { out, pool: [...real.map((x) => x.key), ...fin], count: Object.keys(issued).length, view };
+}
+
+/** Pairs this player can still be dealt today (outstanding + new, capped). Same pool as /api/pairs. */
+async function pairsLeft(d: PlayDeps, n: number, u: string): Promise<number> {
+  const st = await pairState(d, n, u);
+  return st.out.length + Math.min(st.pool.length, Math.max(0, PAIR_CAP - st.count));
+}
+
+export async function issuePairs(d: PlayDeps, user: string | null, want = 3): Promise<Reply<PairsBody>> {
+  if (!user) return fail(401, "login", "Log in to judge the headlines");
+  const n = await currentN(d.kv);
+  if (!n || (await d.kv.get(K.closed(n)))) return ok({ pairs: [], issued: 0, cap: PAIR_CAP, available: 0 });
+  const u = uk(user);
+  const st = await pairState(d, n, u);
+  const out = st.out.slice(0, want);
+  let count = st.count;
+  const room = Math.max(0, PAIR_CAP - count);
+  // cap rule (decided P1b): new pairs are clamped to the 6-per-edition cap; a request when the cap is already spent → 403
+  if (out.length === 0 && st.pool.length && room === 0) return fail(403, "cap", `You've judged ${PAIR_CAP} pairs today — that's the desk's limit`);
+  const take = st.pool.slice(0, Math.max(0, Math.min(want - out.length, room)));
   if (take.length) await d.kv.hSet(K.issued(n, u), Object.fromEntries(take.map((k) => [k, "1"])));
   count += take.length;
   for (const key of take) {
-    const v = view(key);
+    const v = st.view(key);
     if (v) out.push(v);
   }
-  return ok({ pairs: out, issued: count, cap: PAIR_CAP });
+  const available = Math.min(st.pool.length - take.length, Math.max(0, PAIR_CAP - count));
+  return ok({ pairs: out, issued: count, cap: PAIR_CAP, available });
 }
 
 // ---------------------------------------------------------------- vote
@@ -335,28 +366,31 @@ export type VoteBody = { topId: string | null; topChanged: boolean; rank: number
 export async function castVote(d: PlayDeps, user: string | null, body: unknown): Promise<Reply<VoteBody>> {
   if (!user) return fail(401, "login", "Log in to judge the headlines");
   const { a, b, winner } = (body ?? {}) as { a?: unknown; b?: unknown; winner?: unknown };
-  if (typeof a !== "string" || typeof b !== "string" || a === b || (winner !== a && winner !== b)) return fail(400, "bad-body", "Pick one of the two lines");
+  if (typeof a !== "string" || typeof b !== "string" || a === b || (winner !== a && winner !== b && winner !== "skip")) return fail(400, "bad-body", "Pick one of the two lines");
   const n = await currentN(d.kv);
   const u = uk(user);
   const key = pairKey(a, b);
   if (!(await d.kv.hGet(K.issued(n, u), key))) return fail(403, "not-issued", "That pair wasn't dealt to you");
-  const finalist = a.startsWith("f:");
+  // a finalists pair or a skip only marks the pair as seen: no count, no rank (a skip is spent, never re-dealt)
+  const finalist = a.startsWith("f:") || winner === "skip";
   const before = eligibleOrder(await board(d.kv, n), d.modWords)[0]?.id ?? null;
   const loser = winner === a ? b : a;
   for (let attempt = 0; attempt < TX_TRIES; attempt++) {
-    const tx = await d.kv.watch(K.closed(n), K.voted(n, u));
+    let tx: TxLike | undefined;
+    try {
+    tx = await d.kv.watch(K.closed(n), K.voted(n, u));
     if (await d.kv.get(K.closed(n))) {
-      await tx.unwatch();
+      await tx!.unwatch();
       return fail(409, "closed", "This edition has gone to press");
     }
     if (await d.kv.hGet(K.voted(n, u), key)) {
-      await tx.unwatch();
+      await tx!.unwatch();
       return fail(409, "voted", "You've judged this pair");
     }
     let rescore: { id: string; hl: Headline }[] = [];
     if (finalist) {
-      await tx.multi();
-      await tx.hSet(K.voted(n, u), { [key]: "1" });
+      await tx!.multi();
+      await tx!.hSet(K.voted(n, u), { [key]: "1" });
     } else {
       const read = async (id: string) => ({
         w: Number((await d.kv.hGet(K.votes(n), `${id}:w`)) ?? 0),
@@ -366,19 +400,19 @@ export async function castVote(d: PlayDeps, user: string | null, body: unknown):
       const [rw, rl] = [await read(winner as string), await read(loser)];
       const [spiked, held] = await Promise.all([d.kv.hGetAll(K.spiked(n)), d.kv.hGetAll(K.held(n))]);
       const live = (id: string) => !spiked[id] && !held[id];
-      await tx.multi();
-      await tx.hSet(K.voted(n, u), { [key]: "1" });
-      await tx.hIncrBy(K.votes(n), `${winner as string}:w`, 1);
-      await tx.hIncrBy(K.votes(n), `${winner as string}:n`, 1);
-      await tx.hIncrBy(K.votes(n), `${loser}:n`, 1);
+      await tx!.multi();
+      await tx!.hSet(K.voted(n, u), { [key]: "1" });
+      await tx!.hIncrBy(K.votes(n), `${winner as string}:w`, 1);
+      await tx!.hIncrBy(K.votes(n), `${winner as string}:n`, 1);
+      await tx!.hIncrBy(K.votes(n), `${loser}:n`, 1);
       // a spiked/held line is never re-added to the rank by a vote
-      if (rw.hl && live(winner as string)) await tx.zAdd(K.rank(n), { member: winner as string, score: compositeScore(rw.w + 1, rw.n + 1, rw.hl.scoop, rw.hl.order) });
-      if (rl.hl && live(loser)) await tx.zAdd(K.rank(n), { member: loser, score: compositeScore(rl.w, rl.n + 1, rl.hl.scoop, rl.hl.order) });
+      if (rw.hl && live(winner as string)) await tx!.zAdd(K.rank(n), { member: winner as string, score: compositeScore(rw.w + 1, rw.n + 1, rw.hl.scoop, rw.hl.order) });
+      if (rl.hl && live(loser)) await tx!.zAdd(K.rank(n), { member: loser, score: compositeScore(rl.w, rl.n + 1, rl.hl.scoop, rl.hl.order) });
       rescore = [rw.hl && live(winner as string) ? { id: winner as string, hl: rw.hl } : null, rl.hl && live(loser) ? { id: loser, hl: rl.hl } : null].filter(
         (x): x is { id: string; hl: Headline } => !!x,
       );
     }
-    const res = await tx.exec();
+    const res = await tx!.exec();
     if (!res) continue;
     // a same-line race between two voters: re-score both from the stored counts (idempotent)
     for (const { id, hl } of rescore) {
@@ -390,6 +424,11 @@ export async function castVote(d: PlayDeps, user: string | null, body: unknown):
     const ownId = await d.kv.get(K.filed(n, u));
     const topId = list[0]?.id ?? null;
     return ok({ topId, topChanged: topId !== before, rank: ownId ? rankOf(list, ownId) : null, votedCount: await d.kv.hLen(K.voted(n, u)) });
+    } catch (e) {
+      // a throw between watch and exec never leaves the watch open (every exit unwatches)
+      await tx?.unwatch().catch(() => {});
+      throw e;
+    }
   }
   return fail(409, "busy", "The desk is busy — try that vote again");
 }

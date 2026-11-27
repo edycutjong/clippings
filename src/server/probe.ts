@@ -100,6 +100,13 @@ export async function runLoopProbe(base: KV, reddit: RedditPort, sub: string, lo
     const f3 = await fileHeadline(d, "probe_c", [cut[3]!.id, cut[4]!.id]);
     const again = await fileHeadline(d, "probe_a", [cut[5]!.id, cut[4]!.id]);
     check("second-filing-409", again.status === 409 && (again.body as { code?: string }).code === "filed", again.status);
+    // a watch conflict through the same adapter the game uses must come back as null (the retry path), never a throw
+    const ctx = await kv.watch("conflict");
+    await kv.set("conflict", "other-writer");
+    await ctx.multi();
+    await ctx.set("conflict", "mine");
+    const cres = await ctx.exec();
+    check("watch-conflict→null (retry path)", cres === null && (await kv.get("conflict")) === "other-writer", cres);
     const v = await editionView(d, "probe_d", null);
     check("use-counts", v.use[cut[1]!.id] === 2 && v.use[cut[0]!.id] === 1 && v.filedCount === 3, v.use);
     const pr = await issuePairs(d, "probe_d", 3);
