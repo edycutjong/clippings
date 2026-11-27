@@ -384,9 +384,10 @@ export async function readEdition(kv: KV): Promise<{ meta: EditionMeta | null; t
   const n = Number((await kv.get(K.current)) ?? 0);
   const paused = !!(await kv.get(K.paused));
   if (!n) return { meta: null, tiles: [], teaser: [], paused };
-  const [m, rawTiles, deleted] = await Promise.all([kv.hGetAll(K.meta(n)), kv.get(K.tiles(n)), kv.hGetAll(K.deleted)]);
+  const [m, rawTiles] = await Promise.all([kv.hGetAll(K.meta(n)), kv.get(K.tiles(n))]);
   let story: Story | undefined = m.story ? JSON.parse(m.story) : undefined;
-  if (story && deleted[story.postId]) story = undefined; // a deleted story post falls back at read time
+  // a deleted story post falls back at read time (one field read: the deleted hash grows with the sub, never read whole here)
+  if (story && (await kv.hGet(K.deleted, story.postId))) story = undefined;
   const meta: EditionMeta = {
     n,
     postId: m.postId,

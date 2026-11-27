@@ -123,8 +123,13 @@ async function pastWinner(kv: KV, n: number): Promise<PastWinner | null> {
 }
 
 // ---------------------------------------------------------------- read model
-export async function editionView(d: PlayDeps, user: string | null, postEdition: number | null): Promise<EditionView> {
-  const ed = await readEdition(d.kv);
+export async function editionView(
+  d: PlayDeps,
+  user: string | null,
+  postEdition: number | null,
+  pre?: Awaited<ReturnType<typeof readEdition>>,
+): Promise<EditionView> {
+  const ed = pre ?? (await readEdition(d.kv));
   const base: EditionView = {
     edition: ed.meta,
     tiles: ed.tiles,

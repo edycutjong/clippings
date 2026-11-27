@@ -13,6 +13,11 @@ import { runLoopProbe } from "./probe.ts";
 import { mountTelemetry } from "./telemetry.ts";
 
 const app = new Hono();
+// any uncaught route error answers JSON the webview understands (code "jammed"), never Hono's plain-text 500
+app.onError((e, c) => {
+  log(`ROUTE ${c.req.method} ${c.req.path} failed: ${String((e as Error).stack ?? e).slice(0, 300)}`);
+  return c.json({ error: "The press jammed — try again", code: "jammed" }, 500);
+});
 const log = (line: string) => console.log(line);
 mountTelemetry(app, log);
 const toast = (c: HonoContext, text: string, appearance: "success" | "neutral" = "neutral") => c.json({ showToast: { text, appearance } });
@@ -28,14 +33,19 @@ const postEdition = () => {
 app.get("/api/edition", async (c) => {
   const d = await playDeps(log);
   const ed = await readEdition(kv);
-  // a visitor after closesAt while the edition has not rolled enqueues ONE catch-up close (deduped per edition)
+  // a visitor after closesAt while the edition has not rolled enqueues ONE catch-up close (deduped per edition).
+  // Best-effort: a scheduler error is logged and never blanks the front page.
   if (ed.meta?.closesAt && Date.now() > ed.meta.closesAt && !ed.paused) {
     const n = ed.meta.n;
-    if (await kv.set(K.catchup(n), "1", { nx: true, expiration: new Date(Date.now() + 600_000) })) {
-      await closeDeps(log).jobs.enqueueCatchup(new Date(Date.now() + 1_000), { n, attempt: 0 });
+    try {
+      if (await kv.set(K.catchup(n), "1", { nx: true, expiration: new Date(Date.now() + 600_000) })) {
+        await closeDeps(log).jobs.enqueueCatchup(new Date(Date.now() + 1_000), { n, attempt: 0 });
+      }
+    } catch (e) {
+      log(`CATCHUP enqueue from a visit failed (page served anyway): ${String(e)}`);
     }
   }
-  return c.json(await editionView(d, username(), postEdition()));
+  return c.json(await editionView(d, username(), postEdition(), ed));
 });
 
 app.post("/api/file", async (c) => {
@@ -64,7 +74,8 @@ app.post("/api/height", async (c) => {
   // P1a spike: the real pixel height of the inline `tall` webview, reported by the client (no user data)
   const body = (await c.req.json().catch(() => ({}))) as { h?: number; w?: number; mode?: string };
   const mode = body.mode === "expanded" ? "expanded" : "inline";
-  if (typeof body.h === "number" && typeof body.w === "number" && body.w > 0 && body.w < 4000 && body.h > 0 && body.h < 4000) {
+  // developer probe: written only in playtest subs, never in a sub players or judges use
+  if (isDevSub() && typeof body.h === "number" && typeof body.w === "number" && body.w > 0 && body.w < 4000 && body.h > 0 && body.h < 4000) {
     await kv.hSet("spike:height", { [`${mode}:${Math.round(body.w)}`]: String(Math.round(body.h)) });
     // postData read-back: the custom post's postData as the webview context sees it (shape only)
     if (context.postData !== undefined && context.postData !== null) {
@@ -97,7 +108,7 @@ app.post("/internal/scheduler/close-catchup", async (c) => {
 
 // ---------- triggers ----------
 app.post("/internal/triggers/app-install", async (c) => {
-  await close("install");
+  await close("install").catch((e) => log(`CLOSE install failed (the mod menu "open today's edition now" retries): ${String(e)}`));
   // headless evidence: the platform spike runs once on install (no throwaway comments) and logs SPIKE lines for `devvit logs`
   if (isDevSub()) await runSpike(log, { comments: false }).catch((e) => log(`SPIKE install-run failed: ${String(e)}`));
   return c.json({ status: "ok" });
