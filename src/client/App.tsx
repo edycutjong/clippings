@@ -371,7 +371,7 @@ function Composer(p: {
   const rootRef = useRef<HTMLDivElement>(null);
   const [short, setShort] = useState(false);
   const pages = Math.max(1, Math.ceil(cut.length / perPage));
-  const tabs = [...Array.from({ length: pages }, (_, i) => ["I", "II", "III", "IV", "V"][i] ?? String(i + 1)), "Type case"];
+  const tabs = [...Array.from({ length: pages }, (_, i) => ["I", "II", "III", "IV", "V"][i] ?? String(i + 1)), "Type"];
   const isCase = tab === pages;
   const pageTiles = isCase ? glue : cut.slice(tab * perPage, tab * perPage + perPage);
 
@@ -741,7 +741,7 @@ function How({ onBack }: { onBack: () => void }) {
       </div>
       <ol className="howlist">
         <li><b>Today’s tiles are cut from this subreddit.</b> Every day at 13:00 UTC the press cuts 24 words from the sub’s own recent posts and comments, after a blocklist.</li>
-        <li><b>Set one headline.</b> Tap tiles into the column, add glue words, file it. One line per person per edition.</li>
+        <li><b>Set one headline.</b> Tap tiles into the column, add glue words, file it. The meter (24/36 col.) is how wide your line may run. One line per person per edition.</li>
         <li><b>Scoop.</b> Each community tile nobody filed before you today scores 1. The small ×3 marks show what’s already been used.</li>
         <li><b>Judge.</b> Pick which of two lines runs. The top line at the close becomes the title of tomorrow’s post, with a byline.</li>
         <li><b>House tiles</b> fill thin days and don’t score.</li>
