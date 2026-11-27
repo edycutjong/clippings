@@ -533,6 +533,10 @@ function Vote({ view, onDone }: { view: EditionView; onDone: (moved: boolean) =>
 
   const [judged, setJudged] = useState(0);
   const votedOn = useRef(new Set<string>());
+  // a ref, not state: two taps in one frame both read `picked === null`, so the guard must be synchronous
+  const inFlight = useRef(false);
+  const advanceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(advanceTimer.current), []);
   const done = useRef(onDone);
   done.current = onDone;
   const ownId = view.me?.filed?.id ?? null;
@@ -572,12 +576,14 @@ function Vote({ view, onDone }: { view: EditionView; onDone: (moved: boolean) =>
     );
   }
   const advance = () => {
+    inFlight.current = false;
     setPicked(null);
     if (i + 1 >= pairs.length) setRoundDone(true);
     else setI(i + 1);
   };
   const choose = async (winner: string) => {
-    if (picked) return;
+    if (picked || inFlight.current) return;
+    inFlight.current = true;
     setPicked(winner);
     setErr(null);
     const r = await api.vote(pair.a.id, pair.b.id, winner);
@@ -596,10 +602,11 @@ function Vote({ view, onDone }: { view: EditionView; onDone: (moved: boolean) =>
       // any failure ends the round on the screen that always has "See your result" — never a pair that can't be judged
       setErr(r.body.error ?? "That vote didn't land");
       setPicked(null);
+      inFlight.current = false;
       setRoundDone(true);
       return;
     }
-    setTimeout(advance, winner === "skip" ? 0 : 260);
+    advanceTimer.current = setTimeout(advance, winner === "skip" ? 0 : 260);
   };
   const byId = new Map(view.tiles.map((t) => [t.id, t]));
   const side = (s: { id: string; text: string; tiles?: string[] }) => (
