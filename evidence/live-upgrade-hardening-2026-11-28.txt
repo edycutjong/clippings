@@ -16,3 +16,22 @@ LOOP-PROBE close-crowns ok {"hlId":"h3","text":"PUZZLE PLAYERS","user":"probe_c"
 LOOP-PROBE morgue ok {"n":1,"date":"2026-11-27","text":"PUZZLE PLAYERS","user":"probe_c","postId":"t3_probe1","titled":"t3_probe4","chosenBy":"votes","srcPosts":23,"srcAuthors":23}
 LOOP-PROBE streak-carries ok {"streak":1,"y":"probe_c"}
 LOOP-PROBE done 13/13 ok in 3584 ms (prefix probe:1795820510071:, keys expire in 1 h)
+
+LIVE Devvit runtime, app clippings-press v0.0.17 upgrade-installed in r/semalam_market_dev 2026-11-28 06:27 WIB via devvit upload + install (never publish), build/ 8cf9aa3 — after the second hardening round (owner-token close mutex, watched vote re-score, share pinned to its edition, freeze flag in the read model).
+CLOSE upgrade {"action":"not-due","n":1}
+LOOP-PROBE (stub) would post: Clippings No. 1 — the presses are waiting
+LOOP-PROBE open-edition ok "rolled"
+LOOP-PROBE tray ok {"cut":24,"house":0}
+LOOP-PROBE file-scoop-2 ok {"id":"h1","text":"NIGHT LANTERN","tiles":["c0","c1"],"scoop":2,"order":1,"rank":1,"streak":1,"shown":0}
+LOOP-PROBE file-scoop-1 (exec result order) ok 1
+LOOP-PROBE second-filing-409 ok 409
+LOOP-PROBE watch-conflict→null (retry path) ok null
+LOOP-PROBE use-counts ok {"c0":1,"c1":2,"c2":1,"c3":1,"c4":1}
+LOOP-PROBE pairs-3 ok 3
+LOOP-PROBE votes-move-rank ok {"id":"h3","text":"PUZZLE PLAYERS","user":"probe_c","scoop":2,"tiles":["c3","c4"]}
+LOOP-PROBE share ok "stub reply"
+LOOP-PROBE (stub) would post: “PUZZLE PLAYERS” — headline by u/probe_c · Clippings No. 2
+LOOP-PROBE close-crowns ok {"hlId":"h3","text":"PUZZLE PLAYERS","user":"probe_c","scoop":2,"chosenBy":"votes"}
+LOOP-PROBE morgue ok {"n":1,"date":"2026-11-27","text":"PUZZLE PLAYERS","user":"probe_c","postId":"t3_probe1","titled":"t3_probe4","chosenBy":"votes","srcPosts":22,"srcAuthors":22}
+LOOP-PROBE streak-carries ok {"streak":1,"y":"probe_c"}
+LOOP-PROBE done 13/13 ok in 3690 ms (prefix probe:1795821876772:, keys expire in 1 h)
