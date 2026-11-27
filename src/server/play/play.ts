@@ -2,7 +2,7 @@
 // the mod spike. Pure over the two ports (KV + RedditPort) so every rule is unit-tested with in-memory fakes.
 import type { KV, RedditPort, TxLike } from "../ports.ts";
 import { K, RETENTION_S } from "../state/keys.ts";
-import { eligible, readEdition, type Headline } from "../close/dailyClose.ts";
+import { eligible, ensureDesk, readEdition, type Headline } from "../close/dailyClose.ts";
 import { flairText } from "../close/titles.ts";
 import { creditLine } from "../tiles/cut.ts";
 import { isBlocked } from "../tiles/blocklist.ts";
@@ -490,20 +490,42 @@ export async function shareLine(d: PlayDeps, user: string | null): Promise<Reply
   const u = uk(user);
   const id = await d.kv.get(K.filed(n, u));
   const raw = id ? await d.kv.hGet(K.hl(n), id) : undefined;
-  if (!raw) return fail(404, "not-filed", "File a headline first");
-  if (await d.kv.hGet(K.shared(n), u)) return fail(409, "shared", "Already posted to the thread");
-  const deskId = await d.kv.hGet(K.meta(n), "deskId");
-  if (!deskId) return fail(409, "no-desk", "The Copy desk comment isn't up yet — try again later");
-  if (!(await d.kv.hSetNX(K.shared(n), u, "pending"))) return fail(409, "shared", "Already posted to the thread");
+  if (!raw || !id) return fail(404, "not-filed", "File a headline first");
+  // only a stored comment id means "posted": "" (an older failed try) and "pending" (an older crash mid-post) allow a retry
+  const done = await d.kv.hGet(K.shared(n), u);
+  if (done && done !== "pending") return fail(409, "shared", "Already posted to the thread");
+  const hl = JSON.parse(raw) as Headline;
+  // a line the mods spiked, or one the desk held, never goes to the public thread
+  const [spiked, held] = await Promise.all([d.kv.hGetAll(K.spiked(n)), d.kv.hGetAll(K.held(n))]);
+  if (!eligible(hl, id, spiked, held, d.modWords)) return fail(409, "pulled", "The desk pulled this line, so it can't go to the thread");
+  // per-player in-flight lock that expires by itself: a double tap posts once, and a failed try never blocks the retry
+  if (!(await d.kv.set(K.sharing(n, u), "1", { nx: true, expiration: new Date(d.now() + 60_000) }))) {
+    return fail(409, "sharing", "Posting to the thread, one moment");
+  }
   try {
-    const c = await d.reddit.submitComment(deskId, shareText(JSON.parse(raw) as Headline));
+    const deskId = await deskFor(d, n);
+    if (!deskId) return fail(409, "no-desk", "The Copy desk comment isn't up yet — try again in a moment");
+    const c = await d.reddit.submitComment(deskId, shareText(hl));
     await d.kv.hSet(K.shared(n), { [u]: c.id });
     return ok({ commentId: c.id });
   } catch (e) {
-    await d.kv.hSet(K.shared(n), { [u]: "" }); // falsy → a retry is allowed
     d.log(`SHARE failed: ${String(e)}`);
     return fail(500, "share-failed", "Couldn't reach the thread — try again");
+  } finally {
+    await d.kv.del(K.sharing(n, u)).catch(() => {});
   }
+}
+
+/** Today's Copy desk. A desk whose close-time stage failed is created by the first share, one creator at a time. */
+async function deskFor(d: PlayDeps, n: number): Promise<string | undefined> {
+  const m = await d.kv.hGetAll(K.meta(n));
+  if (m.deskId) return m.deskId;
+  if (!m.postId) return undefined;
+  if (!(await d.kv.set(K.deskLock(n), "1", { nx: true, expiration: new Date(d.now() + 30_000) }))) return undefined;
+  const deskId = await ensureDesk(d, m.postId);
+  await d.kv.hSet(K.meta(n), { deskId });
+  d.log(`SHARE re-created the Copy desk for edition ${n}: ${deskId}`);
+  return deskId;
 }
 
 // ---------------------------------------------------------------- the morgue

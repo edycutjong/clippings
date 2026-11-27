@@ -164,7 +164,7 @@ async function publish(d: CloseDeps, next: number, winner: Winner | null, h: Har
   return post.id;
 }
 
-async function ensureDesk(d: CloseDeps, postId: string): Promise<string> {
+export async function ensureDesk(d: { reddit: RedditPort; log: (line: string) => void }, postId: string): Promise<string> {
   const existing = (await d.reddit.findAppComments(postId)).find((c) => c.body.startsWith(DESK_PREFIX));
   if (existing) return existing.id;
   const c = await d.reddit.submitComment(postId, deskText());

@@ -27,6 +27,8 @@ export const K = {
   issued: (n: number, u: string) => `ed:${n}:issued:${u}`,
   voted: (n: number, u: string) => `ed:${n}:voted:${u}`,
   shared: (n: number) => `ed:${n}:shared`,
+  sharing: (n: number, u: string) => `ed:${n}:sharing:${u}`,
+  deskLock: (n: number) => `ed:${n}:desk-lock`,
   streak: (u: string) => `streak:${u.toLowerCase()}`,
 } as const;
 

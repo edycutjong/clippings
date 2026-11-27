@@ -442,6 +442,32 @@ describe("moderation + share", () => {
     expect((await shareLine(s.d, "nobody")).status).toBe(404);
   });
 
+  it("share: a failed post allows the retry (no false 'already posted'), a spiked line never goes out, a missing desk is re-created", async () => {
+    const s = await setup();
+    await fileHeadline(s.d, "alice", [s.cut[0]!.id, s.cut[1]!.id]);
+    s.reddit.fail.add("submitComment");
+    expect((await shareLine(s.d, "alice")).status).toBe(500);
+    s.reddit.fail.delete("submitComment");
+    const retry = await shareLine(s.d, "alice");
+    expect(retry.status).toBe(200);
+    expect(await s.kv.hGet(K.shared(1), "alice")).toBe(retry.status === 200 ? retry.body.commentId : "");
+    // spiked by the mods → refused
+    const f = await fileHeadline(s.d, "bob", [s.cut[2]!.id, s.cut[3]!.id]);
+    if (f.status !== 200) throw new Error("bob did not file");
+    await spikeHeadline(s.d, f.body.headline.id);
+    const pulled = await shareLine(s.d, "bob");
+    expect(pulled.status === 409 && pulled.body.code).toBe("pulled");
+    // the close-time desk stage failed → the first share creates the desk
+    await s.kv.hSet(K.meta(1), { deskId: "" });
+    await fileHeadline(s.d, "cara", [s.cut[4]!.id, s.cut[5]!.id]);
+    const before = s.reddit.appComments.length;
+    expect((await shareLine(s.d, "cara")).status).toBe(200);
+    const desk = (await s.kv.hGet(K.meta(1), "deskId"))!;
+    expect(desk).toBeTruthy();
+    expect(s.reddit.appComments.at(-1)!.parent).toBe(desk);
+    expect(s.reddit.appComments.length).toBeLessThanOrEqual(before + 2); // at most the desk + the share
+  });
+
   it("winner flair never overwrites a flair the user chose; our own flair is updated", async () => {
     const kv = new FakeKV();
     const flairs = new Map<string, string>([["chooser", "Sourdough witch"]]);
