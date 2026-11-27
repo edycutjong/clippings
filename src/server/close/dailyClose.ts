@@ -243,7 +243,7 @@ export async function runClose(d: CloseDeps, opts: { source: string; force?: boo
     if (overBudget()) return await defer("posted");
 
     // ancillary stages — each in its own try/catch, never blocking the roll
-    await ancillary("flaired", async () => {
+    await ancillary("flaired", async (): Promise<Record<string, string>> => {
       await d.reddit.setPostFlair(d.sub, postId, flairText(next, 0));
       return {};
     });
@@ -255,7 +255,7 @@ export async function runClose(d: CloseDeps, opts: { source: string; force?: boo
       return { userFlaired: "counted" };
     });
     await ancillary("desk", async () => ({ deskId: await ensureDesk(d, postId) }));
-    await ancillary("reported", async () => {
+    await ancillary("reported", async (): Promise<Record<string, string>> => {
       if (n === 0) return { reported: "none" };
       const deskId = await d.kv.hGet(K.meta(n), "deskId");
       if (!deskId) return { reported: "no-desk" };

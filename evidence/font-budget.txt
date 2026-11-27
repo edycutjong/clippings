@@ -1,0 +1,11 @@
+# Font budget — measured 2026-11-27T12:40Z from node_modules/@fontsource/*/files (Latin subset woff2)
+26512 unifrakturmaguntia/files/unifrakturmaguntia-latin-400-normal
+13936 pathway-gothic-one/files/pathway-gothic-one-latin-400-normal
+22480 newsreader/files/newsreader-latin-400-normal
+23624 newsreader/files/newsreader-latin-500-normal
+25796 newsreader/files/newsreader-latin-600-italic
+18640 courier-prime/files/courier-prime-latin-400-normal
+19348 courier-prime/files/courier-prime-latin-700-normal
+24016 old-standard-tt/files/old-standard-tt-latin-700-normal
+13156 abril-fatface/files/abril-fatface-latin-400-normal
+TOTAL 187508 bytes (183.1 KB) — budget 250 KB

@@ -1,0 +1,142 @@
+// Platform spike (P1a, sdk-depth): every Devvit call the game depends on, run for real on the installed app.
+// Each probe logs one `SPIKE <name> <ok|fail> <ms> <detail>` line and the set is stored in Redis `spike:last`,
+// so the evidence survives in the app log AND can be read back with the tile-report menu.
+import { context, reddit, redis, scheduler } from "@devvit/web/server";
+import { K } from "./state/keys.ts";
+import { redditPort, kv } from "./devvit.ts";
+
+type Probe = { name: string; ok: boolean; ms: number; detail: string };
+
+export async function runSpike(log: (l: string) => void): Promise<Probe[]> {
+  const out: Probe[] = [];
+  const sub = context.subredditName!;
+  const probe = async (name: string, fn: () => Promise<string>) => {
+    const t = Date.now();
+    try {
+      const detail = await fn();
+      out.push({ name, ok: true, ms: Date.now() - t, detail });
+    } catch (e) {
+      out.push({ name, ok: false, ms: Date.now() - t, detail: String((e as Error).message ?? e).slice(0, 200) });
+    }
+    const p = out[out.length - 1]!;
+    log(`SPIKE ${p.name} ${p.ok ? "ok" : "fail"} ${p.ms}ms ${p.detail}`);
+  };
+  const k = (s: string) => `spike:${s}`;
+
+  await probe("redis.set+get", async () => {
+    await redis.set(k("s"), "v1", { expiration: new Date(Date.now() + 3_600_000) });
+    return `get=${await redis.get(k("s"))}`;
+  });
+  await probe("redis.hash", async () => {
+    await redis.hSet(k("h"), { a: "1" });
+    const inc = await redis.hIncrBy(k("h"), "a", 2);
+    const nx = await redis.hSetNX(k("h"), "a", "9");
+    return `hIncrBy=${inc} hSetNX(existing)=${nx} hGet=${await redis.hGet(k("h"), "a")} hLen=${await redis.hLen(k("h"))}`;
+  });
+  await probe("redis.zset", async () => {
+    await redis.zAdd(k("z"), { member: "lo", score: 1 }, { member: "hi", score: 1e13 });
+    const top = await redis.zRange(k("z"), 0, 0, { by: "rank", reverse: true });
+    return `top=${top[0]?.member} score=${top[0]?.score}`;
+  });
+  await probe("redis.bitfield", async () => {
+    const r = await redis.bitfield(k("b"), "set", "u1", 6, 1);
+    const g = await redis.bitfield(k("b"), "get", "u1", 6);
+    return `set=${JSON.stringify(r)} get=${JSON.stringify(g)}`;
+  });
+  await probe("redis.hMGet(allowlisted)", async () => `hMGet=${JSON.stringify(await redis.hMGet(k("h"), ["a", "zz"]))}`);
+  await probe("redis.watch/multi/exec", async () => {
+    await redis.del(k("tx-flag"));
+    const tx = await redis.watch(k("tx-flag"), k("tx-user"));
+    await tx.multi();
+    await tx.set(k("tx-user"), "hl1");
+    await tx.hSet(k("tx-h"), { hl1: "{}" });
+    await tx.hIncrBy(k("tx-use"), "c0", 1);
+    await tx.zAdd(k("tx-rank"), { member: "hl1", score: 42 });
+    const res = await tx.exec();
+    return `exec=${JSON.stringify(res)}`;
+  });
+  await probe("redis.watch-conflict", async () => {
+    const tx = await redis.watch(k("tx-flag"));
+    await redis.set(k("tx-flag"), "changed-outside");
+    await tx.multi();
+    await tx.set(k("tx-user"), "should-not-land");
+    let res: unknown;
+    try {
+      res = await tx.exec();
+    } catch (e) {
+      res = `threw:${String((e as Error).message).slice(0, 80)}`;
+    }
+    return `exec=${JSON.stringify(res)} after=${await redis.get(k("tx-user"))}`;
+  });
+  await probe("redis.unwatch", async () => {
+    const tx = await redis.watch(k("tx-flag"));
+    await tx.unwatch();
+    return "ok";
+  });
+  await probe("reddit.getAppUser", async () => `app=${(await reddit.getAppUser())?.username} me=${await reddit.getCurrentUsername()}`);
+  await probe("reddit.getNewPosts(home,100)", async () => `posts=${(await redditPort().getNewPosts(sub, 100)).length}`);
+  await probe("reddit.getComments(top post)", async () => {
+    const posts = await redditPort().getNewPosts(sub, 25);
+    const top = [...posts].sort((a, b) => b.score - a.score)[0];
+    if (!top) return "no posts";
+    return `comments=${(await redditPort().getComments(top.id, 50)).length} on ${top.id}`;
+  });
+  await probe("reddit.getNewPosts(public source sub)", async () => `r/Devvit posts=${(await redditPort().getNewPosts("Devvit", 25)).length}`);
+
+  const n = Number((await redis.get(K.current)) ?? 0);
+  const meta = n ? await redis.hGetAll(K.meta(n)) : {};
+  await probe("reddit.setPostFlair(free text)", async () => {
+    if (!meta.postId) return "skipped: no edition post yet";
+    const filed = await redis.hLen(K.hl(n));
+    await redditPort().setPostFlair(sub, meta.postId, `EDITION ${n} · ${filed} FILED`);
+    return `post=${meta.postId}`;
+  });
+  let replyId = "";
+  await probe("reddit.submitComment(reply under desk)", async () => {
+    if (!meta.deskId) return "skipped: no desk yet";
+    replyId = (await redditPort().submitComment(meta.deskId, "Clippings spike check: this reply is deleted automatically.")).id;
+    return `reply=${replyId}`;
+  });
+  await probe("comment.edit", async () => {
+    if (!replyId) return "skipped";
+    await redditPort().editComment(replyId, "Clippings spike check (edited): this reply is deleted automatically.");
+    return "edited";
+  });
+  await probe("comment.distinguish(true) on desk", async () => {
+    if (!meta.deskId) return "skipped";
+    await redditPort().distinguishComment(meta.deskId, true);
+    return "sticky";
+  });
+  await probe("comment.delete → onCommentDelete", async () => {
+    if (!replyId) return "skipped";
+    await (await reddit.getCommentById(replyId as `t1_${string}`)).delete();
+    await redis.set(k("expect-deleted"), replyId);
+    return `deleted ${replyId}; next spike run checks it reached the 'deleted' hash`;
+  });
+  await probe("trigger.onCommentDelete delivered (previous run)", async () => {
+    const prev = await redis.get(k("prev-deleted"));
+    if (!prev) return "no previous run";
+    return `prev=${prev} inDeletedHash=${!!(await redis.hGet(K.deleted, prev))}`;
+  });
+  await probe("reddit.setUserFlair (mod scope)", async () => {
+    const username = context.username ?? (await reddit.getCurrentUsername());
+    if (!username) return "skipped: no user";
+    const user = await reddit.getUserByUsername(username);
+    const before = await user?.getUserFlairBySubreddit(sub);
+    if (before?.flairText) return `skipped: ${username} has a flair they chose; never overwritten`;
+    await reddit.setUserFlair({ subredditName: sub, username, text: "Clippings spike" });
+    await reddit.removeUserFlair(sub, username);
+    return `set+removed on ${username}`;
+  });
+  await probe("scheduler.runJob(close-catchup)+cancel", async () => {
+    const id = await scheduler.runJob({ name: "close-catchup", runAt: new Date(Date.now() + 3_600_000), data: { spike: true } });
+    await scheduler.cancelJob(id);
+    return `job=${id} cancelled`;
+  });
+  await probe("client height (inline tall)", async () => JSON.stringify(await redis.hGetAll("spike:height")));
+
+  const prevExpect = await redis.get(k("expect-deleted"));
+  if (prevExpect) await redis.set(k("prev-deleted"), prevExpect);
+  await kv.hSet("spike:last", Object.fromEntries(out.map((p) => [p.name, `${p.ok ? "ok" : "fail"} ${p.ms}ms ${p.detail}`])));
+  return out;
+}
