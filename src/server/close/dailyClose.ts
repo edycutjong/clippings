@@ -198,7 +198,12 @@ export async function runClose(d: CloseDeps, opts: { source: string; force?: boo
   }
   const prog = await d.kv.hGetAll(K.close(n));
   if (prog.rolled) return { action: "already-rolled", n };
-  const got = await d.kv.set(K.closing(n), String(t0), { nx: true, expiration: new Date(t0 + MUTEX_MS) });
+  // the mutex value is this run's token: a run only ever releases its own lock, never a successor's
+  const token = `${t0}:${Math.random().toString(36).slice(2, 10)}`;
+  const release = async () => {
+    if ((await d.kv.get(K.closing(n))) === token) await d.kv.del(K.closing(n));
+  };
+  const got = await d.kv.set(K.closing(n), token, { nx: true, expiration: new Date(t0 + MUTEX_MS) });
   if (!got) {
     if (opts.source === "catchup" && (opts.attempt ?? 0) < MAX_CATCHUP_ATTEMPTS) {
       await d.jobs.enqueueCatchup(new Date(d.now() + 60_000), { n, attempt: (opts.attempt ?? 0) + 1 });
@@ -212,14 +217,14 @@ export async function runClose(d: CloseDeps, opts: { source: string; force?: boo
   try {
     const fresh = await d.kv.hGetAll(K.close(n));
     if (Number((await d.kv.get(K.current)) ?? 0) !== n || fresh.rolled) {
-      await d.kv.del(K.closing(n));
+      await release();
       return { action: "already-rolled", n };
     }
     for (const k of Object.keys(prog)) delete prog[k];
     Object.assign(prog, fresh);
     s = await d.settings();
   } catch (e) {
-    await d.kv.del(K.closing(n)).catch(() => {}); // a failed read under the lock never holds the 5-minute mutex
+    await release().catch(() => {}); // a failed read under the lock never holds the 5-minute mutex
     throw e;
   }
   let criticalFailed = false;
@@ -263,7 +268,7 @@ export async function runClose(d: CloseDeps, opts: { source: string; force?: boo
     }
   };
   const defer = async (name: string): Promise<CloseResult> => {
-    await d.kv.del(K.closing(n));
+    await release(); // hand off before the catch-up fires; the finally's release is then a no-op (token no longer ours)
     await selfEnqueue(1_000);
     d.log(`CLOSE deferred ${n} after ${name} (${d.now() - t0} ms)`);
     return { action: "deferred", n, stage: name };
@@ -386,7 +391,7 @@ export async function runClose(d: CloseDeps, opts: { source: string; force?: boo
     d.log(`CLOSE critical failure at edition ${n}: ${String((e as Error).stack ?? e).slice(0, 400)}`);
     throw e;
   } finally {
-    await d.kv.del(K.closing(n)).catch(() => {});
+    await release().catch(() => {});
     if (criticalFailed) {
       try {
         await selfEnqueue(60_000);

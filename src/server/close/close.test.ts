@@ -179,6 +179,21 @@ describe("daily close", () => {
     expect(reddit.submitted).toHaveLength(1);
   });
 
+  it("a deferred run never deletes a successor's mutex (the lock is released by its owner's token only)", async () => {
+    const { d, reddit, kv, setNow, getNow } = setup();
+    const slow = reddit.getNewPosts.bind(reddit);
+    let first = true;
+    reddit.getNewPosts = async (sub, limit) => {
+      if (first) setNow(getNow() + 25_000); // over the stage budget → defer
+      first = false;
+      return slow(sub, limit);
+    };
+    // while the deferring run awaits its enqueue, another run takes the (released) lock
+    d.jobs = { enqueueCatchup: async () => void (await kv.set(K.closing(0), "successor-token")) };
+    expect((await runClose(d, { source: "install" })).action).toBe("deferred");
+    expect(await kv.get(K.closing(0))).toBe("successor-token");
+  });
+
   it("a failed catch-up enqueue releases its dedupe key, so the retry in the finally block still lands", async () => {
     const { d, reddit, jobs, kv, setNow, getNow } = setup();
     const slow = reddit.getNewPosts.bind(reddit);
