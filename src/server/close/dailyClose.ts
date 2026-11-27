@@ -231,7 +231,13 @@ export async function runClose(d: CloseDeps, opts: { source: string; force?: boo
       return;
     }
     if (await d.kv.set(K.catchupSelf(n), "1", { nx: true, expiration: new Date(d.now() + 60_000) })) {
-      await d.jobs.enqueueCatchup(new Date(d.now() + delayMs), { n, attempt: 1 });
+      try {
+        await d.jobs.enqueueCatchup(new Date(d.now() + delayMs), { n, attempt: 1 });
+      } catch (e) {
+        // a failed enqueue must not keep the dedupe key, or the retry right after it (the finally block) is swallowed
+        await d.kv.del(K.catchupSelf(n)).catch(() => {});
+        throw e;
+      }
     }
   };
   const stage = async (name: string, fn: () => Promise<Record<string, string>>) => {

@@ -179,6 +179,30 @@ describe("daily close", () => {
     expect(reddit.submitted).toHaveLength(1);
   });
 
+  it("a failed catch-up enqueue releases its dedupe key, so the retry in the finally block still lands", async () => {
+    const { d, reddit, jobs, kv, setNow, getNow } = setup();
+    const slow = reddit.getNewPosts.bind(reddit);
+    let first = true;
+    reddit.getNewPosts = async (sub, limit) => {
+      if (first) setNow(getNow() + 25_000); // over the stage budget → defer → self-enqueue
+      first = false;
+      return slow(sub, limit);
+    };
+    let failOnce = true;
+    d.jobs = {
+      enqueueCatchup: async (runAt, data) => {
+        if (failOnce) {
+          failOnce = false;
+          throw new Error("injected scheduler failure");
+        }
+        jobs.push({ runAt, data });
+      },
+    };
+    await expect(runClose(d, { source: "install" })).rejects.toThrow("injected scheduler failure");
+    expect(jobs).toHaveLength(1); // the finally block's retry was not swallowed by the key the failed try had taken
+    expect(await kv.get(K.closing(0))).toBeFalsy();
+  });
+
   it("a concurrent run that finds the mutex held returns busy (catch-up re-enqueues itself)", async () => {
     const { d, kv, jobs } = setup();
     await kv.set(K.closing(0), "1");

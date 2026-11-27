@@ -39,7 +39,12 @@ app.get("/api/edition", async (c) => {
     const n = ed.meta.n;
     try {
       if (await kv.set(K.catchup(n), "1", { nx: true, expiration: new Date(Date.now() + 600_000) })) {
-        await closeDeps(log).jobs.enqueueCatchup(new Date(Date.now() + 1_000), { n, attempt: 0 });
+        try {
+          await closeDeps(log).jobs.enqueueCatchup(new Date(Date.now() + 1_000), { n, attempt: 0 });
+        } catch (e) {
+          await kv.del(K.catchup(n)).catch(() => {}); // the next visitor retries instead of waiting out the 10-minute key
+          throw e;
+        }
       }
     } catch (e) {
       log(`CATCHUP enqueue from a visit failed (page served anyway): ${String(e)}`);
