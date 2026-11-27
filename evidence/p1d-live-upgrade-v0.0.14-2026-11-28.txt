@@ -1,0 +1,21 @@
+LIVE Devvit runtime, app clippings-press v0.0.14 (build/ e3639fd) upgrade-installed in r/semalam_market_dev 2026-11-28 ~05:5x WIB via devvit upload + install (never publish).
+SPIKE redis.set+get ok 8ms get=v1
+SPIKE redis.set nx (mutex semantics) ok 15ms first="OK" second=""
+SPIKE redis.hash ok 22ms hIncrBy=3 hSetNX(existing)=0 hGet=3 hLen=1
+SPIKE redis.zset ok 12ms reverse 0..-1 = hi>mid>lo, top score exact=9999000009999
+SPIKE redis.hMGet(allowlisted) ok 4ms hMGet=["3",null]
+SPIKE redis.bitfield ok 14ms set=[0] get=[1]
+SPIKE redis.watch/multi/exec ok 45ms exec=["OK",0,1,"1",0] landed=true (bitfield is not on the tx client)
+SPIKE redis.watch-conflict ok 25ms exec="threw:2 UNKNOWN: redis: transaction failed" after=hl1
+SPIKE redis.unwatch ok 13ms ok
+LOOP-PROBE (stub) would post: Clippings No. 1 — the presses are waiting
+LOOP-PROBE open-edition ok "rolled"
+LOOP-PROBE tray ok {"cut":24,"house":0}
+LOOP-PROBE file-scoop-2 ok {"id":"h1","text":"NIGHT LANTERN","tiles":["c0","c1"],"scoop":2,"order":1,"rank":1,"streak":1,"shown":0}
+LOOP-PROBE file-scoop-1 (exec result order) ok 1
+LOOP-PROBE second-filing-409 ok 409
+LOOP-PROBE watch-conflict→null (retry path) ok null
+LOOP-PROBE use-counts ok {"c1":2,"c2":1,"c3":1,"c4":1,"c0":1}
+LOOP-PROBE pairs-3 ok 3
+LOOP-PROBE votes-move-rank ok {"id":"h3","text":"PUZZLE PLAYERS","user":"probe_c","scoop":2,"tiles":["c3","c4"]}
+LOOP-PROBE share ok "stub reply"
