@@ -70,6 +70,20 @@ function rankOf(list: { id: string }[], id: string): number | null {
   return i < 0 ? null : i + 1;
 }
 
+/** Pairs actually judged today: skips ("s") and finalist pairs ("f") are seen, not judged. */
+async function realVotes(kv: KV, n: number, u: string): Promise<number> {
+  return Object.values(await kv.hGetAll(K.voted(n, u))).filter((v) => v === "1").length;
+}
+
+/** Teaser row: the close's 4 picks that are still fresh, then other fresh community tiles (never HOUSE/SOFT), then the rest. */
+export function freshTeaser(tiles: Tile[], picked: string[], use: Record<string, string | number>): string[] {
+  const used = (id: string) => Number(use[id] ?? 0) > 0;
+  const ok = new Map(tiles.filter((t) => !t.glue && !t.house && !t.soft).map((t) => [t.id, t]));
+  const pickedOk = picked.filter((id) => ok.has(id));
+  const order = [...pickedOk.filter((id) => !used(id)), ...[...ok.keys()].filter((id) => !used(id) && !pickedOk.includes(id)), ...pickedOk.filter(used)];
+  return (order.length ? order : picked).slice(0, 4);
+}
+
 async function streakOf(kv: KV, user: string, n: number): Promise<number> {
   const span = Math.min(n, STREAK_LOOKBACK);
   if (span < 1) return 0;
@@ -138,7 +152,7 @@ export async function editionView(d: PlayDeps, user: string | null, postEdition:
   if (user) {
     const [ownId, votedCount, issuedCount, ustats, shared] = await Promise.all([
       d.kv.get(K.filed(n, uk(user))),
-      d.kv.hLen(K.voted(n, uk(user))),
+      realVotes(d.kv, n, uk(user)),
       d.kv.hLen(K.issued(n, uk(user))),
       d.kv.hGetAll(K.user(user)),
       d.kv.hGet(K.shared(n), uk(user)),
@@ -157,7 +171,7 @@ export async function editionView(d: PlayDeps, user: string | null, postEdition:
     };
   }
   const columnMax = Number((await d.kv.hGet(K.meta(n), "columnMax")) ?? COLUMN_MAX);
-  return { ...base, columnMax, use: cleanUse, top, filedCount: Object.keys(b.all).length, yesterday, post, me };
+  return { ...base, columnMax, teaser: freshTeaser(ed.tiles, ed.teaser, use), use: cleanUse, top, filedCount: Object.keys(b.all).length, yesterday, post, me };
 }
 
 // ---------------------------------------------------------------- filing
@@ -314,6 +328,7 @@ async function pairState(d: PlayDeps, n: number, u: string): Promise<PairState> 
   const shown = (id: string) => Number(votes[`${id}:n`] ?? 0);
   const rnd = mulberry32(fnv1a(`${d.sub}:${n}:${u}`));
   const real: { key: string; s: number; r: number }[] = [];
+  if (list.length > 80) list.sort((x, y) => shown(x.id) - shown(y.id)).splice(80);
   for (let i = 0; i < list.length; i++)
     for (let j = i + 1; j < list.length; j++) {
       const key = pairKey(list[i]!.id, list[j]!.id);
@@ -334,8 +349,23 @@ async function pairState(d: PlayDeps, n: number, u: string): Promise<PairState> 
 
 /** Pairs this player can still be dealt today (outstanding + new, capped). Same pool as /api/pairs. */
 async function pairsLeft(d: PlayDeps, n: number, u: string): Promise<number> {
-  const st = await pairState(d, n, u);
-  return st.out.length + Math.min(st.pool.length, Math.max(0, PAIR_CAP - st.count));
+  // a count, never the O(n²) pool (this runs on every /api/edition, QA r2)
+  const [issued, voted, ownId, b] = await Promise.all([d.kv.hGetAll(K.issued(n, u)), d.kv.hGetAll(K.voted(n, u)), d.kv.get(K.filed(n, u)), board(d.kv, n)]);
+  const live = new Set(eligibleOrder(b, d.modWords).filter((x) => x.id !== ownId).map((x) => x.id));
+  const realTotal = (live.size * (live.size - 1)) / 2;
+  const isLiveReal = (key: string) => {
+    const [a, c] = key.split("|") as [string, string];
+    return live.has(a) && live.has(c);
+  };
+  const seen = new Set([...Object.keys(issued), ...Object.keys(voted)].filter(isLiveReal));
+  const outstanding = Object.keys(issued).filter((k) => !voted[k] && (isLiveReal(k) || k.startsWith("f:"))).length;
+  let fresh = realTotal - seen.size;
+  if (realTotal < 3 && n > 1) {
+    // finalists only matter on a quiet day: build that small pool exactly (≤ 8 lines → ≤ 28 pairs)
+    const st = await pairState(d, n, u);
+    fresh = st.pool.length;
+  }
+  return outstanding + Math.min(fresh, Math.max(0, PAIR_CAP - Object.keys(issued).length));
 }
 
 export async function issuePairs(d: PlayDeps, user: string | null, want = 3): Promise<Reply<PairsBody>> {
@@ -356,7 +386,7 @@ export async function issuePairs(d: PlayDeps, user: string | null, want = 3): Pr
     const v = st.view(key);
     if (v) out.push(v);
   }
-  const available = Math.min(st.pool.length - take.length, Math.max(0, PAIR_CAP - count));
+  const available = st.out.length - Math.min(st.out.length, want) + Math.min(st.pool.length - take.length, Math.max(0, PAIR_CAP - count));
   return ok({ pairs: out, issued: count, cap: PAIR_CAP, available });
 }
 
@@ -390,7 +420,7 @@ export async function castVote(d: PlayDeps, user: string | null, body: unknown):
     let rescore: { id: string; hl: Headline }[] = [];
     if (finalist) {
       await tx!.multi();
-      await tx!.hSet(K.voted(n, u), { [key]: "1" });
+      await tx!.hSet(K.voted(n, u), { [key]: winner === "skip" ? "s" : "f" });
     } else {
       const read = async (id: string) => ({
         w: Number((await d.kv.hGet(K.votes(n), `${id}:w`)) ?? 0),
@@ -423,7 +453,7 @@ export async function castVote(d: PlayDeps, user: string | null, body: unknown):
     const list = eligibleOrder(await board(d.kv, n), d.modWords);
     const ownId = await d.kv.get(K.filed(n, u));
     const topId = list[0]?.id ?? null;
-    return ok({ topId, topChanged: topId !== before, rank: ownId ? rankOf(list, ownId) : null, votedCount: await d.kv.hLen(K.voted(n, u)) });
+    return ok({ topId, topChanged: topId !== before, rank: ownId ? rankOf(list, ownId) : null, votedCount: await realVotes(d.kv, n, u) });
     } catch (e) {
       // a throw between watch and exec never leaves the watch open (every exit unwatches)
       await tx?.unwatch().catch(() => {});

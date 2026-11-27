@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { archive, castVote, editionView, fileHeadline, issuePairs, shareLine, shareText, spikeHeadline, type PlayDeps } from "./play.ts";
+import { archive, castVote, editionView, fileHeadline, freshTeaser, issuePairs, shareLine, shareText, spikeHeadline, type PlayDeps } from "./play.ts";
 import { columnWidth, compositeScore, renderLine, streakFrom, wilson } from "./rank.ts";
 import { winnerFlair } from "./flair.ts";
 import { runClose, parseSettings, type CloseDeps } from "../close/dailyClose.ts";
@@ -300,6 +300,36 @@ describe("pair pool agrees with the front page (QA r1)", () => {
     const r = await fileHeadline(s.d, "alice", [s.cut[2]!.id, s.cut[3]!.id]);
     expect(r.status).toBe(409);
     expect(r.body.headline?.streak).toBe(1);
+  });
+});
+
+describe("QA r2 regressions", () => {
+  it("the teaser row prefers fresh tiles (use = 0), never HOUSE or SOFT", () => {
+    const tiles = [
+      { id: "c0", text: "A1" }, { id: "c1", text: "A2" }, { id: "c2", text: "A3" }, { id: "c3", text: "A4" },
+      { id: "c4", text: "B1" }, { id: "c5", text: "B2", soft: true }, { id: "h0", text: "H", house: true }, { id: "c6", text: "B3" },
+    ];
+    expect(freshTeaser(tiles, ["c0", "c1", "c2", "c3"], { c0: 2, c2: 1 })).toEqual(["c1", "c3", "c4", "c6"]);
+  });
+
+  it("skips and finalist pairs are seen, not judged: votedCount counts real votes only", async () => {
+    const s = await setup();
+    for (let i = 0; i < 4; i++) await fileHeadline(s.d, `p${i}`, [s.cut[i]!.id, s.cut[i + 1]!.id]);
+    const r = await issuePairs(s.d, "p0", 3);
+    if (r.status !== 200) throw new Error("pairs");
+    const [x, y] = r.body.pairs;
+    await castVote(s.d, "p0", { a: x!.a.id, b: x!.b.id, winner: "skip" });
+    const v = await castVote(s.d, "p0", { a: y!.a.id, b: y!.b.id, winner: y!.a.id });
+    expect(v.status === 200 && v.body.votedCount).toBe(1);
+    expect((await editionView(s.d, "p0", null)).me?.votedCount).toBe(1);
+  });
+
+  it("a failure after exec (streak write) never turns a kept filing into an error", async () => {
+    const s = await setup();
+    s.kv.failOn = (op) => op === "bitfield";
+    const r = await fileHeadline(s.d, "alice", [s.cut[0]!.id, s.cut[1]!.id]);
+    expect(r.status).toBe(200);
+    expect(await s.kv.get(K.filed(1, "alice"))).toBeTruthy();
   });
 });
 

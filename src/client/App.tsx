@@ -472,19 +472,28 @@ function Vote({ view, onDone }: { view: EditionView; onDone: (moved: boolean) =>
   const [left, setLeft] = useState(view.me?.pairsLeft ?? 0);
   const startTop = useRef(view.top[0]?.id ?? null);
 
+  const [judged, setJudged] = useState(0);
+  const votedOn = useRef(new Set<string>());
+  const done = useRef(onDone);
+  done.current = onDone;
+  const ownId = view.me?.filed?.id ?? null;
+
+  // one fetch per round, never on a parent re-render (the 30 s clock re-renders App; QA r2)
   const fetchRound = useCallback(async () => {
     setRoundDone(false);
     setI(0);
+    setErr(null);
     const r = await api.pairs(3);
     if (r.status !== 200) {
       setErr(r.body.error ?? "The desk is closed for judging");
       setPairs([]);
+      setRoundDone(true);
       return;
     }
     setPairs(r.body.pairs);
     setLeft(r.body.available);
-    if (!r.body.pairs.length) onDone(false);
-  }, [onDone]);
+    if (!r.body.pairs.length) done.current(false);
+  }, []);
   useEffect(() => void fetchRound(), [fetchRound]);
 
   if (!pairs) return <div className="state vote"><p className="empty">Fetching the proofs…</p></div>;
@@ -492,32 +501,47 @@ function Vote({ view, onDone }: { view: EditionView; onDone: (moved: boolean) =>
   if (roundDone || !pair) {
     return (
       <div className="state vote">
-        <div className="kicker"><span>Round filed</span><small>{pairs.length} judged</small></div>
+        <div className="kicker"><span>Round filed</span><small>{judged} judged</small></div>
+        {err && <p className="consent">{err}</p>}
         {moved && <p className="pencil big">your votes moved a new line to the top</p>}
         <div className="voteend">
-          {left > 0 && <button className="stampbtn wide" onClick={() => void fetchRound()}>Judge 3 more</button>}
+          {left > 0 && !err && <button className="stampbtn wide" onClick={() => void fetchRound()}>Judge 3 more</button>}
           <button className="stampbtn wide" onClick={() => onDone(moved)}>See your result</button>
         </div>
       </div>
     );
   }
+  const advance = () => {
+    setPicked(null);
+    if (i + 1 >= pairs.length) setRoundDone(true);
+    else setI(i + 1);
+  };
   const choose = async (winner: string) => {
     if (picked) return;
     setPicked(winner);
     const r = await api.vote(pair.a.id, pair.b.id, winner);
-    if (r.status === 200) setMoved(r.body.topId !== startTop.current);
-    if (r.status !== 200 && r.status !== 409) setErr(r.body.error ?? "That vote didn't land");
-    setTimeout(() => {
+    if (r.status === 200) {
+      setErr(null);
+      if (winner !== "skip") {
+        setJudged((j) => j + 1);
+        votedOn.current.add(pair.a.id).add(pair.b.id);
+      }
+      // claim "your votes moved…" only when the new #1 is a line THIS player voted on (never their own) and it changed
+      const top = r.body.topId;
+      if (top && top !== startTop.current && top !== ownId && votedOn.current.has(top)) setMoved(true);
+    } else if (r.body.code !== "voted") {
+      setErr(r.body.error ?? "That vote didn't land");
       setPicked(null);
-      if (i + 1 >= pairs.length) setRoundDone(true);
-      else setI(i + 1);
-    }, 260);
+      if (r.body.code === "closed") setRoundDone(true);
+      return;
+    }
+    setTimeout(advance, winner === "skip" ? 0 : 260);
   };
   const byId = new Map(view.tiles.map((t) => [t.id, t]));
   const side = (s: { id: string; text: string; tiles?: string[] }) => (
     <button
       key={s.id}
-      className={`proof ${picked === s.id ? "won" : picked ? "lost" : ""}`}
+      className={`proof ${picked === s.id ? "won" : picked && picked !== "skip" ? "lost" : ""}`}
       onClick={() => void choose(s.id)}
       aria-label={`Run this: ${s.text}`}
     >
@@ -542,14 +566,7 @@ function Vote({ view, onDone }: { view: EditionView; onDone: (moved: boolean) =>
         {side(pair.b)}
       </div>
       {err && <p className="consent">{err}</p>}
-      <button
-        className="link skip"
-        onClick={() => {
-          void api.vote(pair.a.id, pair.b.id, "skip");
-          if (i + 1 >= pairs.length) setRoundDone(true);
-          else setI(i + 1);
-        }}
-      >
+      <button className="link skip" disabled={!!picked} onClick={() => void choose("skip")}>
         Skip this pair
       </button>
     </div>
@@ -607,7 +624,7 @@ function Result(p: { view: EditionView; filed: FiledLine; closesIn: string; onMo
         {shareState !== "idle" && shareState !== "busy" && shareState !== "done" && <p className="consent">{shareState}</p>}
         {(view.me?.pairsLeft ?? 0) > 0 && <button className="stampbtn wide ghost" onClick={p.onJudge}>Judge more</button>}
       </div>
-      <p className="credit">The winner titles tomorrow’s post · next close {p.closesIn.replace("closes ", "in ")}</p>
+      <p className="credit">The winner titles tomorrow’s post · {view.paused ? "the presses are paused by the mods" : `next close ${p.closesIn.replace("closes ", "in ")}`}</p>
       <footer className="foot">
         <button className="link" onClick={p.onMorgue}>Past front pages</button>
         <span className="hintline">shares post as a labelled app reply</span>
