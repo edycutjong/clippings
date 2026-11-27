@@ -142,6 +142,7 @@ describe("filing + scoop", () => {
     const r = await fileHeadline(s.d, "a", [s.glue("YOU"), "c90"]);
     expect(r.status).toBe(422);
     expect((r.body as { code?: string }).code).toBe("blocked");
+    expect((r.body as { error?: string }).error).toContain("Swap YOU"); // the note names the clash to fix
   });
 
   it("a closed edition refuses filings (409)", async () => {

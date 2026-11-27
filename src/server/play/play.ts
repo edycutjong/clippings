@@ -31,6 +31,12 @@ const fail = <T>(status: 400 | 401 | 403 | 404 | 409 | 422 | 500, code: string, 
 
 const TX_TRIES = 3;
 const uk = (u: string) => u.toLowerCase();
+/** The 422 names the clash to fix (the tiles are already on the player's screen); unknown rules keep the generic line. */
+const COMBO_NOTE: Record<string, string> = {
+  "soft×you": "The desk won't aim a sharp word at YOU. Swap YOU or the sharp tile",
+  "self×death": "The desk won't run a line that reads as self-harm. Swap MY or the dark tile",
+  "no×death": "The desk won't run a line that reads as self-harm. Swap the dark tile",
+};
 /** Per-user, per-edition keys expire with the edition (best-effort; the next write retries a failed TTL). */
 const keep = (kv: KV, key: string) => kv.expire(key, RETENTION_S).catch(() => {});
 
@@ -214,7 +220,9 @@ export async function fileHeadline(d: PlayDeps, user: string | null, tileIds: un
   const max = Number(meta.columnMax ?? COLUMN_MAX);
   if (columnWidth(texts) > max) return fail(422, "runs-over", "RUNS OVER — trim a tile to fit the column");
   const words = texts.join(" ").toLowerCase().match(/[a-z]+/g) ?? [];
-  if (words.some((w) => isBlocked(w, d.modWords)) || !checkLine(texts).ok) return fail(422, "blocked", "The desk won't run that line — try another tile");
+  if (words.some((w) => isBlocked(w, d.modWords))) return fail(422, "blocked", "The desk won't run that line — try another tile");
+  const combo = checkLine(texts);
+  if (!combo.ok) return fail(422, "blocked", COMBO_NOTE[combo.rule ?? ""] ?? "The desk won't run that line — try another tile");
   const text = renderLine(texts);
   const scoopIds = [...new Set(cutIds.filter((id) => scoopEligible(byId.get(id))))];
 
