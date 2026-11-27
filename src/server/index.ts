@@ -40,8 +40,11 @@ app.get("/api/edition", async (c) => {
 app.post("/api/height", async (c) => {
   // P1a spike: the real pixel height of the inline `tall` webview, reported by the client (no user data)
   const body = (await c.req.json().catch(() => ({}))) as { h?: number; w?: number; mode?: string };
-  if (typeof body.h === "number" && typeof body.w === "number") {
-    await kv.hSet("spike:height", { [`${body.mode ?? "inline"}:${Math.round(body.w)}`]: String(Math.round(body.h)) });
+  const mode = body.mode === "expanded" ? "expanded" : "inline";
+  if (typeof body.h === "number" && typeof body.w === "number" && body.w > 0 && body.w < 4000 && body.h > 0 && body.h < 4000) {
+    await kv.hSet("spike:height", { [`${mode}:${Math.round(body.w)}`]: String(Math.round(body.h)) });
+    // postData read-back: the custom post's postData as the webview context sees it (shape only)
+    await kv.hSet("spike:postdata", { [mode]: JSON.stringify(context.postData ?? null).slice(0, 200) });
   }
   return c.json({ ok: true });
 });
@@ -59,7 +62,10 @@ app.post("/internal/scheduler/daily-close", async (c) => {
 });
 app.post("/internal/scheduler/close-catchup", async (c) => {
   const body = (await c.req.json().catch(() => ({}))) as { data?: { attempt?: number; spike?: boolean } };
-  if (body.data?.spike) return c.json({ status: "ok" });
+  if (body.data?.spike) {
+    await kv.set("spike:catchup-received", JSON.stringify({ body: body.data, at: Date.now() }).slice(0, 200));
+    return c.json({ status: "ok" });
+  }
   await close("catchup", { attempt: body.data?.attempt ?? 0 });
   return c.json({ status: "ok" });
 });

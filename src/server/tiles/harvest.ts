@@ -17,6 +17,7 @@ export type HarvestOpts = {
   deleted: ReadonlySet<string>;
   postLimit?: number;
   commentLimit?: number;
+  commentPosts?: number; // posts whose comments are crawled (0 for source subs)
 };
 
 export type HarvestOut = { items: SourceItem[]; postsRead: number; commentsRead: number; skipped: number };
@@ -40,10 +41,10 @@ export async function harvest(reddit: RedditPort, o: HarvestOpts): Promise<Harve
       continue;
     }
     if (p.createdAt <= o.since) continue;
-    items.push({ id: p.id, postId: p.id, sub: o.sub, author: p.authorName, text: `${p.title}\n${p.body}`, score: p.score, isPost: true, title: p.title });
+    items.push({ id: p.id, postId: p.id, sub: o.sub, author: p.authorName, text: `${p.title}\n${p.body}`, score: p.score, isPost: true, title: p.title, createdAt: p.createdAt });
   }
   let commentsRead = 0;
-  const top = [...week].sort((a, b) => b.score - a.score).slice(0, COMMENT_POSTS);
+  const top = [...week].sort((a, b) => b.score - a.score).slice(0, o.commentPosts ?? COMMENT_POSTS);
   for (const p of top) {
     const comments = await reddit.getComments(p.id, o.commentLimit ?? 50);
     commentsRead += comments.length;
@@ -53,7 +54,7 @@ export async function harvest(reddit: RedditPort, o: HarvestOpts): Promise<Harve
         continue;
       }
       if (c.createdAt <= o.since) continue;
-      items.push({ id: c.id, postId: p.id, sub: o.sub, author: c.authorName, text: c.body });
+      items.push({ id: c.id, postId: p.id, sub: o.sub, author: c.authorName, text: c.body, createdAt: c.createdAt });
     }
   }
   return { items, postsRead: posts.length, commentsRead, skipped };

@@ -3,7 +3,7 @@
 // Pure and deterministic (seeded by subreddit + edition), so the same close always cuts the same tiles.
 import type { Story, Tile } from "../../shared/types.ts";
 import { tokenize } from "./clean.ts";
-import { blockReason, type BlockReason } from "./blocklist.ts";
+import { blockReason, textHasObscenity, type BlockReason } from "./blocklist.ts";
 import { band } from "./sensitive.ts";
 import { checkTitle } from "./combos.ts";
 import { isFlavor, shape, type Shape } from "./select.ts";
@@ -26,6 +26,7 @@ export type SourceItem = {
   score?: number;
   isPost?: boolean;
   title?: string;
+  createdAt?: number;
 };
 
 export type CutInput = {
@@ -187,7 +188,9 @@ export function cutTray(input: CutInput): CutResult {
   const community = tiles.filter((t) => !t.house);
   const srcItems = new Set(community.map((t) => t.item!));
   const srcPosts = new Set(community.map((t) => t.src!));
-  const authors = new Set([...srcItems].map((id) => byId.get(id)!.author.toLowerCase()));
+  const authors = new Set(
+    [...srcItems].map((id) => byId.get(id)!.author.toLowerCase()).filter((a) => a && a !== "[deleted]"),
+  );
   const srcSubs: Record<string, number> = {};
   for (const t of community) {
     const sub = byId.get(t.item!)!.sub;
@@ -222,12 +225,18 @@ export function cutTray(input: CutInput): CutResult {
 }
 
 /** Today's story: the highest-scoring eligible home-sub post whose cleaned title passes HARD + combos. */
-export function pickStory(items: SourceItem[], subreddit: string, edition: number, isEditionPost: (title: string) => boolean) {
+export function pickStory(
+  items: SourceItem[],
+  subreddit: string,
+  edition: number,
+  isEditionPost: (title: string) => boolean,
+  modWords: ReadonlySet<string> = new Set(),
+) {
   const seed = fnv1a(`${subreddit.toLowerCase()}#${edition}#story`);
   const posts = items
     .filter((i) => i.isPost && i.title && i.sub.toLowerCase() === subreddit.toLowerCase() && !isEditionPost(i.title))
     .map((i) => ({ ...i, clean: cleanTitle(i.title!) }))
-    .filter((i) => i.clean.length >= 8 && checkTitle(i.clean).ok)
+    .filter((i) => i.clean.length >= 8 && checkTitle(i.clean).ok && !textHasObscenity(i.clean) && !tokenize(i.clean).some((w) => modWords.has(w)))
     .sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || tieKey(seed, a.id) - tieKey(seed, b.id));
   const p = posts[0];
   return p ? { postId: p.postId, title: p.clean } : null;

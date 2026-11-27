@@ -137,6 +137,13 @@ describe("harvest (planted fixture)", () => {
   });
 });
 
+describe("credit counts", () => {
+  it("empty and [deleted] authors are not counted as redditors", () => {
+    const items = [item("t3_a", "sourdough ficus gravy", ""), item("t3_b", "lobster banjo walrus", "[deleted]"), item("t3_c", "kettle toffee basil", "real")];
+    expect(cutTray({ items, subreddit: "s", edition: 1 }).srcAuthors).toBe(1);
+  });
+});
+
 describe("cutTray", () => {
   const fixtureItems = async () => {
     const r = new FakeReddit(structuredClone(POSTS), structuredClone(COMMENTS), APP);
@@ -228,6 +235,10 @@ describe("cutTray", () => {
     const c = cutTray({ items, subreddit: "kitchenmishaps", edition: 4, story });
     expect(c.story!.cutWords).toBeGreaterThan(0);
     expect(c.story!.cutWords).toBeLessThanOrEqual(3);
+    const profane = pickStory([{ ...item("t3_y", "x"), isPost: true, title: "This gravy is shit honestly" }], "kitchenmishaps", 1, () => false);
+    expect(profane).toBeNull();
+    const modBlocked = pickStory([{ ...item("t3_w", "x"), isPost: true, title: "Gerald the sourdough strikes again" }], "s", 1, () => false, new Set(["gerald"]));
+    expect(modBlocked).toBeNull();
     const unsafe = pickStory([{ ...item("t3_z", "x"), isPost: true, title: "u/bob your ficus is dead" }], "kitchenmishaps", 1, () => false);
     expect(unsafe).toBeNull();
   });

@@ -16,6 +16,7 @@ export const MUTEX_MS = 300_000;
 export const STAGE_BUDGET_MS = 20_000;
 export const RECENT_EDITIONS = 3;
 export const MAX_SOURCE_SUBS = 3;
+export const MAX_CATCHUP_ATTEMPTS = 10;
 
 export type Settings = { sourceSubs: string[]; modWords: Set<string> };
 export type Jobs = { enqueueCatchup(runAt: Date, data: Record<string, unknown>): Promise<void> };
@@ -50,6 +51,7 @@ type HarvestStage = {
   story?: Story;
   ladder: string[];
   stats: CutResult["stats"];
+  harvestedAt: number;
 };
 
 export function parseSettings(raw: { sourceSubs?: string; modWords?: string }): Settings {
@@ -104,9 +106,11 @@ async function cutForEdition(d: CloseDeps, n: number, next: number, s: Settings)
   const yesterdayWords = new Set((yRaw ? (JSON.parse(yRaw) as Tile[]) : []).filter((t) => !t.glue && !t.house).map((t) => t.text.toLowerCase()));
 
   const base = { sub: d.sub, now, appUser, deleted };
-  let items: SourceItem[] = (await harvest(d.reddit, { ...base, since })).items;
+  // ONE crawl of the 7-day window; the normal day uses the items newer than the last harvest, the F1 widen uses all of them
+  const week = (await harvest(d.reddit, { ...base, since: now - WIDEN_MS })).items;
+  let items: SourceItem[] = week.filter((i) => (i.createdAt ?? 0) > since);
   const run = (its: SourceItem[]) => {
-    const story = pickStory(its, d.sub, next, (t) => EDITION_MARKER.test(t));
+    const story = pickStory(its, d.sub, next, (t) => EDITION_MARKER.test(t), s.modWords);
     return cutTray({ items: its, subreddit: d.sub, edition: next, recentWords, yesterdayWords, modWords: s.modWords, story });
   };
   let cut = run(items);
@@ -115,13 +119,13 @@ async function cutForEdition(d: CloseDeps, n: number, next: number, s: Settings)
   // F1 thin-day ladder: widen to 7 days → source subs → HOUSE (inside cutTray, up to 16)
   if (community(cut) < TRAY_SIZE && since > now - WIDEN_MS) {
     ladder.push("widen-7d");
-    items = (await harvest(d.reddit, { ...base, since: now - WIDEN_MS })).items;
+    items = week;
     cut = run(items);
   }
   if (community(cut) < TRAY_SIZE && s.sourceSubs.length) {
     for (const src of s.sourceSubs) {
       try {
-        const extra = await harvest(d.reddit, { ...base, sub: src, since: now - WIDEN_MS, postLimit: 50 });
+        const extra = await harvest(d.reddit, { ...base, sub: src, since: now - WIDEN_MS, postLimit: 50, commentPosts: 0 });
         // source subs supply post text only (no comment crawl) and are never the story
         items = items.concat(extra.items.filter((i) => i.isPost).map((i) => ({ ...i, isPost: false, sub: src })));
         ladder.push(`source:${src}`);
@@ -133,14 +137,13 @@ async function cutForEdition(d: CloseDeps, n: number, next: number, s: Settings)
     cut = run(items);
   }
   if (cut.houseCount) ladder.push(`house:${cut.houseCount}`);
-  await d.kv.set(K.harvestLast, String(now));
   const { tiles, teaser, srcPosts, srcAuthors, srcSubs, houseCount, newWords, words, story, stats } = cut;
-  return { tiles, teaser, srcPosts, srcAuthors, srcSubs, houseCount, newWords, words, story, ladder, stats };
+  return { tiles, teaser, srcPosts, srcAuthors, srcSubs, houseCount, newWords, words, story, ladder, stats, harvestedAt: now };
 }
 
 async function publish(d: CloseDeps, next: number, winner: Winner | null, h: HarvestStage): Promise<string> {
   // reconcile before submit: a crash after Reddit accepted the post must not post twice
-  const mine = await d.reddit.findAppPosts(d.sub, 25);
+  const mine = await d.reddit.findAppPosts(d.sub, 100);
   const found = mine.find((p) => markerRe(next).test(p.title));
   if (found) {
     d.log(`CLOSE publish reconciled ${next} ${found.id}`);
@@ -186,7 +189,7 @@ export async function runClose(d: CloseDeps, opts: { source: string; force?: boo
   if (prog.rolled) return { action: "already-rolled", n };
   const got = await d.kv.set(K.closing(n), String(t0), { nx: true, expiration: new Date(t0 + MUTEX_MS) });
   if (!got) {
-    if (opts.source === "catchup" && (opts.attempt ?? 0) < 10) {
+    if (opts.source === "catchup" && (opts.attempt ?? 0) < MAX_CATCHUP_ATTEMPTS) {
       await d.jobs.enqueueCatchup(new Date(d.now() + 60_000), { n, attempt: (opts.attempt ?? 0) + 1 });
     }
     return { action: "busy", n };
@@ -196,8 +199,24 @@ export async function runClose(d: CloseDeps, opts: { source: string; force?: boo
   const s = await d.settings();
   let criticalFailed = false;
   const overBudget = () => d.now() - t0 > STAGE_BUDGET_MS;
+  const attempt = opts.attempt ?? 0;
+  /**
+   * Self-enqueue a catch-up. Catch-up runs carry attempt+1 (max 10) instead of a dedupe key, so a deferral inside a
+   * catch-up is never swallowed by the key its own parent took; first-hand runs (cron/install/menu) dedupe per edition.
+   */
+  const selfEnqueue = async (delayMs: number) => {
+    if (opts.source === "catchup") {
+      if (attempt < MAX_CATCHUP_ATTEMPTS) await d.jobs.enqueueCatchup(new Date(d.now() + delayMs), { n, attempt: attempt + 1 });
+      else d.log(`CLOSE catch-up attempts exhausted for edition ${n}; next cron tick resumes`);
+      return;
+    }
+    if (await d.kv.set(K.catchupSelf(n), "1", { nx: true, expiration: new Date(d.now() + 60_000) })) {
+      await d.jobs.enqueueCatchup(new Date(d.now() + delayMs), { n, attempt: 1 });
+    }
+  };
   const stage = async (name: string, fn: () => Promise<Record<string, string>>) => {
-    if (prog[name]) return;
+    // a failed ancillary stage gets ONE retry on a resumed run, then stays failed-final
+    if (prog[name] && !prog[name]!.startsWith("failed:")) return;
     const out = await fn();
     Object.assign(prog, out, { [name]: out[name] ?? "1" });
     await d.kv.hSet(K.close(n), { ...out, [name]: prog[name]! });
@@ -206,7 +225,7 @@ export async function runClose(d: CloseDeps, opts: { source: string; force?: boo
     try {
       await stage(name, fn);
     } catch (e) {
-      const v = `failed:${String((e as Error).message ?? e).slice(0, 120)}`;
+      const v = `${prog[name]?.startsWith("failed:") ? "failed-final" : "failed"}:${String((e as Error).message ?? e).slice(0, 120)}`;
       prog[name] = v;
       await d.kv.hSet(K.close(n), { [name]: v });
       d.log(`CLOSE ${name} ${v}`);
@@ -214,9 +233,7 @@ export async function runClose(d: CloseDeps, opts: { source: string; force?: boo
   };
   const defer = async (name: string): Promise<CloseResult> => {
     await d.kv.del(K.closing(n));
-    if (await d.kv.set(K.catchupSelf(n), "1", { nx: true, expiration: new Date(d.now() + 60_000) })) {
-      await d.jobs.enqueueCatchup(new Date(d.now() + 1_000), { n, attempt: 0 });
-    }
+    await selfEnqueue(1_000);
     d.log(`CLOSE deferred ${n} after ${name} (${d.now() - t0} ms)`);
     return { action: "deferred", n, stage: name };
   };
@@ -249,8 +266,18 @@ export async function runClose(d: CloseDeps, opts: { source: string; force?: boo
     });
     await ancillary("userFlaired", async () => {
       if (!winner) return { userFlaired: "no-winner" };
-      // guarded win count: a resumed run never counts a win twice
-      if ((await d.kv.hSetNX(K.winner(n), "counted", "1")) === 1) await d.kv.hIncrBy(K.user(winner.user), "wins", 1);
+      // guarded win count: the guard flag and the increment land in ONE transaction — never twice, never lost
+      for (let i = 0; i < 3; i++) {
+        const tx = await d.kv.watch(K.winner(n));
+        if (await d.kv.hGet(K.winner(n), "counted")) {
+          await tx.unwatch();
+          break;
+        }
+        await tx.multi();
+        await tx.hSet(K.winner(n), { counted: "1" });
+        await tx.hIncrBy(K.user(winner.user), "wins", 1);
+        if (await tx.exec()) break;
+      }
       // the winner's user flair is set in P1b (needs the flair-ownership read); counted here so the number is right
       return { userFlaired: "counted" };
     });
@@ -273,7 +300,7 @@ export async function runClose(d: CloseDeps, opts: { source: string; force?: boo
       await d.reddit.editComment(deskId, reportText(n, top, winner?.chosenBy ?? "nobody", Object.keys(all).length));
       return {};
     });
-    if (overBudget()) return await defer("ancillary");
+    // no budget check here: `rolled` is a handful of Redis writes and must not wait on a re-enqueue
 
     // 8. rolled — write N+1, then flip ed:current (set, never incrBy), then the rolled field
     const now = d.now();
@@ -301,6 +328,7 @@ export async function runClose(d: CloseDeps, opts: { source: string; force?: boo
     await d.kv.set(K.tiles(next), JSON.stringify(h.tiles));
     if (h.words.length) await d.kv.zAdd(K.recent, ...h.words.map((w) => ({ member: w, score: next })));
     if (n > 0) for (const key of [K.tiles(n), K.hl(n), K.rank(n), K.use(n)]) await d.kv.expire(key, RETENTION_S);
+    await d.kv.set(K.harvestLast, String(h.harvestedAt));
     await d.kv.set(K.current, String(next));
     await d.kv.hSet(K.close(n), { rolled: String(now) });
     d.log(`CLOSE rolled ${n}→${next} post=${postId} winner=${winner ? winner.hlId : "none"} ladder=${h.ladder.join(",") || "-"} ${d.now() - t0} ms`);
@@ -313,9 +341,7 @@ export async function runClose(d: CloseDeps, opts: { source: string; force?: boo
     await d.kv.del(K.closing(n)).catch(() => {});
     if (criticalFailed) {
       try {
-        if (await d.kv.set(K.catchupSelf(n), "1", { nx: true, expiration: new Date(d.now() + 60_000) })) {
-          await d.jobs.enqueueCatchup(new Date(d.now() + 60_000), { n, attempt: 0 });
-        }
+        await selfEnqueue(60_000);
       } catch (e) {
         d.log(`CLOSE could not enqueue catch-up: ${String(e)}`);
       }

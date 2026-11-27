@@ -201,3 +201,136 @@ describe("daily close", () => {
     expect([...s.modWords]).toEqual(["gerald", "x"]);
   });
 });
+
+describe("daily close — failure injection and wiring", () => {
+  const STAGES = ["crowned", "harvested", "posted", "flaired", "userFlaired", "desk", "reported"];
+
+  for (const failAt of [...STAGES, "rolled:current"]) {
+    it(`throw while writing '${failAt}' → resumed run: one post, ed:current = 2 once, win counted once, rolled`, async () => {
+      const { d, kv, reddit, setNow } = setup();
+      await runClose(d, { source: "install" });
+      await file(kv, 1, "h1", { text: "SOURDOUGH ACHIEVES SENTIENCE", user: "crumbqueen", scoop: 3 }, 30_000);
+      setNow(nextCloseAt(NOW) + 1000);
+      let armed = true;
+      kv.failOn = (op, key) => {
+        if (!armed || op !== "hSet") return false;
+        if (failAt === "rolled:current") return false;
+        return key === K.close(1) && STAGES.indexOf(failAt) >= 0 && (kv as unknown as { lastHSet?: string }).lastHSet === failAt;
+      };
+      // intercept: fail the hSet that commits stage `failAt`, or (rolled:current) the rolled field AFTER ed:current was set
+      const origHSet = kv.hSet.bind(kv);
+      kv.hSet = async (key, fv) => {
+        if (armed && key === K.close(1)) {
+          const hit = failAt === "rolled:current" ? "rolled" in fv : failAt in fv;
+          if (hit) {
+            armed = false;
+            throw new Error(`injected at ${failAt}`);
+          }
+        }
+        return origHSet(key, fv);
+      };
+      const first = await runClose(d, { source: "cron" }).catch((e: Error) => e);
+      kv.hSet = origHSet;
+      kv.failOn = undefined;
+      const isAncillary = ["flaired", "userFlaired", "desk", "reported"].includes(failAt);
+      if (!isAncillary) expect(first).toBeInstanceOf(Error);
+      const second = await runClose(d, { source: "catchup" });
+      // after ed:current advanced, the next run correctly sees edition 2 as not due
+      expect(["rolled", "not-due"]).toContain(second.action);
+      if (failAt !== "rolled:current" && !isAncillary) expect(second.action).toBe("rolled");
+      expect(reddit.submitted).toHaveLength(2);
+      expect(await kv.get(K.current)).toBe("2");
+      expect(await kv.hGet(K.user("crumbqueen"), "wins")).toBe("1");
+      expect((await kv.hGetAll(K.meta(2))).postId).toBe(reddit.submitted[1]!.id);
+    });
+  }
+
+  it("a spiked line is never crowned; a held line never appears in the close report", async () => {
+    const { d, kv, reddit, setNow } = setup();
+    await runClose(d, { source: "install" });
+    await file(kv, 1, "spk", { text: "LOBSTER BANJO", user: "a", scoop: 5 }, 99_000);
+    await file(kv, 1, "bad", { text: "YOU ARE DEAD", user: "b", scoop: 4 }, 90_000);
+    await file(kv, 1, "ok", { text: "GRAVY BRICK", user: "c", scoop: 1 }, 10_000);
+    await kv.hSet(K.spiked(1), { spk: "1" });
+    setNow(nextCloseAt(NOW) + 1000);
+    await runClose(d, { source: "cron" });
+    expect(reddit.submitted[1]!.title).toContain("GRAVY BRICK");
+    const desk = reddit.appComments[0]!.body;
+    expect(desk).not.toContain("YOU ARE DEAD");
+    expect(desk).not.toContain("LOBSTER BANJO");
+  });
+
+  it("userFlaired and reported throwing never block the roll", async () => {
+    const { d, kv, reddit, setNow } = setup();
+    await runClose(d, { source: "install" });
+    await file(kv, 1, "h1", { text: "GRAVY BRICK", user: "c", scoop: 1 }, 10_000);
+    reddit.fail.add("editComment");
+    const origWatch = kv.watch.bind(kv);
+    kv.watch = async () => {
+      throw new Error("injected watch failure");
+    };
+    setNow(nextCloseAt(NOW) + 1000);
+    const r = await runClose(d, { source: "cron" });
+    kv.watch = origWatch;
+    expect(r.action).toBe("rolled");
+    const prog = await kv.hGetAll(K.close(1));
+    expect(prog.userFlaired).toMatch(/^failed:/);
+    expect(prog.reported).toMatch(/^failed:/);
+  });
+
+  it("words:recent keeps a word out for 3 editions, newWords counts against yesterday, harvest:last moves only at the roll", async () => {
+    const { d, kv, setNow } = setup();
+    await runClose(d, { source: "install" });
+    const t1 = (await readEdition(kv)).tiles.filter((t) => !t.glue && !t.house).map((t) => t.text);
+    const recent = await kv.zRange(K.recent, 0, -1);
+    expect(recent.length).toBe(t1.length);
+    expect(new Set(recent.map((r) => r.score))).toEqual(new Set([1]));
+    expect(Number(await kv.get(K.harvestLast))).toBe(NOW);
+    setNow(nextCloseAt(NOW) + 1000);
+    await runClose(d, { source: "cron" });
+    const ed2 = await readEdition(kv);
+    const t2 = ed2.tiles.filter((t) => !t.glue && !t.house).map((t) => t.text);
+    // the fixture is small, so freshness relaxes before HOUSE; whatever repeats is not counted as new
+    expect(ed2.meta!.newWords).toBe(t2.filter((w) => !t1.includes(w)).length);
+  });
+
+  it("F1 ladder: a thin home sub widens to 7 days, reads source subs (posts only), then tops up with HOUSE", async () => {
+    const { d, kv, reddit } = setup();
+    reddit.posts = reddit.posts.slice(0, 1);
+    reddit.comments = [];
+    const extraPost = { ...structuredClone(POSTS[1]!), id: "t3_src1", title: "Banjo lobster walrus", body: "The walrus played banjo for the lobster parade." };
+    const orig = reddit.getNewPosts.bind(reddit);
+    reddit.getNewPosts = async (sub, limit) => (sub === "Cooking" ? [extraPost] : orig(sub, limit));
+    d.settings = async () => parseSettings({ sourceSubs: "Cooking, broken_sub" });
+    const origGet = reddit.getNewPosts;
+    reddit.getNewPosts = async (sub, limit) => {
+      if (sub === "broken_sub") throw new Error("403");
+      return origGet(sub, limit);
+    };
+    await runClose(d, { source: "install" });
+    const meta = await kv.hGetAll(K.meta(1));
+    expect(meta.ladder).toContain("source:Cooking");
+    expect(meta.ladder).toContain("source-failed:broken_sub");
+    expect(meta.ladder).toMatch(/house:\d+/);
+    expect(Number(meta.houseCount)).toBeGreaterThan(0);
+    expect(JSON.parse(meta.srcSubs!)).toHaveProperty("Cooking");
+    expect(reddit.calls.filter((c) => c === "getComments").length).toBeLessThanOrEqual(10);
+  });
+
+  it("catch-up deferrals carry attempt+1 and stop at 10 (never swallowed by a dedupe key)", async () => {
+    const { d, jobs, reddit, setNow, getNow } = setup();
+    const slow = reddit.getNewPosts.bind(reddit);
+    reddit.getNewPosts = async (sub, limit) => {
+      setNow(getNow() + 25_000);
+      return slow(sub, limit);
+    };
+    reddit.fail.add("submitCustomPost");
+    await runClose(d, { source: "catchup", attempt: 3 }); // defers after the slow harvest
+    expect(jobs.at(-1)!.data).toEqual({ n: 0, attempt: 4 });
+    await expect(runClose(d, { source: "catchup", attempt: 4 })).rejects.toThrow(); // harvest done; publish throws
+    expect(jobs.at(-1)!.data).toEqual({ n: 0, attempt: 5 });
+    const before = jobs.length;
+    await expect(runClose(d, { source: "catchup", attempt: 10 })).rejects.toThrow();
+    expect(jobs.length).toBe(before);
+  });
+});

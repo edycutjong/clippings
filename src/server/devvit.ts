@@ -27,7 +27,7 @@ export function redditPort(): RedditPort {
       }));
     },
     async getComments(postId, limit) {
-      const comments = await reddit.getComments({ postId: t3(postId), limit, pageSize: Math.min(limit, 100) }).all();
+      const comments = await reddit.getComments({ postId: t3(postId), limit, pageSize: Math.min(limit, 100), sort: "new" }).all();
       return comments.map((c) => ({
         id: c.id, postId: c.postId, body: c.body ?? "", authorName: c.authorName ?? "", createdAt: ms(c.createdAt), removed: !!c.removed, spam: !!c.spam,
       }));
@@ -38,7 +38,7 @@ export function redditPort(): RedditPort {
     },
     async findAppPosts(sub, limit) {
       const me = (await this.appUsername()).toLowerCase();
-      const posts = await reddit.getNewPosts({ subredditName: sub, limit, pageSize: limit }).all();
+      const posts = await reddit.getNewPosts({ subredditName: sub, limit, pageSize: Math.min(limit, 100) }).all();
       return posts.filter((p) => (p.authorName ?? "").toLowerCase() === me).map((p) => ({ id: p.id, title: p.title }));
     },
     async setPostFlair(sub, postId, text) {
