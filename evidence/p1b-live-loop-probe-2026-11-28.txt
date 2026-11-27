@@ -1,4 +1,4 @@
-LIVE Devvit runtime — clippings-press v0.0.10 installed in r/semalam_market_dev (dev sub), onAppUpgrade 2026-11-28 ~05:00 WIB.
+LIVE Devvit runtime — clippings-press v0.0.11 installed in r/semalam_market_dev (dev sub), onAppUpgrade 2026-11-28 ~05:10 WIB.
 LOOP-PROBE = the real play + close code on the real Devvit Redis under a throwaway key prefix (expires 1 h); Reddit READS real
 (home sub + r/Devvit source rung), Reddit WRITES stubbed: no post, comment or flair was created; probe_* users exist only in the prefix.
 Includes a forced watch conflict through the game's own adapter (must return null = the retry path).
@@ -12,7 +12,7 @@ LOOP-PROBE file-scoop-2 ok {"id":"h1","text":"NIGHT LANTERN","tiles":["c0","c1"]
 LOOP-PROBE file-scoop-1 (exec result order) ok 1
 LOOP-PROBE second-filing-409 ok 409
 LOOP-PROBE watch-conflict→null (retry path) ok null
-LOOP-PROBE use-counts ok {"c0":1,"c1":2,"c2":1,"c3":1,"c4":1}
+LOOP-PROBE use-counts ok {"c4":1,"c0":1,"c1":2,"c2":1,"c3":1}
 LOOP-PROBE pairs-3 ok 3
 LOOP-PROBE votes-move-rank ok {"id":"h3","text":"PUZZLE PLAYERS","user":"probe_c","scoop":2,"tiles":["c3","c4"]}
 LOOP-PROBE share ok "stub reply"
@@ -20,4 +20,4 @@ LOOP-PROBE (stub) would post: “PUZZLE PLAYERS” — headline by u/probe_c · 
 LOOP-PROBE close-crowns ok {"hlId":"h3","text":"PUZZLE PLAYERS","user":"probe_c","scoop":2,"chosenBy":"votes"}
 LOOP-PROBE morgue ok {"n":1,"date":"2026-11-27","text":"PUZZLE PLAYERS","user":"probe_c","postId":"t3_probe1","titled":"t3_probe4","chosenBy":"votes","srcPosts":23,"srcAuthors":23}
 LOOP-PROBE streak-carries ok {"streak":1,"y":"probe_c"}
-LOOP-PROBE done 13/13 ok in 3575 ms (prefix probe:1795816183218:, keys expire in 1 h)
+LOOP-PROBE done 13/13 ok in 3460 ms (prefix probe:1795816604377:, keys expire in 1 h)
