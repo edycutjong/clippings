@@ -276,7 +276,7 @@ function Front(p: {
             <p className="byline">cut from {y.srcPosts} posts by {y.srcAuthors} redditors</p>
           </>
         ) : (
-          <p className="waiting">No. {ed.n}: the presses are waiting. Today’s best line becomes the title of tomorrow’s post.</p>
+          <p className="waiting">No. {ed.n}: cut a headline from this sub’s own words. Today’s best line becomes the title of tomorrow’s post.</p>
         )}
       </section>
       {showTop && (
@@ -343,7 +343,7 @@ function stampNote(f: FiledLine, view: EditionView): string {
   if (f.scoop <= 0) return "The desk has your line — judging opens now";
   const byId = new Map(view.tiles.map((t) => [t.id, t]));
   const k = new Set(f.tiles.filter((id) => { const t = byId.get(id); return t && !t.glue && !t.house; })).size;
-  return `first to file ${f.scoop} of your ${k} community tiles today`;
+  return `you were first to use ${f.scoop} of ${k} community ${k === 1 ? "word" : "words"} today`;
 }
 
 // ------------------------------------------------------------------ composer
@@ -476,7 +476,7 @@ function Composer(p: {
         {swapAt !== null && swapAt >= placed.length && placed.length > 0 && <li><span className="caret" aria-hidden="true" /></li>}
       </ol>
       <div className="meterrow">
-        <span className={`meter ${over ? "over" : ""}`} aria-live="polite">{over ? `RUNS OVER +${width - max}` : `${width}/${max}`}</span>
+        <span className={`meter ${over ? "over" : ""}`} aria-live="polite">{over ? `RUNS OVER +${width - max}` : `${width}/${max} col.`}</span>
         <button className="stampbtn file" disabled={!canFile} onClick={() => void file()}>{busy ? "Filing…" : "File"}</button>
       </div>
       <p className="consent">{p.note ?? "Filed lines may appear under your username."}</p>
