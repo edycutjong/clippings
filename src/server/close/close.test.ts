@@ -338,6 +338,7 @@ describe("daily close — failure injection and wiring", () => {
     // nothing new since the last harvest → the F1 ladder widens to the 7-day window
     expect((await kv.hGetAll(K.meta(2))).ladder).toContain("widen-7d");
     // three more closes: words last cut before the freshness window are trimmed from the set at the next harvest
+    await kv.zAdd(K.recent, { member: "zz-aged-word", score: 1 }); // never re-cut, so only the trim can remove it
     for (let i = 0; i < 3; i++) {
       const n = Number(await kv.get(K.current));
       setNow(Number(await kv.hGet(K.meta(n), "closesAt")) + 1000);
@@ -346,6 +347,7 @@ describe("daily close — failure injection and wiring", () => {
     const cur = Number(await kv.get(K.current));
     const scores = (await kv.zRange(K.recent, 0, -1)).map((r) => r.score);
     expect(Math.min(...scores)).toBeGreaterThan(cur - 1 - 3); // nothing older than the window survives a harvest
+    expect((await kv.zRange(K.recent, 0, -1)).some((r) => r.member === "zz-aged-word")).toBe(false);
   });
 
   it("F1 ladder: a thin home sub widens to 7 days, reads source subs (posts only), then tops up with HOUSE", async () => {
