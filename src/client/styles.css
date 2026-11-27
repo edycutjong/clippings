@@ -172,12 +172,30 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
 @keyframes titleout { to { opacity: 0; visibility: hidden; } }
 @keyframes snipin { from { opacity: 0; transform: translateY(-14px) scale(1.12); } to { opacity: 1; transform: none; } }
 @keyframes snipout { to { opacity: 0; visibility: hidden; } }
+/* interaction feedback (/interaction-qa P1c): hover only where a pointer exists (the inline card is touch-first, expanded mode is
+   often a desktop), press on touch, focus ring everywhere. Colours stay in classes so :hover can win (no inline colour). */
+.stampbtn, .link, .back, .tabs button, .proof, button.tile, .snip { transition: transform 0.12s ease-out, background-color 0.12s, color 0.12s, border-color 0.12s, box-shadow 0.12s, filter 0.12s; }
+@media (hover: hover) {
+  .stampbtn:not(:disabled):hover { background: var(--ink); color: var(--paper-hi); }
+  .stampbtn.ghost:not(:disabled):hover { background: var(--before); color: var(--paper-hi); }
+  .link:hover { color: var(--ink); text-decoration-thickness: 2px; }
+  .back:hover { color: var(--before); }
+  .tabs button:not([aria-selected="true"]):hover { color: var(--ink); border-bottom-color: var(--rule); }
+  .proof:not(.won):not(.lost):hover { border-color: var(--ink); box-shadow: 2px 2px 0 var(--ink); transform: translate(-1px, -1px); }
+  button.tile:not(.used):hover { transform: rotate(var(--r)) translateY(-2px); filter: brightness(1.05); }
+  .storyline a:hover { color: var(--ink); }
+}
+.link:active, .back:active, .tabs button:active { opacity: 0.6; }
+.stampbtn:not(:disabled):active { background: var(--ink); color: var(--paper-hi); }
+.proof:active { box-shadow: none; }
+.tile:focus-visible, .proof:focus-visible { outline-offset: 2px; }
+.storyline a:focus-visible { outline: 2px solid var(--before); outline-offset: 2px; }
 @media (min-width: 768px) {
   .nameplate { font-size: 44px; }
   .nameplate.small { font-size: 28px; }
   .morguelist { grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tile, .stamp.on, .paste, .proof, .caret, .snip, .snipbit { animation: none !important; transition: none !important; }
+  .tile, .stamp.on, .paste, .proof, .caret, .snip, .snipbit, .stampbtn, .link, .back, .tabs button { animation: none !important; transition: none !important; }
   .stamp.on { opacity: 1; transform: rotate(-8deg); }
 }
