@@ -7,7 +7,7 @@ It also feeds the developer-satisfaction survey.
 
 1. **`bitfield` is not on the transaction client.** `RedisClient.watch()` returns a `TxClientLike` that has `set`, `hSet`,
    `hIncrBy`, `zAdd` and more, but no `bitfield` (checked in `@devvit/redis/RedisClient.d.ts`). So a filing transaction can't
-   set the streak bit atomically along with the filing. What we do: the streak bit is set right after `exec` succeeds. It's
+   set the streak bit atomically along with the filing. What we do (in the filing route, still being built): set the streak bit right after `exec` succeeds. It's
    idempotent (set bit N to 1), so a retry can't double-count it.
 2. **A new app has to be created in the browser before its first upload.** `devvit upload` on an unknown app name prints
    "Please open Reddit to continue" with a `developers.reddit.com/new` link and waits for Enter. A headless build can't get past
