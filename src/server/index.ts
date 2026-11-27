@@ -67,6 +67,8 @@ app.post("/internal/scheduler/close-catchup", async (c) => {
 // ---------- triggers ----------
 app.post("/internal/triggers/app-install", async (c) => {
   await close("install");
+  // headless evidence: the platform spike runs once on install (no throwaway comments) and logs SPIKE lines for `devvit logs`
+  await runSpike(log, { comments: false }).catch((e) => log(`SPIKE install-run failed: ${String(e)}`));
   return c.json({ status: "ok" });
 });
 app.post("/internal/triggers/post-delete", async (c) => {
