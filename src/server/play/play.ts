@@ -33,8 +33,8 @@ const TX_TRIES = 3;
 const uk = (u: string) => u.toLowerCase();
 /** The 422 names the clash to fix (the tiles are already on the player's screen); unknown rules keep the generic line. */
 const COMBO_NOTE: Record<string, string> = {
-  "soft×you": "The desk won't aim a sharp word at someone. Swap the YOU tile or the sharp one",
-  "self×death": "The desk won't run a line that reads as self-harm. Swap the MY / I / ME tile or the dark one",
+  "soft×you": "The desk won't aim a sharp word at someone. Swap the YOU / YOUR tile or the sharp one",
+  "self×death": "The desk won't run a line that reads as self-harm. Swap the MY / MYSELF tile or the dark one",
   "no×death": "The desk won't run a line that reads as self-harm. Swap the NO tile or the dark one",
 };
 /** Per-user, per-edition keys expire with the edition (best-effort; the next write retries a failed TTL). */
