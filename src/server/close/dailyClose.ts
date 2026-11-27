@@ -194,6 +194,11 @@ export async function runClose(d: CloseDeps, opts: { source: string; force?: boo
     }
     return { action: "busy", n };
   }
+  // re-read after the mutex: another run may have rolled between our first read and the lock
+  if (Number((await d.kv.get(K.current)) ?? 0) !== n || (await d.kv.hGet(K.close(n), "rolled"))) {
+    await d.kv.del(K.closing(n));
+    return { action: "already-rolled", n };
+  }
 
   const next = n + 1;
   const s = await d.settings();
@@ -267,25 +272,34 @@ export async function runClose(d: CloseDeps, opts: { source: string; force?: boo
     await ancillary("userFlaired", async () => {
       if (!winner) return { userFlaired: "no-winner" };
       // guarded win count: the guard flag and the increment land in ONE transaction — never twice, never lost
-      for (let i = 0; i < 3; i++) {
+      let landed = false;
+      for (let i = 0; i < 3 && !landed; i++) {
         const tx = await d.kv.watch(K.winner(n));
         if (await d.kv.hGet(K.winner(n), "counted")) {
           await tx.unwatch();
+          landed = true;
           break;
         }
         await tx.multi();
         await tx.hSet(K.winner(n), { counted: "1" });
         await tx.hIncrBy(K.user(winner.user), "wins", 1);
-        if (await tx.exec()) break;
+        landed = !!(await tx.exec());
       }
+      if (!landed) throw new Error("win count: 3 transaction conflicts");
       // the winner's user flair is set in P1b (needs the flair-ownership read); counted here so the number is right
       return { userFlaired: "counted" };
     });
     await ancillary("desk", async () => ({ deskId: await ensureDesk(d, postId) }));
     await ancillary("reported", async (): Promise<Record<string, string>> => {
       if (n === 0) return { reported: "none" };
-      const deskId = await d.kv.hGet(K.meta(n), "deskId");
-      if (!deskId) return { reported: "no-desk" };
+      // a desk that failed on its own day is created now, so the report always has a home
+      let deskId = await d.kv.hGet(K.meta(n), "deskId");
+      const postN = await d.kv.hGet(K.meta(n), "postId");
+      if (!deskId && postN) {
+        deskId = await ensureDesk(d, postN);
+        await d.kv.hSet(K.meta(n), { deskId });
+      }
+      if (!deskId) return { reported: "no-post" };
       const [all, ranked, spiked, held] = await Promise.all([
         d.kv.hGetAll(K.hl(n)),
         d.kv.zRange(K.rank(n), 0, -1, { by: "rank", reverse: true }),

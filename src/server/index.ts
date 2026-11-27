@@ -44,7 +44,9 @@ app.post("/api/height", async (c) => {
   if (typeof body.h === "number" && typeof body.w === "number" && body.w > 0 && body.w < 4000 && body.h > 0 && body.h < 4000) {
     await kv.hSet("spike:height", { [`${mode}:${Math.round(body.w)}`]: String(Math.round(body.h)) });
     // postData read-back: the custom post's postData as the webview context sees it (shape only)
-    await kv.hSet("spike:postdata", { [mode]: JSON.stringify(context.postData ?? null).slice(0, 200) });
+    if (context.postData !== undefined && context.postData !== null) {
+      await kv.hSet("spike:postdata", { [mode]: JSON.stringify(context.postData).slice(0, 200) });
+    }
   }
   return c.json({ ok: true });
 });
@@ -118,7 +120,7 @@ app.post("/internal/menu/tile-report", async (c) => {
   const h = await harvest(r, { sub, since: now - 86_400_000, now, appUser: await r.appUsername(), deleted });
   const h7 = await harvest(r, { sub, since: now - WIDEN_MS, now, appUser: await r.appUsername(), deleted });
   const report = (items: typeof h.items, label: string) => {
-    const story = pickStory(items, sub, 0, (t) => EDITION_MARKER.test(t));
+    const story = pickStory(items, sub, 0, (t) => EDITION_MARKER.test(t), s.modWords);
     const cut = cutTray({ items, subreddit: sub, edition: 0, modWords: s.modWords, story });
     const line = {
       window: label, postsRead: h.postsRead, items: cut.stats.items, posts: cut.stats.posts, comments: cut.stats.comments,

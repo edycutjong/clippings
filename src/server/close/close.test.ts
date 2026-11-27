@@ -212,11 +212,6 @@ describe("daily close — failure injection and wiring", () => {
       await file(kv, 1, "h1", { text: "SOURDOUGH ACHIEVES SENTIENCE", user: "crumbqueen", scoop: 3 }, 30_000);
       setNow(nextCloseAt(NOW) + 1000);
       let armed = true;
-      kv.failOn = (op, key) => {
-        if (!armed || op !== "hSet") return false;
-        if (failAt === "rolled:current") return false;
-        return key === K.close(1) && STAGES.indexOf(failAt) >= 0 && (kv as unknown as { lastHSet?: string }).lastHSet === failAt;
-      };
       // intercept: fail the hSet that commits stage `failAt`, or (rolled:current) the rolled field AFTER ed:current was set
       const origHSet = kv.hSet.bind(kv);
       kv.hSet = async (key, fv) => {
@@ -231,7 +226,6 @@ describe("daily close — failure injection and wiring", () => {
       };
       const first = await runClose(d, { source: "cron" }).catch((e: Error) => e);
       kv.hSet = origHSet;
-      kv.failOn = undefined;
       const isAncillary = ["flaired", "userFlaired", "desk", "reported"].includes(failAt);
       if (!isAncillary) expect(first).toBeInstanceOf(Error);
       const second = await runClose(d, { source: "catchup" });
@@ -242,8 +236,57 @@ describe("daily close — failure injection and wiring", () => {
       expect(await kv.get(K.current)).toBe("2");
       expect(await kv.hGet(K.user("crumbqueen"), "wins")).toBe("1");
       expect((await kv.hGetAll(K.meta(2))).postId).toBe(reddit.submitted[1]!.id);
+      // whatever was left unwritten is harmless: edition 2 still closes normally the next day
+      reddit.posts = reddit.posts.filter((p) => p.id !== "t3_p10"); // the fixture's planted "Clippings No. 3" post would be adopted
+      setNow(nextCloseAt(nextCloseAt(NOW) + 1000) + 1000);
+      expect((await runClose(d, { source: "cron" })).action).toBe("rolled");
+      expect(reddit.submitted).toHaveLength(3);
     });
   }
+
+  it("a failed ancillary stage is retried once on a resumed run (failed: → done)", async () => {
+    const { d, kv, reddit } = setup();
+    reddit.fail.add("submitComment"); // desk fails
+    const origSet = kv.set.bind(kv);
+    let armed = true;
+    kv.set = async (key, value, opts) => {
+      if (armed && key === K.current) {
+        armed = false;
+        throw new Error("injected critical failure at the roll");
+      }
+      return origSet(key, value, opts);
+    };
+    await expect(runClose(d, { source: "install" })).rejects.toThrow();
+    expect((await kv.hGetAll(K.close(0))).desk).toMatch(/^failed:/);
+    kv.set = origSet;
+    reddit.fail.clear();
+    expect((await runClose(d, { source: "catchup" })).action).toBe("rolled");
+    const prog = await kv.hGetAll(K.close(0));
+    expect(prog.desk).toBe("1");
+    expect(prog.deskId).toMatch(/^t1_/);
+    expect(reddit.submitted).toHaveLength(1);
+  });
+
+  it("a desk that failed on its day is created at the close so the report lands", async () => {
+    const { d, kv, reddit, setNow } = setup();
+    reddit.fail.add("submitComment");
+    await runClose(d, { source: "install" });
+    reddit.fail.clear();
+    await file(kv, 1, "h1", { text: "GRAVY BRICK", user: "c", scoop: 1 }, 10_000);
+    setNow(nextCloseAt(NOW) + 1000);
+    await runClose(d, { source: "cron" });
+    const post1 = reddit.submitted[0]!.id;
+    const desk1 = reddit.appComments.find((c) => c.parent === post1)!;
+    expect(desk1.body).toMatch(/No\. 1 closed: 1\. “GRAVY BRICK”/);
+  });
+
+  it("harvest:last does not move when a run harvests but does not roll", async () => {
+    const { d, kv, reddit } = setup();
+    reddit.fail.add("submitCustomPost");
+    await expect(runClose(d, { source: "install" })).rejects.toThrow();
+    expect((await kv.hGetAll(K.close(0))).harvested).toBe("1");
+    expect(await kv.get(K.harvestLast)).toBeUndefined();
+  });
 
   it("a spiked line is never crowned; a held line never appears in the close report", async () => {
     const { d, kv, reddit, setNow } = setup();
@@ -292,6 +335,8 @@ describe("daily close — failure injection and wiring", () => {
     const t2 = ed2.tiles.filter((t) => !t.glue && !t.house).map((t) => t.text);
     // the fixture is small, so freshness relaxes before HOUSE; whatever repeats is not counted as new
     expect(ed2.meta!.newWords).toBe(t2.filter((w) => !t1.includes(w)).length);
+    // nothing new since the last harvest → the F1 ladder widens to the 7-day window
+    expect((await kv.hGetAll(K.meta(2))).ladder).toContain("widen-7d");
   });
 
   it("F1 ladder: a thin home sub widens to 7 days, reads source subs (posts only), then tops up with HOUSE", async () => {
@@ -314,7 +359,7 @@ describe("daily close — failure injection and wiring", () => {
     expect(meta.ladder).toMatch(/house:\d+/);
     expect(Number(meta.houseCount)).toBeGreaterThan(0);
     expect(JSON.parse(meta.srcSubs!)).toHaveProperty("Cooking");
-    expect(reddit.calls.filter((c) => c === "getComments").length).toBeLessThanOrEqual(10);
+    expect(reddit.calls.filter((c) => c === "getComments").length).toBe(1); // home post only; source subs crawl no comments
   });
 
   it("catch-up deferrals carry attempt+1 and stop at 10 (never swallowed by a dedupe key)", async () => {

@@ -166,7 +166,7 @@ export async function runSpike(log: (l: string) => void, opts: { comments?: bool
   });
   await probe("postData read-back (webview context)", async () => {
     const pd = await redis.hGetAll("spike:postdata");
-    return must(Object.keys(pd).length > 0, `postData=${JSON.stringify(pd)}`);
+    return must(Object.values(pd).some((v) => v.includes('"edition"')), `postData=${JSON.stringify(pd)}`);
   });
   await probe("journeys (skipped)", async () => "not probed: Journeys is cut #1 in the cut order; decided at the dated trigger");
   await probe("trigger.onPostDelete", async () => {
