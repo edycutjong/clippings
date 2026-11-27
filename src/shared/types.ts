@@ -28,6 +28,20 @@ export type EditionMeta = {
   deskId?: string;
 };
 
+/** A filed headline as its filer sees it (result card). scoop 0 renders "ON THE PAGE · No. {order}", never a 0. */
+export type FiledLine = { id: string; text: string; tiles: string[]; scoop: number; order: number; rank: number | null; streak: number };
+
+export type TopLine = { id: string; text: string; user: string; scoop: number; tiles: string[] };
+
+/** A crowned line from a closed edition, with that edition's credit counts. */
+export type PastWinner = { n: number; text: string; user: string; scoop: number; chosenBy: "votes" | "scoop"; srcPosts: number; srcAuthors: number };
+
+export type UserState = { filed: FiledLine | null; streak: number; votedCount: number; pairsLeft: number; wins: number; shared: boolean };
+
+export type PairView = { a: { id: string; text: string }; b: { id: string; text: string }; finalists: boolean };
+
+export type ArchiveRow = { n: number; date?: string; text: string; user: string; postId: string; titled: string; chosenBy: "votes" | "scoop"; srcPosts?: number; srcAuthors?: number };
+
 export type EditionView = {
   edition: EditionMeta | null;
   tiles: Tile[];
@@ -36,4 +50,11 @@ export type EditionView = {
   paused: boolean;
   now: number;
   user: { name: string } | null;
+  use: Record<string, number>; // cut tile id → times filed today (scarcity marks; never HOUSE/glue)
+  top: TopLine[]; // top 3 eligible (inline shows #1)
+  filedCount: number;
+  yesterday: PastWinner | null; // the line that titled today's paper
+  post: { n: number; ranLine: PastWinner | null; crowned: PastWinner | null } | null; // set when this post is an older edition
+  me: UserState | null;
+  columnMax: number;
 };

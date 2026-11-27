@@ -20,6 +20,14 @@ export const K = {
   deleted: "deleted",
   paused: "settings:paused",
   user: (u: string) => `user:${u.toLowerCase()}`,
+  seq: (n: number) => `ed:${n}:seq`,
+  byUser: (n: number) => `ed:${n}:byUser`,
+  filed: (n: number, u: string) => `ed:${n}:filed:${u}`,
+  votes: (n: number) => `ed:${n}:votes`,
+  issued: (n: number, u: string) => `ed:${n}:issued:${u}`,
+  voted: (n: number, u: string) => `ed:${n}:voted:${u}`,
+  shared: (n: number) => `ed:${n}:shared`,
+  streak: (u: string) => `streak:${u.toLowerCase()}`,
 } as const;
 
 export const RETENTION_S = 30 * 86_400;

@@ -9,7 +9,8 @@ import { harvest, WIDEN_MS, EDITION_MARKER } from "../tiles/harvest.ts";
 import { cutTray, pickStory, TRAY_SIZE, type CutResult, type SourceItem } from "../tiles/cut.ts";
 import { checkLine } from "../tiles/combos.ts";
 import { isBlocked, parseModWords } from "../tiles/blocklist.ts";
-import { nextCloseAt } from "./clock.ts";
+import { datelineDate, nextCloseAt } from "./clock.ts";
+import { winnerFlair } from "../play/flair.ts";
 import { DESK_PREFIX, deskText, flairText, markerRe, waitingTitle, winnerTitle } from "./titles.ts";
 
 export const MUTEX_MS = 300_000;
@@ -293,8 +294,9 @@ export async function runClose(d: CloseDeps, opts: { source: string; force?: boo
         landed = !!(await tx.exec());
       }
       if (!landed) throw new Error("win count: 3 transaction conflicts");
-      // the winner's user flair is set in P1b (needs the flair-ownership read); counted here so the number is right
-      return { userFlaired: "counted" };
+      // C2: "Front-page byline ×k" — only over an empty flair or our own last text, never a flair the user chose
+      const r = await winnerFlair(d.kv, { get: (u) => d.reddit.getUserFlair(d.sub, u), set: (u, t) => d.reddit.setUserFlair(d.sub, u, t) }, winner.user);
+      return { userFlaired: r };
     });
     await ancillary("desk", async () => ({ deskId: await ensureDesk(d, postId) }));
     await ancillary("reported", async (): Promise<Record<string, string>> => {
@@ -328,7 +330,12 @@ export async function runClose(d: CloseDeps, opts: { source: string; force?: boo
     if (n > 0 && winner) {
       await d.kv.hSet(K.winner(n), { hlId: winner.hlId, text: winner.text, user: winner.user, scoop: String(winner.scoop), chosenBy: winner.chosenBy });
       const postIdN = (await d.kv.hGet(K.meta(n), "postId")) ?? "";
-      await d.kv.zAdd(K.morgue, { member: JSON.stringify({ n, text: winner.text, user: winner.user, postId: postIdN, titled: postId, chosenBy: winner.chosenBy }), score: n });
+      const mN = await d.kv.hGetAll(K.meta(n));
+      const row = {
+        n, date: datelineDate(Number(mN.openedAt ?? now)), text: winner.text, user: winner.user, postId: postIdN, titled: postId,
+        chosenBy: winner.chosenBy, srcPosts: Number(mN.srcPosts ?? 0), srcAuthors: Number(mN.srcAuthors ?? 0),
+      };
+      await d.kv.zAdd(K.morgue, { member: JSON.stringify(row), score: n });
     }
     const meta: Record<string, string> = {
       n: String(next),

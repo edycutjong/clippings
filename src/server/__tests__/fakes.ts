@@ -50,12 +50,14 @@ export class FakeKV implements KV {
     }
   }
   async incrBy(key: string, by: number) {
+    this.check("incrBy", key);
     const v = Number((await this.get(key)) ?? 0) + by;
     this.data.set(key, String(v));
     this.bump(key);
     return v;
   }
   async hGet(key: string, field: string) {
+    this.check("hGet", key);
     const h = this.data.get(key);
     return h instanceof Map ? (h.get(field) as string | undefined) : undefined;
   }
@@ -82,6 +84,7 @@ export class FakeKV implements KV {
     return 1;
   }
   async hIncrBy(key: string, field: string, by: number) {
+    this.check("hIncrBy", key);
     const h = this.hash(key);
     const v = Number(h.get(field) ?? 0) + by;
     h.set(field, String(v));
@@ -93,6 +96,7 @@ export class FakeKV implements KV {
     return h instanceof Map ? h.size : 0;
   }
   async zAdd(key: string, ...m: { member: string; score: number }[]) {
+    this.check("zAdd", key);
     const z = this.zset(key);
     let added = 0;
     for (const { member, score } of m) {
@@ -118,6 +122,29 @@ export class FakeKV implements KV {
     return n;
   }
   async expire() {}
+  /** BITFIELD with u1 get/set groups only (all the game uses); string bits kept as a Set of offsets. */
+  async bitfield(key: string, ...cmds: (string | number)[]) {
+    this.check("bitfield", key);
+    const bits = new Set(String(this.data.get(key) ?? "").split(",").filter(Boolean).map(Number));
+    const out: number[] = [];
+    for (let i = 0; i < cmds.length; ) {
+      const op = cmds[i];
+      if (cmds[i + 1] !== "u1") throw new Error("fake bitfield: u1 only");
+      const off = Number(cmds[i + 2]);
+      if (op === "get") {
+        out.push(bits.has(off) ? 1 : 0);
+        i += 3;
+      } else if (op === "set") {
+        out.push(bits.has(off) ? 1 : 0);
+        if (Number(cmds[i + 3])) bits.add(off);
+        else bits.delete(off);
+        i += 4;
+      } else throw new Error(`fake bitfield: ${String(op)}`);
+    }
+    this.data.set(key, [...bits].join(","));
+    this.bump(key);
+    return out;
+  }
   async watch(...keys: string[]): Promise<TxLike> {
     const snap = new Map(keys.map((k) => [k, this.version.get(k) ?? 0]));
     const queue: (() => Promise<unknown>)[] = [];
@@ -129,8 +156,17 @@ export class FakeKV implements KV {
       },
       async exec() {
         if ([...snap].some(([k, v]) => (self.version.get(k) ?? 0) !== v)) return null;
+        // all-or-nothing like a MULTI that the server rejects: an injected failure mid-queue restores the snapshot
+        const backup = new Map([...self.data].map(([k, v]) => [k, v instanceof Map ? new Map(v as Map<string, string>) : v] as [string, Val]));
+        const vers = new Map(self.version);
         const out: unknown[] = [];
-        for (const q of queue) out.push(await q());
+        try {
+          for (const q of queue) out.push(await q());
+        } catch (e) {
+          self.data = backup;
+          self.version = vers;
+          throw e;
+        }
         return out;
       },
       async unwatch() {
@@ -163,6 +199,7 @@ export class FakeReddit implements RedditPort {
   submitted: { id: string; title: string; postData: Record<string, unknown> }[] = [];
   flairs: { postId: string; text: string }[] = [];
   appComments: { id: string; parent: string; body: string; sticky?: boolean }[] = [];
+  userFlairs = new Map<string, string>();
   calls: string[] = [];
   fail = new Set<string>();
   constructor(posts: PostLite[], comments: CommentLite[], public app = "clippings-press") {
@@ -218,5 +255,12 @@ export class FakeReddit implements RedditPort {
   async findAppComments(postId: string) {
     this.hit("findAppComments");
     return this.appComments.filter((c) => c.parent === postId).map((c) => ({ id: c.id, body: c.body }));
+  }
+  async getUserFlair(_sub: string, username: string) {
+    return this.userFlairs.get(username) ?? "";
+  }
+  async setUserFlair(_sub: string, username: string, text: string) {
+    this.calls.push(`userFlair ${username} ${text}`);
+    this.userFlairs.set(username, text);
   }
 }

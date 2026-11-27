@@ -3,6 +3,7 @@ import { context, reddit, redis, scheduler, settings } from "@devvit/web/server"
 import { withConflictAsNull } from "./state/tx.ts";
 import type { KV, RedditPort } from "./ports.ts";
 import { parseSettings, type CloseDeps, type Jobs } from "./close/dailyClose.ts";
+import type { PlayDeps } from "./play/play.ts";
 
 export const kv: KV = withConflictAsNull(redis as unknown as KV);
 
@@ -63,6 +64,14 @@ export function redditPort(): RedditPort {
       const comments = await reddit.getComments({ postId: t3(postId), limit: 100, pageSize: 100 }).all();
       return comments.filter((c) => (c.authorName ?? "").toLowerCase() === me).map((c) => ({ id: c.id, body: c.body ?? "" }));
     },
+    async getUserFlair(sub, username) {
+      const user = await reddit.getUserByUsername(username);
+      const f = await user?.getUserFlairBySubreddit(sub);
+      return f?.flairText ?? "";
+    },
+    async setUserFlair(sub, username, text) {
+      await reddit.setUserFlair({ subredditName: sub, username, text, backgroundColor: "#1C1A16", textColor: "light" });
+    },
   };
 }
 
@@ -79,4 +88,9 @@ export async function readSettings() {
 
 export function closeDeps(log: (l: string) => void): CloseDeps {
   return { kv, reddit: redditPort(), jobs, sub: context.subredditName!, settings: readSettings, now: () => Date.now(), log };
+}
+
+export async function playDeps(log: (l: string) => void): Promise<PlayDeps> {
+  const s = await readSettings();
+  return { kv, reddit: redditPort(), sub: context.subredditName!, now: () => Date.now(), log, modWords: s.modWords };
 }

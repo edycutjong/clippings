@@ -2,20 +2,28 @@ import { Hono } from "hono";
 import type { Context as HonoContext } from "hono";
 import { getRequestListener } from "@hono/node-server";
 import { context, createServer, getServerPort, reddit } from "@devvit/web/server";
-import { closeDeps, kv, readSettings, redditPort } from "./devvit.ts";
+import { closeDeps, kv, playDeps, readSettings, redditPort } from "./devvit.ts";
+import { archive, castVote, editionView, fileHeadline, issuePairs, shareLine, spikeHeadline, spikeOptions, type Reply } from "./play/play.ts";
 import { readEdition, runClose, sourceSubItems } from "./close/dailyClose.ts";
 import { K } from "./state/keys.ts";
 import { creditLine, cutTray, pickStory } from "./tiles/cut.ts";
 import { harvest, EDITION_MARKER, WIDEN_MS } from "./tiles/harvest.ts";
 import { runSpike } from "./spike.ts";
-import type { EditionView } from "../shared/types.ts";
 
 const app = new Hono();
 const log = (line: string) => console.log(line);
 const toast = (c: HonoContext, text: string, appearance: "success" | "neutral" = "neutral") => c.json({ showToast: { text, appearance } });
 
 // ---------- webview API ----------
+const reply = <T>(c: HonoContext, r: Reply<T>) => c.json(r.body as object, r.status);
+const username = () => context.username ?? null;
+const postEdition = () => {
+  const e = Number((context.postData as { edition?: unknown } | undefined)?.edition);
+  return Number.isInteger(e) && e > 0 ? e : null;
+};
+
 app.get("/api/edition", async (c) => {
+  const d = await playDeps(log);
   const ed = await readEdition(kv);
   // a visitor after closesAt while the edition has not rolled enqueues ONE catch-up close (deduped per edition)
   if (ed.meta?.closesAt && Date.now() > ed.meta.closesAt && !ed.paused) {
@@ -24,18 +32,29 @@ app.get("/api/edition", async (c) => {
       await closeDeps(log).jobs.enqueueCatchup(new Date(Date.now() + 1_000), { n, attempt: 0 });
     }
   }
-  const username = context.username ?? null;
-  const view: EditionView = {
-    edition: ed.meta,
-    tiles: ed.tiles,
-    teaser: ed.teaser,
-    credit: ed.meta ? creditLine(ed.meta) : "",
-    paused: ed.paused,
-    now: Date.now(),
-    user: username ? { name: username } : null,
-  };
-  return c.json(view);
+  return c.json(await editionView(d, username(), postEdition()));
 });
+
+app.post("/api/file", async (c) => {
+  const body = (await c.req.json().catch(() => ({}))) as { tileIds?: unknown };
+  try {
+    return reply(c, await fileHeadline(await playDeps(log), username(), body.tileIds));
+  } catch (e) {
+    log(`FILE failed before exec: ${String(e)}`);
+    return c.json({ error: "The press jammed — your tiles are kept, try again", code: "jammed" }, 500);
+  }
+});
+
+app.get("/api/pairs", async (c) => {
+  const want = Math.max(1, Math.min(3, Number(c.req.query("n") ?? 3) || 3));
+  return reply(c, await issuePairs(await playDeps(log), username(), want));
+});
+
+app.post("/api/vote", async (c) => reply(c, await castVote(await playDeps(log), username(), await c.req.json().catch(() => ({})))));
+
+app.post("/api/share", async (c) => reply(c, await shareLine(await playDeps(log), username())));
+
+app.get("/api/archive", async (c) => c.json(await archive(await playDeps(log), Number(c.req.query("cursor") ?? 0) || 0)));
 
 app.post("/api/height", async (c) => {
   // P1a spike: the real pixel height of the inline `tall` webview, reported by the client (no user data)
@@ -187,6 +206,30 @@ async function ladderReport(src: string) {
 app.post("/internal/menu/tile-report", async (c) => {
   const { day } = await tileReport();
   return toast(c, `24h: ${day.srcItems} items · ${day.usableAfterCap} usable words · bar ${day.a2Bar} (full line in the app log)`, day.a2Bar === "PASS" ? "success" : "neutral");
+});
+
+// M10 "Spike a headline": a select of today's lines → the form handler removes it from the page, pairs and crown
+app.post("/internal/menu/spike-headline", async (c) => {
+  const options = await spikeOptions(await playDeps(log));
+  if (!options.length) return toast(c, "No headlines filed today");
+  return c.json({
+    showForm: {
+      name: "spikeForm",
+      form: {
+        title: "Spike a headline",
+        description: "It leaves the front page, the pairs and the crown. Nothing is posted.",
+        acceptLabel: "Spike it",
+        fields: [{ type: "select", name: "hl", label: "Headline", options, required: true }],
+      },
+    },
+  });
+});
+app.post("/internal/form/spike-submit", async (c) => {
+  const body = (await c.req.json().catch(() => ({}))) as { hl?: string | string[] };
+  const id = Array.isArray(body.hl) ? body.hl[0] : body.hl;
+  if (!id) return toast(c, "Pick a headline to spike");
+  const r = await spikeHeadline(await playDeps(log), id);
+  return r.ok ? toast(c, `Spiked: “${r.text}”`, "success") : toast(c, "That headline is gone already");
 });
 
 app.post("/internal/menu/spike", async (c) => {
