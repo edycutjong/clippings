@@ -47,7 +47,7 @@
     "items": [
       {
         "label": "Clippings: open today's edition now",
-        "description": "Close an overdue edition and make sure today's post exists. Idempotent.",
+        "description": "If the daily close was missed, run it now and open the next edition (No. 1 on a fresh install). Never closes early; safe to run twice.",
         "forUserType": "moderator",
         "location": [
           "subreddit"

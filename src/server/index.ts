@@ -102,7 +102,7 @@ app.post("/internal/triggers/app-install", async (c) => {
   return c.json({ status: "ok" });
 });
 app.post("/internal/triggers/app-upgrade", async (c) => {
-  // every upgrade: today's post still exists (idempotent, never closes early) and the tray yield is logged (read-only).
+  // every upgrade: an overdue close runs (idempotent, never closes early; an edition not yet due is left alone) and the tray yield is logged (read-only).
   // Dev subs only: the platform spike (it touches flair and enqueues jobs) and the thin-day ladder simulation.
   await close("upgrade").catch((e) => log(`CLOSE upgrade failed: ${String(e)}`));
   await tileReport().catch((e) => log(`TILE-REPORT upgrade-run failed: ${String(e)}`));
@@ -130,7 +130,7 @@ app.post("/internal/triggers/comment-delete", async (c) => {
 // ---------- moderator menu ----------
 app.post("/internal/menu/open-today", async (c) => {
   const n = Number((await kv.get(K.current)) ?? 0);
-  // never closes early: with an edition open and not yet due this only re-checks that today's post exists
+  // never closes early: with an edition open and not yet due it changes nothing and says when the edition closes
   const r = await close("menu");
   if (r.action === "rolled") return toast(c, `No. ${r.opened} is open${r.winner ? ` · “${r.winner.text}” titles it` : ""}`, "success");
   if (r.action === "not-due") return toast(c, `No. ${n} is open; it closes at 13:00 UTC`);
