@@ -54,6 +54,7 @@ export type EditionView = {
   use: Record<string, number>; // cut tile id → times filed today (scarcity marks; never HOUSE/glue)
   top: TopLine[]; // top 3 eligible (inline shows #1)
   filedCount: number;
+  snip: { text: string; real: boolean }; // M12 SnipIntro: a real cleaned post title held to the teaser tier, else a house phrase
   yesterday: PastWinner | null; // the line that titled today's paper
   post: { n: number; ranLine: PastWinner | null; crowned: PastWinner | null } | null; // set when this post is an older edition
   me: UserState | null;

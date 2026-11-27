@@ -11,7 +11,7 @@ const DEATH = new Set(["dead", "death", "die", "died", "dies", "dying", "grave",
 
 export type ComboVerdict = { ok: true } | { ok: false; rule: string };
 
-const words = (s: string) => s.toLowerCase().match(/[a-z]+|u\/[a-z0-9_-]+/g) ?? [];
+const words = (s: string) => s.toLowerCase().match(/u\/[a-z0-9_-]+|[a-z]+/g) ?? [];
 
 /** Filed headline: tile texts in order (glue included). */
 export function checkLine(tileTexts: string[]): ComboVerdict {

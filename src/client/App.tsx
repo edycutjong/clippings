@@ -4,7 +4,8 @@ import type { MouseEvent as ReactMouseEvent } from "react";
 import { getWebViewMode, navigateTo, requestExpandedMode, showLoginPrompt } from "@devvit/web/client";
 import type { ArchiveRow, EditionView, FiledLine, PairView, Tile } from "../shared/types.ts";
 import { api } from "./api.ts";
-import { CutLine, Stamp, TileButton, countdown, dateLabel, lineText, partsFromText, partsFromTiles } from "./pieces.tsx";
+import { appReady, journeyEnd, journeyProgress, journeyStart } from "./journey.ts";
+import { CutLine, Scrap, Stamp, TileButton, countdown, dateLabel, lineText, partsFromText, partsFromTiles } from "./pieces.tsx";
 
 type Screen = "front" | "compose" | "vote" | "result" | "morgue" | "how";
 const QUICK_GLUE = ["THE", "OF", "TO", "IS", "MY", "!"];
@@ -59,6 +60,7 @@ export function App() {
   useEffect(() => {
     void load().then((v) => {
       if (!v?.edition) return;
+      appReady();
       // a logged-out draft survives the login round trip — only for this post AND this edition (tile ids repeat daily)
       const raw = store.get(draftKey(v));
       if (raw) {
@@ -95,10 +97,12 @@ export function App() {
   };
   const startCompose = (first?: string) => {
     setNote(null);
+    if (first) journeyStart(); // first committed tile tap (never on view)
     if (first && !placed.includes(first)) setPlaced((p) => [...p, first].slice(0, MAX_TILES));
     setScreen("compose");
   };
   const onFiled = (line: FiledLine) => {
+    journeyProgress(0.5, "filed");
     store.set(draftKey(view), null);
     setPlaced([]);
     setJustFiled(true);
@@ -162,6 +166,31 @@ export function App() {
 
 const draftKey = (v: EditionView) => `clip:draft:${v.edition?.postId ?? "?"}:${v.edition?.n ?? 0}`;
 
+const reducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/** M12: first visit only, 1.2 s, inside the fold: a real (cleaned) post title is cut into tiles. Tap anywhere to skip. Off under reduced motion. */
+function SnipIntro({ text, real, sub, onDone }: { text: string; real: boolean; sub: string; onDone: () => void }) {
+  const parts = useMemo(() => partsFromText(text, "snip"), [text]);
+  useEffect(() => {
+    const t = setTimeout(onDone, 1200);
+    return () => clearTimeout(t);
+  }, [onDone]);
+  return (
+    <button className="snip" onClick={onDone} aria-label="Skip the intro">
+      <span className="snipcap">{real ? `from a post in r/${sub}` : "how a headline gets cut"}</span>
+      <span className="sniptitle">{text}</span>
+      <span className="snipblade" aria-hidden="true">✂</span>
+      <span className="snipcut" aria-hidden="true">
+        {parts.map((pt, i) => (
+          <span key={pt.key} className="snipbit" style={{ animationDelay: `${0.42 + i * 0.07}s` }}>
+            <Scrap p={pt} />
+          </span>
+        ))}
+      </span>
+    </button>
+  );
+}
+
 function Shell({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
   return <main className={`card ${wide ? "wide" : ""}`}>{children}</main>;
 }
@@ -192,6 +221,8 @@ function Front(p: {
   const [showTop, setShowTop] = useState(true);
   const firstVisit = useMemo(() => !store.get("clip:seen"), []);
   useEffect(() => store.set("clip:seen", "1"), []);
+  const [snipping, setSnipping] = useState(() => firstVisit && !filed && !reducedMotion());
+  const endSnip = useCallback(() => setSnipping(false), []);
 
   // the measured card decides (ui.md teaser ladder): 4 teasers → 2 → collapse the top-line row. Never clip, never scroll.
   useLayoutEffect(() => {
@@ -230,6 +261,7 @@ function Front(p: {
         <small className={view.paused ? "paused" : ""}>{p.closesIn}</small>
       </div>
       <section className="fold">
+        {snipping && <SnipIntro text={view.snip.text} real={view.snip.real} sub={view.sub} onDone={endSnip} />}
         {y ? (
           <>
             <CutLine parts={partsFromText(y.text, `y${y.n}`)} label={y.text} />
@@ -370,6 +402,7 @@ function Composer(p: {
       return;
     }
     if (placed.length >= MAX_TILES) return p.setNote("Eight tiles is a full column");
+    journeyStart();
     setPlaced([...placed, id]);
     setLastAdded(placed.length);
   };
@@ -525,6 +558,7 @@ function Vote({ view, onDone }: { view: EditionView; onDone: (moved: boolean) =>
     if (r.status === 200) {
       setErr(null);
       if (winner !== "skip") {
+        if (judged === 0) journeyProgress(0.9, "judged");
         setJudged((j) => j + 1);
         votedOn.current.add(pair.a.id).add(pair.b.id);
       }
@@ -584,6 +618,7 @@ function Result(p: { view: EditionView; filed: FiledLine; closesIn: string; onMo
   const [shareState, setShareState] = useState<"idle" | "busy" | "done" | string>(view.me?.shared ? "done" : "idle");
   const rootRef = useRef<HTMLDivElement>(null);
   const [tight, setTight] = useState(0);
+  useEffect(() => journeyEnd(), []); // the result card is the End of the journey
   // shorter cards: drop the footer credit, then the "judged" row and the fold padding — never clip the actions
   useLayoutEffect(() => {
     const el = rootRef.current;

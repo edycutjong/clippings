@@ -57,6 +57,13 @@ app.post("/api/vote", async (c) => reply(c, await castVote(d, user(c.req.header(
 app.post("/api/share", async (c) => reply(c, await shareLine(d, user(c.req.header("referer")))));
 app.get("/api/archive", async (c) => c.json(await archive(d, Number(c.req.query("cursor") ?? 0))));
 app.post("/api/height", (c) => c.json({ ok: true }));
+// Journeys stub: records what the client WOULD send (the real routes are src/server/telemetry.ts); GET /__telemetry reads it back
+const telemetryLog: { path: string; body: unknown }[] = [];
+app.post("/api/telemetry/journey/:ev", async (c) => {
+  telemetryLog.push({ path: c.req.param("ev"), body: await c.req.json().catch(() => ({})) });
+  return c.json(c.req.param("ev") === "start" ? { journeyId: "preview-journey" } : { receipt: { status: "JOURNEY_RECEIPT_UNSPECIFIED" } });
+});
+app.get("/__telemetry", (c) => c.json(telemetryLog));
 app.use("/*", serveStatic({ root: "./dist/client" }));
 serve({ fetch: app.fetch, port });
 console.log(`LOCAL PREVIEW (fixture sub, fakes) http://localhost:${port}/index.html?as=judge`);

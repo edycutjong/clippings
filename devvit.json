@@ -6,7 +6,8 @@
       "enable": true,
       "scope": "moderator"
     },
-    "redis": true
+    "redis": true,
+    "journeys": true
   },
   "post": {
     "dir": "dist/client",

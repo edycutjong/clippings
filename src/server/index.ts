@@ -10,9 +10,11 @@ import { creditLine, cutTray, pickStory } from "./tiles/cut.ts";
 import { harvest, EDITION_MARKER, WIDEN_MS } from "./tiles/harvest.ts";
 import { runSpike } from "./spike.ts";
 import { runLoopProbe } from "./probe.ts";
+import { mountTelemetry } from "./telemetry.ts";
 
 const app = new Hono();
 const log = (line: string) => console.log(line);
+mountTelemetry(app, log);
 const toast = (c: HonoContext, text: string, appearance: "success" | "neutral" = "neutral") => c.json({ showToast: { text, appearance } });
 
 // ---------- webview API ----------

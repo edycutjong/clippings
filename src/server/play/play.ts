@@ -9,6 +9,7 @@ import { isBlocked } from "../tiles/blocklist.ts";
 import { checkLine } from "../tiles/combos.ts";
 import { fnv1a, mulberry32 } from "../tiles/prng.ts";
 import { COLUMN_MAX, MAX_TILES, MIN_TILES, PAIR_CAP, STREAK_LOOKBACK, columnWidth, compositeScore, pairKey, renderLine, scoopEligible, streakFrom } from "./rank.ts";
+import { snipFor } from "./snip.ts";
 import type { ArchiveRow, EditionView, FiledLine, PairView, PastWinner, Tile, TopLine, UserState } from "../../shared/types.ts";
 
 export type PlayDeps = {
@@ -126,6 +127,7 @@ export async function editionView(d: PlayDeps, user: string | null, postEdition:
     edition: ed.meta,
     tiles: ed.tiles,
     teaser: ed.teaser,
+    snip: snipFor(ed.meta?.story),
     credit: ed.meta ? creditLine(ed.meta) : "",
     paused: ed.paused,
     now: d.now(),
