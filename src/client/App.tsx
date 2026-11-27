@@ -50,10 +50,17 @@ export function App() {
   const [note, setNote] = useState<string | null>(null);
   const mode = useMemo(webMode, []);
 
+  // a refresh that fails while a good paper is on screen keeps it (a blip after filing must not hide the stamp);
+  // only a first load with nothing to show falls back to the "press jammed" card
+  const shown = useRef<EditionView | null>(null);
   const load = useCallback(async () => {
     const r = await api.edition();
-    if (r.status !== 200) return setFailed(true);
+    if (r.status !== 200) {
+      if (!shown.current) setFailed(true);
+      return null;
+    }
     setFailed(false);
+    shown.current = r.body;
     setView(r.body);
     return r.body;
   }, []);
@@ -86,16 +93,30 @@ export function App() {
     };
   }, [load, mode]);
 
-  // the close can land while the post is open: once it is past due (plus a minute and a half for the close itself), reload the
-  // paper once so the front page shows the crowned line and today's edition, not "closing now" forever. Front page only —
-  // never under a player mid-compose or mid-vote.
-  const reloadedFor = useRef(0);
+  // the close can land while the post is open: once the edition is frozen or past due (plus a minute and a half for the close
+  // itself), re-fetch at most once a minute until the next edition arrives (its closesAt is a day out, which stops this), and give
+  // up 30 minutes after due. Front page only — never under a player mid-compose or mid-vote.
+  const lastReload = useRef(0);
   useEffect(() => {
     const due = view?.edition?.closesAt;
-    if (!due || view?.paused || screen !== "front" || now < due + 90_000 || reloadedFor.current === due) return;
-    reloadedFor.current = due;
+    if (!due || view?.paused || screen !== "front") return;
+    const overdue = now >= due + 90_000 || (view?.closed && now >= due);
+    if (!overdue || now > due + 30 * 60_000 || Date.now() - lastReload.current < 60_000) return;
+    lastReload.current = Date.now();
     void load();
   }, [now, view, screen, load]);
+
+  // a new edition arrived (the close rolled while the post was open): the old tray's ids mean other words today, so it is dropped
+  const prevView = useRef<EditionView | null>(null);
+  useEffect(() => {
+    const pv = prevView.current;
+    if (pv?.edition && view?.edition && pv.edition.n !== view.edition.n) {
+      store.set(draftKey(pv), null);
+      setPlaced([]);
+      setJustFiled(false);
+    }
+    prevView.current = view;
+  }, [view]);
 
   if (failed) return <Shell><p className="empty">The press jammed, so today’s front page could not load. Nothing you filed is lost. <button className="link" onClick={() => void load()}>Try again</button></p></Shell>;
   if (!view) return <Shell><p className="empty">Setting type…</p></Shell>;
@@ -103,7 +124,7 @@ export function App() {
 
   const ed = view.edition;
   const filed = view.me?.filed ?? null;
-  const closesIn = view.paused ? "PAUSED BY THE MODS" : `closes ${countdown((ed.closesAt ?? 0) - now)}`;
+  const closesIn = view.paused ? "PAUSED BY THE MODS" : view.closed ? "at the press · next edition in a moment" : `closes ${countdown((ed.closesAt ?? 0) - now)}`;
   const openMorgue = (e: ReactMouseEvent) => {
     if (mode === "expanded") return setScreen("morgue");
     store.set("clip:intent", "morgue");
@@ -160,11 +181,7 @@ export function App() {
           setNote={setNote}
           onBack={() => setScreen("front")}
           onFiled={onFiled}
-          onPressed={() => {
-            store.set(draftKey(view), null);
-            setPlaced([]);
-            void load();
-          }}
+          onPressed={() => void load()}
         />
       )}
       {screen === "vote" && (
@@ -455,10 +472,14 @@ function Composer(p: {
     setBusy(false);
     if (r.status === 200) return p.onFiled(r.body.headline);
     if (r.status === 409 && r.body.code === "filed" && r.body.headline) return p.onFiled(r.body.headline);
-    if (r.status === 409 && (r.body.code === "closed" || r.body.code === "stale")) {
-      // the tray belongs to an edition that went to press: drop it and fetch today's paper (fresh tiles, same screen)
-      p.setNote(r.body.code === "stale" ? "That edition went to press, so here is today’s paper. Start a fresh line." : "The presses are running. The next edition opens in a moment, with fresh tiles.");
+    if (r.body.code === "stale") {
+      // the tray belongs to an edition that already went to press: fetch today's paper (the edition change drops the old tray)
+      p.setNote("That edition went to press, so here is today’s paper. Start a fresh line.");
       return p.onPressed();
+    }
+    if (r.status === 409 && r.body.code === "closed") {
+      // frozen but not yet rolled: same edition, same tiles — keep the line; the front page fetches the next edition
+      return p.setNote("The presses are running. The next edition opens in a moment.");
     }
     if (r.status === 401) {
       try {
