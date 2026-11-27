@@ -80,6 +80,17 @@ export function App() {
     return () => clearInterval(id);
   }, [load, mode]);
 
+  // the close can land while the post is open: once it is past due (plus a minute and a half for the close itself), reload the
+  // paper once so the front page shows the crowned line and today's edition, not "closing now" forever. Front page only —
+  // never under a player mid-compose or mid-vote.
+  const reloadedFor = useRef(0);
+  useEffect(() => {
+    const due = view?.edition?.closesAt;
+    if (!due || view?.paused || screen !== "front" || now < due + 90_000 || reloadedFor.current === due) return;
+    reloadedFor.current = due;
+    void load();
+  }, [now, view, screen, load]);
+
   if (failed) return <Shell><p className="empty">The press jammed, so today’s front page could not load. Nothing you filed is lost. <button className="link" onClick={() => void load()}>Try again</button></p></Shell>;
   if (!view) return <Shell><p className="empty">Setting type…</p></Shell>;
   if (!view.edition) return <Shell><Nameplate /><p className="empty">The first edition is at the printer. A moderator can open it from the subreddit menu.</p></Shell>;
