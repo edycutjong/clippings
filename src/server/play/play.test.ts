@@ -3,7 +3,7 @@ import { archive, castVote, editionView, fileHeadline, freshTeaser, issuePairs, 
 import { columnWidth, compositeScore, renderLine, streakFrom, wilson } from "./rank.ts";
 import { winnerFlair } from "./flair.ts";
 import { runClose, parseSettings, type CloseDeps } from "../close/dailyClose.ts";
-import { K } from "../state/keys.ts";
+import { K, RETENTION_S, editionKeys } from "../state/keys.ts";
 import { FakeKV, FakeReddit } from "../__tests__/fakes.ts";
 import { APP, COMMENTS, NOW, POSTS } from "../tiles/__fixtures__/sample.ts";
 import type { Tile } from "../../shared/types.ts";
@@ -194,6 +194,18 @@ describe("pairs + votes", () => {
     return s;
   }
 
+  it("retention: per-user keys expire where written, every shared key of the closed edition expires at the roll", async () => {
+    const s = await withLines(4);
+    const r = await issuePairs(s.d, "p0", 3);
+    if (r.status !== 200) throw new Error("no pairs");
+    const p = r.body.pairs[0]!;
+    expect((await castVote(s.d, "p0", { a: p.a.id, b: p.b.id, winner: p.a.id })).status).toBe(200);
+    for (const key of [K.filed(1, "p0"), K.issued(1, "p0"), K.voted(1, "p0")]) expect(s.kv.ttl.get(key)).toBe(RETENTION_S);
+    expect(s.kv.ttl.has(K.byUser(1))).toBe(false); // nothing shared expires while the edition is open
+    expect((await closeDay(s)).action).toBe("rolled");
+    for (const key of editionKeys(1)) expect(s.kv.ttl.get(key)).toBe(RETENTION_S);
+    expect(s.kv.ttl.has(K.meta(1)) || s.kv.ttl.has(K.winner(1))).toBe(false); // the morgue and old posts still read these
+  });
   it("never deals your own line, never a pair you voted, outstanding pairs come back first", async () => {
     const s = await withLines(4);
     const own = (await s.kv.get(K.filed(1, "p0")))!;

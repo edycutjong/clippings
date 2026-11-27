@@ -31,3 +31,8 @@ export const K = {
 } as const;
 
 export const RETENTION_S = 30 * 86_400;
+
+/** The closed edition's shared keys that expire at the roll (per-user keys expire where they are written). */
+export const editionKeys = (n: number): string[] => [
+  K.tiles(n), K.hl(n), K.rank(n), K.use(n), K.byUser(n), K.votes(n), K.seq(n), K.shared(n), K.spiked(n), K.held(n), K.closed(n),
+];

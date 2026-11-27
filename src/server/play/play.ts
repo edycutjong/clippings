@@ -1,7 +1,7 @@
 // The daily loop the webview talks to: read today's paper, file a headline (scoop), vote pairs, share, the morgue,
 // the mod spike. Pure over the two ports (KV + RedditPort) so every rule is unit-tested with in-memory fakes.
 import type { KV, RedditPort, TxLike } from "../ports.ts";
-import { K } from "../state/keys.ts";
+import { K, RETENTION_S } from "../state/keys.ts";
 import { eligible, readEdition, type Headline } from "../close/dailyClose.ts";
 import { flairText } from "../close/titles.ts";
 import { creditLine } from "../tiles/cut.ts";
@@ -31,6 +31,8 @@ const fail = <T>(status: 400 | 401 | 403 | 404 | 409 | 422 | 500, code: string, 
 
 const TX_TRIES = 3;
 const uk = (u: string) => u.toLowerCase();
+/** Per-user, per-edition keys expire with the edition (best-effort; the next write retries a failed TTL). */
+const keep = (kv: KV, key: string) => kv.expire(key, RETENTION_S).catch(() => {});
 
 async function currentN(kv: KV): Promise<number> {
   return Number((await kv.get(K.current)) ?? 0);
@@ -242,6 +244,7 @@ export async function fileHeadline(d: PlayDeps, user: string | null, tileIds: un
     await tx!.zAdd(K.rank(n), { member: hlId, score: compositeScore(0, 0, scoopPre, order) });
     const res = await tx!.exec();
     if (!res) continue; // froze or double-submitted: nothing was written, re-check
+    await keep(d.kv, fk);
     // (7) the true scoop = hIncrBy results equal to 1 (atomic per tile); correct a same-tile race
     const incr = res.slice(3, 3 + scoopIds.length).map(Number);
     const scoop = incr.filter((v) => v === 1).length;
@@ -388,7 +391,10 @@ export async function issuePairs(d: PlayDeps, user: string | null, want = 3): Pr
   // cap rule (decided P1b): new pairs are clamped to the 6-per-edition cap; a request when the cap is already spent → 403
   if (out.length === 0 && st.pool.length && room === 0) return fail(403, "cap", `You've judged ${PAIR_CAP} pairs today — that's the desk's limit`);
   const take = st.pool.slice(0, Math.max(0, Math.min(want - out.length, room)));
-  if (take.length) await d.kv.hSet(K.issued(n, u), Object.fromEntries(take.map((k) => [k, "1"])));
+  if (take.length) {
+    await d.kv.hSet(K.issued(n, u), Object.fromEntries(take.map((k) => [k, "1"])));
+    await keep(d.kv, K.issued(n, u));
+  }
   count += take.length;
   for (const key of take) {
     const v = st.view(key);
@@ -452,6 +458,7 @@ export async function castVote(d: PlayDeps, user: string | null, body: unknown):
     }
     const res = await tx!.exec();
     if (!res) continue;
+    await keep(d.kv, K.voted(n, u));
     // a same-line race between two voters: re-score both from the stored counts (idempotent)
     for (const { id, hl } of rescore) {
       const w = Number((await d.kv.hGet(K.votes(n), `${id}:w`)) ?? 0);

@@ -4,7 +4,7 @@
 // post flair, winner's user flair, Copy desk, close report.
 import type { KV, RedditPort } from "../ports.ts";
 import type { EditionMeta, Story, Tile } from "../../shared/types.ts";
-import { K, RETENTION_S } from "../state/keys.ts";
+import { K, RETENTION_S, editionKeys } from "../state/keys.ts";
 import { harvest, WIDEN_MS, EDITION_MARKER } from "../tiles/harvest.ts";
 import { cutTray, pickStory, TRAY_SIZE, type CutResult, type SourceItem } from "../tiles/cut.ts";
 import { checkLine } from "../tiles/combos.ts";
@@ -355,7 +355,9 @@ export async function runClose(d: CloseDeps, opts: { source: string; force?: boo
     await d.kv.hSet(K.meta(next), meta);
     await d.kv.set(K.tiles(next), JSON.stringify(h.tiles));
     if (h.words.length) await d.kv.zAdd(K.recent, ...h.words.map((w) => ({ member: w, score: next })));
-    if (n > 0) for (const key of [K.tiles(n), K.hl(n), K.rank(n), K.use(n)]) await d.kv.expire(key, RETENTION_S);
+    // retention: every per-edition key of the closed edition expires (meta + winner stay: the morgue and old posts read them);
+    // per-user keys (filed / issued / voted) get the same TTL where they are written, so Redis never grows without bound
+    if (n > 0) for (const key of editionKeys(n)) await d.kv.expire(key, RETENTION_S);
     await d.kv.set(K.harvestLast, String(h.harvestedAt));
     await d.kv.set(K.current, String(next));
     await d.kv.hSet(K.close(n), { rolled: String(now) });

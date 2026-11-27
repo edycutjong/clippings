@@ -121,7 +121,11 @@ export class FakeKV implements KV {
     this.bump(key);
     return n;
   }
-  async expire() {}
+  /** TTLs are recorded (seconds), not enforced — enough to assert that a key is set to expire. */
+  ttl = new Map<string, number>();
+  async expire(key: string, seconds: number) {
+    this.ttl.set(key, seconds);
+  }
   /** BITFIELD with u1 get/set groups only (all the game uses); string bits kept as a Set of offsets. */
   async bitfield(key: string, ...cmds: (string | number)[]) {
     this.check("bitfield", key);
