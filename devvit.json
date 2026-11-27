@@ -15,6 +15,7 @@
   "server": { "dir": "dist/server", "entry": "index.cjs" },
   "triggers": {
     "onAppInstall": "/internal/triggers/app-install",
+    "onAppUpgrade": "/internal/triggers/app-upgrade",
     "onPostDelete": "/internal/triggers/post-delete",
     "onCommentDelete": "/internal/triggers/comment-delete"
   },

@@ -114,7 +114,7 @@ export async function runSpike(log: (l: string) => void, opts: { comments?: bool
   let replyId = "";
   await probe("reddit.submitComment(reply under desk)", async () => {
     if (!meta.deskId) return "skipped: no desk yet";
-    if (!opts.comments) return "skipped: install run (menu run probes comments)";
+    if (!opts.comments) return "skipped: headless run (menu run probes comments)";
     replyId = (await redditPort().submitComment(meta.deskId, "Clippings spike check: this reply is deleted automatically.")).id;
     return `reply=${replyId}`;
   });

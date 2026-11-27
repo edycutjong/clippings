@@ -79,6 +79,14 @@ app.post("/internal/triggers/app-install", async (c) => {
   await runSpike(log, { comments: false }).catch((e) => log(`SPIKE install-run failed: ${String(e)}`));
   return c.json({ status: "ok" });
 });
+app.post("/internal/triggers/app-upgrade", async (c) => {
+  // headless re-check on every upgrade: today's post still exists (idempotent, never closes early), the spike re-reads what the
+  // previous run left (close-catchup delivery, webview height/postData, delete triggers), and the tray yield is logged
+  await close("upgrade").catch((e) => log(`CLOSE upgrade failed: ${String(e)}`));
+  await runSpike(log, { comments: false }).catch((e) => log(`SPIKE upgrade-run failed: ${String(e)}`));
+  await tileReport().catch((e) => log(`TILE-REPORT upgrade-run failed: ${String(e)}`));
+  return c.json({ status: "ok" });
+});
 app.post("/internal/triggers/post-delete", async (c) => {
   const b = (await c.req.json().catch(() => ({}))) as { postId?: string };
   if (b.postId) await kv.hSet(K.deleted, { [b.postId.startsWith("t3_") ? b.postId : `t3_${b.postId}`]: String(Date.now()) });
@@ -110,8 +118,8 @@ app.post("/internal/menu/pause", async (c) => {
   return toast(c, "Presses paused: today's edition stays open", "success");
 });
 
-app.post("/internal/menu/tile-report", async (c) => {
-  // the binding A2 evidence: the live sub's real text through the shipped selector, counts only
+// the binding A2 evidence: the live sub's real text through the shipped selector, counts only
+async function tileReport() {
   const sub = context.subredditName!;
   const now = Date.now();
   const r = redditPort();
@@ -135,6 +143,11 @@ app.post("/internal/menu/tile-report", async (c) => {
   const day = report(h.items, "24h");
   const week = report(h7.items, "7d");
   await kv.hSet("tile-report:last", { at: String(now), day: JSON.stringify(day), week: JSON.stringify(week) });
+  return { day, week };
+}
+
+app.post("/internal/menu/tile-report", async (c) => {
+  const { day } = await tileReport();
   return toast(c, `24h: ${day.srcItems} items · ${day.usableAfterCap} usable words · bar ${day.a2Bar} (full line in the app log)`, day.a2Bar === "PASS" ? "success" : "neutral");
 });
 
