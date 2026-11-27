@@ -85,6 +85,9 @@ app.post("/internal/triggers/app-upgrade", async (c) => {
   await close("upgrade").catch((e) => log(`CLOSE upgrade failed: ${String(e)}`));
   await runSpike(log, { comments: false }).catch((e) => log(`SPIKE upgrade-run failed: ${String(e)}`));
   await tileReport().catch((e) => log(`TILE-REPORT upgrade-run failed: ${String(e)}`));
+  // the first configured source sub, else r/Devvit (the spike's public source sub): the live A2 bar on real community text
+  const probe = (await readSettings()).sourceSubs[0] ?? "Devvit";
+  await tileReport(probe).catch((e) => log(`TILE-REPORT probe r/${probe} failed: ${String(e)}`));
   return c.json({ status: "ok" });
 });
 app.post("/internal/triggers/post-delete", async (c) => {
@@ -119,8 +122,10 @@ app.post("/internal/menu/pause", async (c) => {
 });
 
 // the binding A2 evidence: the live sub's real text through the shipped selector, counts only
-async function tileReport() {
-  const sub = context.subredditName!;
+async function tileReport(probeSub?: string) {
+  // probeSub: run the same shipped selector on another public sub, read live through the Devvit API (measurement only —
+  // it never touches the edition); logged and stored under its own key so it can't be mistaken for the home sub
+  const sub = probeSub ?? context.subredditName!;
   const now = Date.now();
   const r = redditPort();
   const s = await readSettings();
@@ -131,7 +136,7 @@ async function tileReport() {
     const story = pickStory(items, sub, 0, (t) => EDITION_MARKER.test(t), s.modWords);
     const cut = cutTray({ items, subreddit: sub, edition: 0, modWords: s.modWords, story });
     const line = {
-      window: label, postsRead: h.postsRead, items: cut.stats.items, posts: cut.stats.posts, comments: cut.stats.comments,
+      sub: probeSub ? `probe r/${sub} (not the home sub)` : `home r/${sub}`, window: label, postsRead: h.postsRead, items: cut.stats.items, posts: cut.stats.posts, comments: cut.stats.comments,
       tokens: cut.stats.tokens, blocked: cut.stats.blocked, usableWords: cut.stats.usableWords, usableAfterCap: cut.stats.usableAfterCap,
       flavorWords: cut.stats.flavorWords, tilesCut: cut.words.length, houseTiles: cut.houseCount, srcItems: cut.srcItems,
       srcPosts: cut.srcPosts, srcAuthors: cut.srcAuthors, story: cut.story ? `yes (${cut.story.cutWords} words in tray)` : "no",
@@ -142,7 +147,7 @@ async function tileReport() {
   };
   const day = report(h.items, "24h");
   const week = report(h7.items, "7d");
-  await kv.hSet("tile-report:last", { at: String(now), day: JSON.stringify(day), week: JSON.stringify(week) });
+  await kv.hSet(probeSub ? `tile-report:probe:${probeSub}` : "tile-report:last", { at: String(now), day: JSON.stringify(day), week: JSON.stringify(week) });
   return { day, week };
 }
 
