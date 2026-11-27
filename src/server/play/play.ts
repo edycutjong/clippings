@@ -429,28 +429,35 @@ export type VoteBody = { topId: string | null; topChanged: boolean; rank: number
  * score that the crown would read. A spiked/held line is never re-added.
  */
 async function rescoreLine(d: PlayDeps, n: number, id: string, hl: Headline): Promise<void> {
+  let last = 0;
   for (let attempt = 0; attempt < TX_TRIES; attempt++) {
-    const tx = await d.kv.watch(K.votes(n));
+    // the moderation sets and the line itself are watched too: a spike/hold or a scoop correction landing mid-write retries it
+    const tx = await d.kv.watch(K.votes(n), K.spiked(n), K.held(n), K.hl(n));
     try {
-      const [w, shown, spiked, held] = await Promise.all([
+      const [w, shown, spiked, held, raw] = await Promise.all([
         d.kv.hGet(K.votes(n), `${id}:w`),
         d.kv.hGet(K.votes(n), `${id}:n`),
         d.kv.hGet(K.spiked(n), id),
         d.kv.hGet(K.held(n), id),
+        d.kv.hGet(K.hl(n), id),
       ]);
       if (spiked || held) {
         await tx.unwatch();
         return;
       }
+      const cur = raw ? (JSON.parse(raw) as Headline) : hl; // the stored scoop, not the copy read before the vote's tx
+      last = compositeScore(Number(w ?? 0), Number(shown ?? 0), cur.scoop, cur.order);
       await tx.multi();
-      await tx.zAdd(K.rank(n), { member: id, score: compositeScore(Number(w ?? 0), Number(shown ?? 0), hl.scoop, hl.order) });
+      await tx.zAdd(K.rank(n), { member: id, score: last });
       if (await tx.exec()) return;
     } catch (e) {
       await tx.unwatch().catch(() => {});
       throw e;
     }
   }
-  d.log(`VOTE rescore of ${id} lost ${TX_TRIES} races; the next vote on it re-scores`);
+  // every try lost a race (busy minute): write the newest score read rather than leave an older one in place
+  if (last) await d.kv.zAdd(K.rank(n), { member: id, score: last });
+  d.log(`VOTE rescore of ${id} lost ${TX_TRIES} races; wrote the newest score read`);
 }
 
 export async function castVote(d: PlayDeps, user: string | null, body: unknown): Promise<Reply<VoteBody>> {
@@ -530,7 +537,9 @@ export async function shareLine(d: PlayDeps, user: string | null, edition?: unkn
   if (!user) return fail(401, "login", "Log in to post to the thread");
   const cur = await currentN(d.kv);
   // the card's edition (today or yesterday): a result card held open across the close still shares ITS line to ITS desk
-  const n = typeof edition === "number" && Number.isInteger(edition) && edition > 0 && edition >= cur - 1 && edition <= cur ? edition : cur;
+  const pinned = typeof edition === "number" && Number.isInteger(edition) && edition > 0;
+  if (pinned && (edition < cur - 1 || edition > cur)) return fail(409, "stale", "That edition's thread has closed — today's paper is open");
+  const n = pinned ? (edition as number) : cur;
   const u = uk(user);
   const id = await d.kv.get(K.filed(n, u));
   const raw = id ? await d.kv.hGet(K.hl(n), id) : undefined;
@@ -554,6 +563,7 @@ export async function shareLine(d: PlayDeps, user: string | null, edition?: unkn
     if (!deskId) return fail(409, "no-desk", "The Copy desk comment isn't up yet — try again in a moment");
     const c = await d.reddit.submitComment(deskId, shareText(hl));
     await d.kv.hSet(K.shared(n), { [u]: c.id });
+    await keep(d.kv, K.shared(n)); // yesterday's hash may be created after its roll's expire pass
     return ok({ commentId: c.id });
   } catch (e) {
     d.log(`SHARE failed: ${String(e)}`);

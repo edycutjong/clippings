@@ -472,14 +472,21 @@ function Composer(p: {
     setBusy(false);
     if (r.status === 200) return p.onFiled(r.body.headline);
     if (r.status === 409 && r.body.code === "filed" && r.body.headline) return p.onFiled(r.body.headline);
-    if (r.body.code === "stale") {
+    if (r.status === 409 && r.body.code === "stale") {
       // the tray belongs to an edition that already went to press: fetch today's paper (the edition change drops the old tray)
       p.setNote("That edition went to press, so here is today’s paper. Start a fresh line.");
       return p.onPressed();
     }
+    if (r.body.code === "stale") {
+      // 400: a tile id is not in today's tray (same edition) — the line can't be repaired, so it is cleared
+      setPlaced([]);
+      return p.setNote("Those tiles aren’t in today’s tray. Start a fresh line.");
+    }
     if (r.status === 409 && r.body.code === "closed") {
-      // frozen but not yet rolled: same edition, same tiles — keep the line; the front page fetches the next edition
-      return p.setNote("The presses are running. The next edition opens in a moment.");
+      // frozen but not yet rolled: same edition, same tiles — keep the line; the fetch marks the paper closed, and the front
+      // page then re-fetches each minute until the next edition lands
+      p.setNote("The presses are running. The next edition opens in a moment.");
+      return p.onPressed();
     }
     if (r.status === 401) {
       try {

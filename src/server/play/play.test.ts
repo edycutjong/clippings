@@ -533,7 +533,8 @@ describe("moderation + share", () => {
     const r = await shareLine(s.d, "alice", 1);
     expect(r.status).toBe(200);
     expect(s.reddit.appComments.at(-1)!.parent).toBe(desk1);
-    expect((await shareLine(s.d, "alice", 99)).status).toBe(404); // out-of-range editions fall back to today
+    const far = await shareLine(s.d, "alice", 99); // out-of-window editions are refused, never re-pointed at today
+    expect(far.status === 409 && far.body.code).toBe("stale");
   });
 
   it("winner flair never overwrites a flair the user chose; our own flair is updated", async () => {

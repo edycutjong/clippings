@@ -156,7 +156,7 @@ app.post("/internal/menu/open-today", async (c) => {
     r = await close("menu");
   } catch (e) {
     // a mod gets a toast, not app.onError's JSON (the critical path already enqueued its own catch-up)
-    return toast(c, `Close failed: ${String((e as Error).message ?? e).slice(0, 80)} — a retry is queued`);
+    return toast(c, `Close failed: ${String((e as Error).message ?? e).slice(0, 80)} — run this again, or the next visit / cron retries it`);
   }
   // the tray yield is in the toast, so a mod sees a HOUSE-heavy edition (a quiet sub, no source sub set) the moment it opens
   if (r.action === "rolled") {
