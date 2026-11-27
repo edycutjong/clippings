@@ -125,8 +125,13 @@ export async function runSpike(log: (l: string) => void, opts: { comments?: bool
   });
   await probe("comment.distinguish(true) on desk", async () => {
     if (!meta.deskId) return "skipped";
+    // the close distinguishes the desk once, at creation; re-distinguishing an already-sticky comment returned a response the
+    // platform could not decode on 2026-11-28 ("invalid value for string field value: true"), so read the state first
+    const desk = await reddit.getCommentById(meta.deskId as `t1_${string}`);
+    if (desk.isStickied() && desk.isDistinguished()) return `already sticky + distinguished (${desk.distinguishedBy})`;
     await redditPort().distinguishComment(meta.deskId, true);
-    return "sticky";
+    const after = await reddit.getCommentById(meta.deskId as `t1_${string}`);
+    return must(after.isStickied(), `stickied=${after.isStickied()} after distinguish(true)`);
   });
   await probe("comment.delete → onCommentDelete", async () => {
     if (!replyId) return "skipped";

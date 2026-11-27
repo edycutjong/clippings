@@ -18,3 +18,19 @@ It also feeds the developer-satisfaction survey.
    `@devvit/protos/types/devvit/events/v1alpha/events.d.ts`). The handlers normalise the ids to `t3_` / `t1_`.
 5. **Server bundle size.** The word lists (SCOWL, ≈ 111k words, `wordlist-english`) make `dist/server/index.cjs` ≈ 2.9 MB.
    No problem so far. We'll watch upload time and cold start.
+
+## 2026-11-28 — first live install (P1a, r/semalam_market_dev)
+
+6. **A watch conflict throws instead of returning null.** In the spike, `exec()` after a conflicting write threw
+   `2 UNKNOWN: redis: transaction failed`. node-redis (and our port contract) return `null`. A retry loop written as
+   `landed = !!(await tx.exec())` would fail on the first conflict instead of retrying. What we do: the Redis adapter wraps
+   `watch()` so a "transaction failed" error from `exec()` becomes `null` and every other error still throws
+   (`src/server/state/tx.ts`, 3 tests).
+7. **Re-distinguishing an already-sticky comment failed to decode.** `comment.distinguish(true)` worked when the desk comment
+   was created and on the next call. On the third call, on the same comment, it threw
+   `proto: (line 1:226): invalid value for string field value: true`. The game only distinguishes once, at creation (in a
+   try/catch). The spike now reads `isStickied()` first and only distinguishes when it needs to.
+8. **Scheduler delivery confirmed.** A one-off `runJob` for +5 s arrived at the task endpoint as `{ data: {...} }`. The
+   install run enqueued it and the upgrade run read it back.
+9. **`onAppUpgrade` is a headless test hook.** `devvit upload` and then `devvit install <sub>` upgrades the install and fires
+   `onAppUpgrade`. We use it to re-run the spike and the tray report without anyone opening a mod menu.

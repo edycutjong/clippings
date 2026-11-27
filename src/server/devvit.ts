@@ -1,9 +1,10 @@
 // Devvit adapters for the two ports. Kept thin: all logic lives in tiles/ and close/ (tested with fakes).
 import { context, reddit, redis, scheduler, settings } from "@devvit/web/server";
+import { withConflictAsNull } from "./state/tx.ts";
 import type { KV, RedditPort } from "./ports.ts";
 import { parseSettings, type CloseDeps, type Jobs } from "./close/dailyClose.ts";
 
-export const kv: KV = redis as unknown as KV;
+export const kv: KV = withConflictAsNull(redis as unknown as KV);
 
 type T3 = `t3_${string}`;
 type T1 = `t1_${string}`;
