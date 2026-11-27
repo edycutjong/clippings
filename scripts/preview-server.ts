@@ -51,7 +51,11 @@ const user = (ref: string | undefined) => {
 const app = new Hono();
 const reply = <T>(c: { json: (b: object, s: number) => Response }, r: Reply<T>) => c.json(r.body as object, r.status);
 app.get("/api/edition", async (c) => c.json(await editionView(d, user(c.req.header("referer")), null)));
-app.post("/api/file", async (c) => reply(c, await fileHeadline(d, user(c.req.header("referer")), ((await c.req.json()) as { tileIds?: unknown }).tileIds)));
+app.post("/api/file", async (c) => {
+  // mirrors src/server/index.ts: the edition the tray was composed in is required (null → 409 stale)
+  const body = (await c.req.json().catch(() => ({}))) as { tileIds?: unknown; edition?: unknown };
+  return reply(c, await fileHeadline(d, user(c.req.header("referer")), body.tileIds, body.edition ?? null));
+});
 app.get("/api/pairs", async (c) => reply(c, await issuePairs(d, user(c.req.header("referer")), Number(c.req.query("n") ?? 3))));
 app.post("/api/vote", async (c) => reply(c, await castVote(d, user(c.req.header("referer")), await c.req.json())));
 app.post("/api/share", async (c) => reply(c, await shareLine(d, user(c.req.header("referer")))));

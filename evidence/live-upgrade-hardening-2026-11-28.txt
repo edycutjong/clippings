@@ -1,4 +1,4 @@
-LIVE Devvit runtime, app clippings-press upgrade-installed in r/semalam_market_dev 2026-11-28 06:06 WIB via devvit upload + install (never publish), build/ 147316c, after the a2a r03 hardening (edition epoch on filing, share lock, retention, onError).
+LIVE Devvit runtime, app clippings-press upgrade-installed in r/semalam_market_dev 2026-11-28 06:06 WIB via devvit upload + install (never publish), build/ 147316c, after the hardening round (edition epoch on filing, share lock, retention, onError).
 CLOSE upgrade {"action":"not-due","n":1}
 LOOP-PROBE (stub) would post: Clippings No. 1 — the presses are waiting
 LOOP-PROBE open-edition ok "rolled"
