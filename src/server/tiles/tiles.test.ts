@@ -83,7 +83,7 @@ describe("combination rules", () => {
   it("free-text titles: HARD rejects, SOFT allowed unless aimed at a user", () => {
     expect(checkTitle("My basil died on Tuesday").ok).toBe(true);
     expect(checkTitle("u/bob your plant is dead").ok).toBe(false);
-    // regression (P1c): a u/handle token next to a SOFT word must be seen as a handle, not split into "u" + "bob"
+    // a u/handle token next to a SOFT word must be seen as a handle, not split into "u" + "bob"
     expect(checkTitle("u/bob the dead plant").ok).toBe(false);
     expect(checkTitle("Muslim neighbor's garden").ok).toBe(false);
   });

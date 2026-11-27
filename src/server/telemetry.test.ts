@@ -53,6 +53,9 @@ describe("telemetry routes (Hono adapter for the Devvit journeys client)", () =>
     expect((await post("end", { complete: true })).status).toBe(400);
     expect((await post("end", { journeyId: "j", complete: "yes" })).status).toBe(400);
     expect((await post("end", { journeyId: "j", game: { win: "x" } })).status).toBe(400);
+    expect((await post("end", { journeyId: "j", complete: false, game: { win: true, score: 7 } })).status).toBe(200);
+    expect(calls.at(-1)).toEqual({ fn: "end", arg: { journeyId: "j", complete: false, game: { win: true, score: 7 } } });
+    expect((await post("progress", { journeyId: "j", progress: 1.5 })).status).toBe(400);
   });
   it("a non-JSON body is a 400, never a crash", async () => {
     const r = await app.request("/api/telemetry/journey/progress", { method: "POST", body: "nope" });

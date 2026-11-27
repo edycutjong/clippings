@@ -170,7 +170,7 @@ const draftKey = (v: EditionView) => `clip:draft:${v.edition?.postId ?? "?"}:${v
 
 const reducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-/** M12: first visit only, 1.2 s, inside the fold: a real (cleaned) post title is cut into tiles. Tap anywhere to skip. Off under reduced motion. */
+/** SnipIntro: first visit only, 1.2 s, inside the fold: a real (cleaned) post title is cut into tiles. Tap anywhere to skip. Off under reduced motion. */
 function SnipIntro({ text, real, sub, onDone }: { text: string; real: boolean; sub: string; onDone: () => void }) {
   const parts = useMemo(() => partsFromText(text, "snip"), [text]);
   useEffect(() => {

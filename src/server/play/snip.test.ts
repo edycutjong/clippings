@@ -3,7 +3,7 @@ import { snipFor, SNIP_FALLBACK } from "./snip.ts";
 
 const s = (title: string) => ({ postId: "t3_x", title, cutWords: 3 });
 
-describe("snipFor (M12 SnipIntro source)", () => {
+describe("snipFor (SnipIntro source)", () => {
   it("uses a clean real title as is", () => {
     expect(snipFor(s("My ficus is thriving again"))).toEqual({ text: "My ficus is thriving again", real: true });
   });

@@ -1,4 +1,4 @@
-// SnipIntro source (M12): the first-visit 1.2 s "snip" cuts a real, cleaned post title into tiles. The title is held to the
+// SnipIntro source: the first-visit 1.2 s "snip" cuts a real, cleaned post title into tiles. The title is held to the
 // TEASER tier — no HARD, no SOFT, no violence word, no u/ token, combos clean — and anything that fails (or no story) falls
 // back to a house phrase of our own, so the intro can never show a risky word to a first-time visitor.
 import { checkTitle } from "../tiles/combos.ts";

@@ -1,4 +1,4 @@
-// C1 Journeys (Devvit analytics). Fire-and-forget: telemetry must never throw into the game, and events are dropped by the
+// Journeys (Devvit analytics). Fire-and-forget: telemetry must never throw into the game, and events are dropped by the
 // platform until the app is allowlisted in review (devvit-journeys docs) — so nothing here is allowed to affect play.
 // Rules from the docs: Start only on an explicit action (first tile tap, never on view), no PII in action/actionDetails.
 import { telemetry } from "@devvit/analytics/client/reddit";

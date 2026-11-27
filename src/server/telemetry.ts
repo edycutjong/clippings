@@ -1,8 +1,9 @@
-// C1 Journeys, server half. The analytics package ships an Express router for the client's /api/telemetry/* calls; this app is
+// Journeys, server half. The analytics package ships an Express router for the client's /api/telemetry/* calls; this app is
 // Hono, so the same five routes are mounted here over the package's PUBLIC server client, with the same paths and the same
 // validation rules as its router (400 on malformed fields, 500 on a start without an id).
 // Known difference: the package router calls two internal helpers (journeyProgressForClient / endJourneyForClient) that also tell
 // the client to show the platform's "user progress" effect; they are not exported, so this adapter returns the receipt only.
+// Also differs: the package accepts a JSON array body on interaction/end where this adapter answers 400, and it merges no error text.
 // Telemetry is fire-and-forget on the client and must never affect play.
 import type { Context, Hono } from "hono";
 import { telemetry } from "@devvit/analytics/server/reddit";
@@ -20,7 +21,7 @@ export function mountTelemetry(app: Hono, log: (l: string) => void): void {
       return c.json((await fn()) as object);
     } catch (e) {
       log(`TELEMETRY ${name} failed: ${String(e).slice(0, 120)}`);
-      return c.json({ error: "Internal server error" }, 500);
+      return c.json({ error: "Internal server error", receipt: { status: "JOURNEY_RECEIPT_UNSPECIFIED" } }, 500);
     }
   };
 

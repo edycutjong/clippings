@@ -160,7 +160,7 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
 .mno { font: 12px/1 var(--font-data); color: var(--muted); }
 .howlist { margin: 10px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.35; display: grid; gap: 8px; }
 
-/* M12 SnipIntro: overlay on the fold (the real content stays underneath, so the card never reflows; it may cover the next row for 1.2 s) */
+/* SnipIntro: overlay on the fold (the real content stays underneath, so the card never reflows; it may cover the next row for 1.2 s) */
 .snip { position: absolute; inset: 0 0 auto 0; min-height: 100%; z-index: 3; display: flex; flex-direction: column; justify-content: flex-start; border-bottom: 1px solid var(--rule) !important; gap: 4px; padding: 6px; border: 0; background: var(--paper-hi); color: var(--ink); text-align: left; cursor: pointer; animation: snipout 0.18s ease-in 1.02s forwards; }
 .snipcap { font: 700 10px/1 var(--font-data); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 .sniptitle { font: 600 17px/1.15 var(--font-body); animation: titleout 0.01s linear 0.4s forwards; position: absolute; left: 6px; right: 6px; top: 22px; }
@@ -173,7 +173,7 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
 @keyframes titleout { to { opacity: 0; visibility: hidden; } }
 @keyframes snipin { from { opacity: 0; transform: translateY(-14px) scale(1.12); } to { opacity: 1; transform: none; } }
 @keyframes snipout { to { opacity: 0; visibility: hidden; } }
-/* interaction feedback (/interaction-qa P1c): hover only where a pointer exists (the inline card is touch-first, expanded mode is
+/* interaction feedback: hover only where a pointer exists (the inline card is touch-first, expanded mode is
    often a desktop), press on touch, focus ring everywhere. Colours stay in classes so :hover can win (no inline colour). */
 .stampbtn, .link, .back, .tabs button, .proof, button.tile, .snip { transition: transform 0.12s ease-out, opacity 0.12s, background-color 0.12s, color 0.12s, border-color 0.12s, box-shadow 0.12s, filter 0.12s; }
 .proof { transition: transform 0.22s ease-in, opacity 0.22s ease-in, border-color 0.12s, box-shadow 0.12s; }

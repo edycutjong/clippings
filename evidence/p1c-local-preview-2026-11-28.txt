@@ -8,9 +8,9 @@ Walk (first visit → teaser tap → compose-1 → compose-6 → tabs I-III → 
 375x512  all 0 · docWidth 375 · console errors 0
 768x900  all 0 · docWidth 768 (expanded layout) · console errors 0
 
-SnipIntro (M12): first visit plays 1.2 s inside the fold and ends by itself; tap skips (0 .snip after tap); second visit 0; prefers-reduced-motion 0;
+SnipIntro: first visit plays 1.2 s inside the fold and ends by itself; tap skips (0 .snip after tap); second visit 0; prefers-reduced-motion 0;
 overflow of the overlay at 320x440 = 0 (it grows over the next row, never reflows the card). Title = story title only if it clears the teaser tier, else the house phrase.
-Journeys (C1) client calls seen by the preview stub over the walk: app-ready on load; start on the first tile tap (never on view); progress 0.5 {action:"filed"};
+Journeys client calls seen by the preview stub over the walk: app-ready on load; start on the first tile tap (never on view); progress 0.5 {action:"filed"};
 progress 0.9 {action:"judged"}; end {complete:true} on the result card. No PII in any field. The platform drops events until the app is allowlisted (docs l.140).
 Hover/press feedback byte-diff (13 element classes, desktop pointer): 13/13 change (front CTA hover+active, teaser tile, footer link, back, story link, tab, quick glue,
 tray tile, filed primary, vote proof hover+active, skip link).
