@@ -77,7 +77,13 @@ export function App() {
     });
     void api.height(window.innerHeight, window.innerWidth, mode);
     const id = setInterval(() => setNow(Date.now()), 30_000);
-    return () => clearInterval(id);
+    // coming back to the tab ticks the clock at once, so a post left open across the close refreshes without waiting 30 s
+    const onVisible = () => document.visibilityState === "visible" && setNow(Date.now());
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [load, mode]);
 
   // the close can land while the post is open: once it is past due (plus a minute and a half for the close itself), reload the
