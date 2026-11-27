@@ -9,6 +9,7 @@ import { K } from "./state/keys.ts";
 import { creditLine, cutTray, pickStory } from "./tiles/cut.ts";
 import { harvest, EDITION_MARKER, WIDEN_MS } from "./tiles/harvest.ts";
 import { runSpike } from "./spike.ts";
+import { runLoopProbe } from "./probe.ts";
 
 const app = new Hono();
 const log = (line: string) => console.log(line);
@@ -108,6 +109,8 @@ app.post("/internal/triggers/app-upgrade", async (c) => {
     // the first configured source sub, else r/Devvit (the spike's public source sub)
     const src = (await readSettings()).sourceSubs[0] ?? "Devvit";
     await ladderReport(src).catch((e) => log(`TILE-REPORT ladder r/${src} failed: ${String(e)}`));
+    // the full daily loop on real Devvit Redis under a throwaway prefix (no posts, no comments, no fake users in the edition)
+    await runLoopProbe(kv, redditPort(), context.subredditName!, log).catch((e) => log(`LOOP-PROBE failed: ${String(e)}`));
   }
   return c.json({ status: "ok" });
 });
