@@ -1,0 +1,37 @@
+{
+  "name": "clippings",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Clippings: a daily headline game for Reddit. Each day's word tiles are cut from the subreddit's own posts; the winning headline becomes the title of tomorrow's post.",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "devvit playtest",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.client.json",
+    "test": "vitest run",
+    "tile-report": "tsx scripts/tile-report.ts",
+    "ci": "npm run typecheck && npm test && npm run build"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@devvit/start": "0.15.6",
+    "@devvit/web": "0.15.6",
+    "@hono/node-server": "2.1.11",
+    "hono": "4.13.23",
+    "obscenity": "0.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "wordlist-english": "1.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "devvit": "0.15.6",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^3.2.7"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "clippings-press",
+  "permissions": {
+    "reddit": { "enable": true, "scope": "moderator" },
+    "redis": true
+  },
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": { "entry": "index.html", "height": "tall", "inline": true },
+      "expanded": { "entry": "index.html" }
+    }
+  },
+  "server": { "dir": "dist/server", "entry": "index.cjs" },
+  "triggers": {
+    "onAppInstall": "/internal/triggers/app-install",
+    "onPostDelete": "/internal/triggers/post-delete",
+    "onCommentDelete": "/internal/triggers/comment-delete"
+  },
+  "scheduler": {
+    "tasks": {
+      "daily-close": { "endpoint": "/internal/scheduler/daily-close", "cron": "0 13 * * *" },
+      "close-catchup": { "endpoint": "/internal/scheduler/close-catchup" }
+    }
+  },
+  "menu": {
+    "items": [
+      { "label": "Clippings: open today's edition now", "description": "Close an overdue edition and make sure today's post exists. Idempotent.", "forUserType": "moderator", "location": ["subreddit"], "endpoint": "/internal/menu/open-today" },
+      { "label": "Clippings: pause / resume the presses", "description": "Pause: the daily close does not run and today's edition stays open.", "forUserType": "moderator", "location": ["subreddit"], "endpoint": "/internal/menu/pause" },
+      { "label": "Clippings: tile report", "description": "Log today's tray yield (items, words, house tiles) to the app log.", "forUserType": "moderator", "location": ["subreddit"], "endpoint": "/internal/menu/tile-report" },
+      { "label": "Clippings: run platform spike", "description": "Developer check: log one SPIKE line per platform call.", "forUserType": "moderator", "location": ["subreddit"], "endpoint": "/internal/menu/spike" }
+    ]
+  },
+  "settings": {
+    "subreddit": {
+      "sourceSubs": { "type": "string", "label": "Source subreddits for thin days (comma-separated, max 3, no r/)", "defaultValue": "" },
+      "modWords": { "type": "string", "label": "Extra blocked words (comma-separated)", "defaultValue": "" }
+    }
+  },
+  "scripts": { "build": "vite build" },
+  "dev": { "subreddit": "clippings_press_dev" }
+}
