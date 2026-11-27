@@ -34,4 +34,4 @@ It also feeds the developer-satisfaction survey.
 8. **Scheduler delivery confirmed.** A one-off `runJob` for +5 s arrived at the task endpoint as `{ data: {...} }`. The
    install run enqueued it and the upgrade run read it back.
 9. **`onAppUpgrade` is a headless test hook.** `devvit upload` and then `devvit install <sub>` upgrades the install and fires
-   `onAppUpgrade`. We use it to log the tray report on every upgrade. On `_dev` playtest subs only, it also re-runs the spike and a thin-day ladder simulation, without anyone opening a mod menu.
+   `onAppUpgrade`. We use it to log the tray report on every upgrade. On playtest subs only (named `*_dev` by our convention, not a platform flag), it also re-runs the spike and a thin-day ladder simulation, without anyone opening a mod menu.

@@ -123,7 +123,7 @@ app.post("/internal/menu/pause", async (c) => {
   return toast(c, "Presses paused: today's edition stays open", "success");
 });
 
-/** Dev/playtest subs (Devvit's auto-created `<app>_dev` subs): the only places the headless spike + ladder simulation run. */
+/** Playtest subs by naming convention (`*_dev`, e.g. r/semalam_market_dev): the only places the headless spike + ladder sim run. */
 function isDevSub(): boolean {
   return /_dev$/i.test(context.subredditName ?? "");
 }
@@ -173,7 +173,12 @@ async function ladderReport(src: string) {
   const items = home.items.concat(await sourceSubItems(r, { ...base, sub: src }));
   const story = pickStory(items, sub, 0, (t) => EDITION_MARKER.test(t), s.modWords);
   const cut = cutTray({ items, subreddit: sub, edition: 0, modWords: s.modWords, story });
-  const line = { sub: `ladder sim: home r/${sub} 7d + source r/${src} posts (no tray written)`, srcSubs: cut.srcSubs, ...reportLine("7d+source", cut, home.postsRead) };
+  const configured = s.sourceSubs.includes(src);
+  const { postsRead, ...rest } = reportLine("7d+source", cut, home.postsRead);
+  const line = {
+    sub: `ladder sim: home r/${sub} 7d + source r/${src} posts (no tray written; ${configured ? "setting saved" : "ASSUMES the source-sub setting is saved — unset, the close skips this rung"})`,
+    srcSubs: cut.srcSubs, homePostsRead: postsRead, ...rest,
+  };
   log(`TILE-REPORT ${JSON.stringify(line)}`);
   await kv.hSet(`tile-report:ladder:${src}`, { at: String(now), line: JSON.stringify(line) });
   return line;
