@@ -312,6 +312,15 @@ describe("QA r2 regressions", () => {
     expect(freshTeaser(tiles, ["c0", "c1", "c2", "c3"], { c0: 2, c2: 1 })).toEqual(["c1", "c3", "c4", "c6"]);
   });
 
+  it("freshTeaser edges: all used → least-used first; thin tray → HOUSE fills to 4; HOUSE-only → HOUSE", () => {
+    const t = (id: string, extra: object = {}) => ({ id, text: id.toUpperCase(), ...extra });
+    const tray = [t("c0"), t("c1"), t("c2"), t("c3"), t("c4")];
+    expect(freshTeaser(tray, ["c0", "c1", "c2", "c3"], { c0: 3, c1: 1, c2: 2, c3: 5, c4: 4 })).toEqual(["c1", "c2", "c0", "c4"]);
+    const thin = [t("c0"), t("c1"), t("h0", { house: true }), t("h1", { house: true }), t("h2", { house: true })];
+    expect(freshTeaser(thin, ["c0", "c1"], {})).toEqual(["c0", "c1", "h0", "h1"]);
+    expect(freshTeaser([t("h0", { house: true }), t("h1", { house: true })], [], {})).toEqual(["h0", "h1"]);
+  });
+
   it("skips and finalist pairs are seen, not judged: votedCount counts real votes only", async () => {
     const s = await setup();
     for (let i = 0; i < 4; i++) await fileHeadline(s.d, `p${i}`, [s.cut[i]!.id, s.cut[i + 1]!.id]);

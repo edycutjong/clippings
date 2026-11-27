@@ -480,6 +480,7 @@ function Vote({ view, onDone }: { view: EditionView; onDone: (moved: boolean) =>
 
   // one fetch per round, never on a parent re-render (the 30 s clock re-renders App; QA r2)
   const fetchRound = useCallback(async () => {
+    setPairs(null); // no stale pair stays clickable while the next round loads (QA r3)
     setRoundDone(false);
     setI(0);
     setErr(null);
@@ -501,7 +502,7 @@ function Vote({ view, onDone }: { view: EditionView; onDone: (moved: boolean) =>
   if (roundDone || !pair) {
     return (
       <div className="state vote">
-        <div className="kicker"><span>Round filed</span><small>{judged} judged</small></div>
+        <div className="kicker"><span>{err && judged === 0 ? "The desk is closed to you" : "Round filed"}</span><small>{judged} judged</small></div>
         {err && <p className="consent">{err}</p>}
         {moved && <p className="pencil big">your votes moved a new line to the top</p>}
         <div className="voteend">
@@ -519,6 +520,7 @@ function Vote({ view, onDone }: { view: EditionView; onDone: (moved: boolean) =>
   const choose = async (winner: string) => {
     if (picked) return;
     setPicked(winner);
+    setErr(null);
     const r = await api.vote(pair.a.id, pair.b.id, winner);
     if (r.status === 200) {
       setErr(null);
@@ -528,11 +530,13 @@ function Vote({ view, onDone }: { view: EditionView; onDone: (moved: boolean) =>
       }
       // claim "your votes moved…" only when the new #1 is a line THIS player voted on (never their own) and it changed
       const top = r.body.topId;
-      if (top && top !== startTop.current && top !== ownId && votedOn.current.has(top)) setMoved(true);
+      // the server compares against the board just before THIS vote, so others' votes never count as yours
+      if (r.body.topChanged && top === winner && top !== ownId && top !== startTop.current) setMoved(true);
     } else if (r.body.code !== "voted") {
+      // any failure ends the round on the screen that always has "See your result" — never a pair that can't be judged
       setErr(r.body.error ?? "That vote didn't land");
       setPicked(null);
-      if (r.body.code === "closed") setRoundDone(true);
+      setRoundDone(true);
       return;
     }
     setTimeout(advance, winner === "skip" ? 0 : 260);

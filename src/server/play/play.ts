@@ -77,11 +77,17 @@ async function realVotes(kv: KV, n: number, u: string): Promise<number> {
 
 /** Teaser row: the close's 4 picks that are still fresh, then other fresh community tiles (never HOUSE/SOFT), then the rest. */
 export function freshTeaser(tiles: Tile[], picked: string[], use: Record<string, string | number>): string[] {
-  const used = (id: string) => Number(use[id] ?? 0) > 0;
-  const ok = new Map(tiles.filter((t) => !t.glue && !t.house && !t.soft).map((t) => [t.id, t]));
-  const pickedOk = picked.filter((id) => ok.has(id));
-  const order = [...pickedOk.filter((id) => !used(id)), ...[...ok.keys()].filter((id) => !used(id) && !pickedOk.includes(id)), ...pickedOk.filter(used)];
-  return (order.length ? order : picked).slice(0, 4);
+  const n = (id: string) => Number(use[id] ?? 0);
+  const ok = tiles.filter((t) => !t.glue && !t.house && !t.soft).map((t) => t.id);
+  const pickedOk = picked.filter((id) => ok.includes(id));
+  const order = [
+    ...pickedOk.filter((id) => !n(id)),
+    ...ok.filter((id) => !n(id) && !pickedOk.includes(id)),
+    ...ok.filter((id) => n(id)).sort((a, b) => n(a) - n(b)), // all used: least-used first, scarcity order kept
+  ];
+  // a thin tray (< 4 community tiles): HOUSE fills the row — HOUSE is only excluded while community tiles exist
+  for (const t of tiles) if (order.length < 4 && t.house && !order.includes(t.id)) order.push(t.id);
+  return order.slice(0, 4);
 }
 
 async function streakOf(kv: KV, user: string, n: number): Promise<number> {
