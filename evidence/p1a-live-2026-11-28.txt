@@ -1,5 +1,7 @@
 # P1a live evidence — clippings-press installed in r/semalam_market_dev (Devvit playtest sub), unpublished app
-# Source: `devvit logs semalam_market_dev clippings-press` (Devvit CLI 0.15.6), times WIB. Raw lines, unedited.
+# Source: `devvit logs semalam_market_dev clippings-press` (Devvit CLI 0.15.6), times WIB. Excerpted raw lines, with section headers added.
+# Reading the spike: "ok … skipped" means the call was not made (comment/delete probes need the mod-menu run; Journeys is cut #1).
+# Upgrade run 2 = 24 ok lines, of which 6 are skips: 18 probes passed live, 6 skipped, 2 failed (webview not yet opened).
 
 ## Install run (2026-11-28 01:32): edition 1 opened by the staged close
 Nov 28 01:32:21 CLOSE published 1 t3_1y70gsz tiles=16 house=13

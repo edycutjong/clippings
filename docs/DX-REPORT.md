@@ -25,12 +25,13 @@ It also feeds the developer-satisfaction survey.
    `2 UNKNOWN: redis: transaction failed`. node-redis (and our port contract) return `null`. A retry loop written as
    `landed = !!(await tx.exec())` would fail on the first conflict instead of retrying. What we do: the Redis adapter wraps
    `watch()` so a "transaction failed" error from `exec()` becomes `null` and every other error still throws
-   (`src/server/state/tx.ts`, 3 tests).
-7. **Re-distinguishing an already-sticky comment failed to decode.** `comment.distinguish(true)` worked when the desk comment
-   was created and on the next call. On the third call, on the same comment, it threw
-   `proto: (line 1:226): invalid value for string field value: true`. The game only distinguishes once, at creation (in a
-   try/catch). The spike now reads `isStickied()` first and only distinguishes when it needs to.
+   (`src/server/state/tx.ts`, 4 tests, one with a class that has `#private` fields like Devvit's clients).
+7. **One `distinguish(true)` call failed to decode; cause unconfirmed.** On the same desk comment, the close's call at creation
+   and the spike's next call raised no error. The spike's call 12 minutes later threw
+   `proto: (line 1:226): invalid value for string field value: true`. We saw it once and haven't reproduced it, so it may be
+   flaky rather than "already sticky". The game only distinguishes once, at creation, inside a try/catch. The spike now reads
+   `isStickied()` first and checks the state after any call.
 8. **Scheduler delivery confirmed.** A one-off `runJob` for +5 s arrived at the task endpoint as `{ data: {...} }`. The
    install run enqueued it and the upgrade run read it back.
 9. **`onAppUpgrade` is a headless test hook.** `devvit upload` and then `devvit install <sub>` upgrades the install and fires
-   `onAppUpgrade`. We use it to re-run the spike and the tray report without anyone opening a mod menu.
+   `onAppUpgrade`. We use it to log the tray report on every upgrade. On `_dev` playtest subs only, it also re-runs the spike and a thin-day ladder simulation, without anyone opening a mod menu.

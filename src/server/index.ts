@@ -3,7 +3,7 @@ import type { Context as HonoContext } from "hono";
 import { getRequestListener } from "@hono/node-server";
 import { context, createServer, getServerPort, reddit } from "@devvit/web/server";
 import { closeDeps, kv, readSettings, redditPort } from "./devvit.ts";
-import { readEdition, runClose } from "./close/dailyClose.ts";
+import { readEdition, runClose, sourceSubItems } from "./close/dailyClose.ts";
 import { K } from "./state/keys.ts";
 import { creditLine, cutTray, pickStory } from "./tiles/cut.ts";
 import { harvest, EDITION_MARKER, WIDEN_MS } from "./tiles/harvest.ts";
@@ -76,18 +76,20 @@ app.post("/internal/scheduler/close-catchup", async (c) => {
 app.post("/internal/triggers/app-install", async (c) => {
   await close("install");
   // headless evidence: the platform spike runs once on install (no throwaway comments) and logs SPIKE lines for `devvit logs`
-  await runSpike(log, { comments: false }).catch((e) => log(`SPIKE install-run failed: ${String(e)}`));
+  if (isDevSub()) await runSpike(log, { comments: false }).catch((e) => log(`SPIKE install-run failed: ${String(e)}`));
   return c.json({ status: "ok" });
 });
 app.post("/internal/triggers/app-upgrade", async (c) => {
-  // headless re-check on every upgrade: today's post still exists (idempotent, never closes early), the spike re-reads what the
-  // previous run left (close-catchup delivery, webview height/postData, delete triggers), and the tray yield is logged
+  // every upgrade: today's post still exists (idempotent, never closes early) and the tray yield is logged (read-only).
+  // Dev subs only: the platform spike (it touches flair and enqueues jobs) and the thin-day ladder simulation.
   await close("upgrade").catch((e) => log(`CLOSE upgrade failed: ${String(e)}`));
-  await runSpike(log, { comments: false }).catch((e) => log(`SPIKE upgrade-run failed: ${String(e)}`));
   await tileReport().catch((e) => log(`TILE-REPORT upgrade-run failed: ${String(e)}`));
-  // the first configured source sub, else r/Devvit (the spike's public source sub): the live A2 bar on real community text
-  const probe = (await readSettings()).sourceSubs[0] ?? "Devvit";
-  await tileReport(probe).catch((e) => log(`TILE-REPORT probe r/${probe} failed: ${String(e)}`));
+  if (isDevSub()) {
+    await runSpike(log, { comments: false }).catch((e) => log(`SPIKE upgrade-run failed: ${String(e)}`));
+    // the first configured source sub, else r/Devvit (the spike's public source sub)
+    const src = (await readSettings()).sourceSubs[0] ?? "Devvit";
+    await ladderReport(src).catch((e) => log(`TILE-REPORT ladder r/${src} failed: ${String(e)}`));
+  }
   return c.json({ status: "ok" });
 });
 app.post("/internal/triggers/post-delete", async (c) => {
@@ -121,34 +123,60 @@ app.post("/internal/menu/pause", async (c) => {
   return toast(c, "Presses paused: today's edition stays open", "success");
 });
 
+/** Dev/playtest subs (Devvit's auto-created `<app>_dev` subs): the only places the headless spike + ladder simulation run. */
+function isDevSub(): boolean {
+  return /_dev$/i.test(context.subredditName ?? "");
+}
+
+function reportLine(label: string, cut: ReturnType<typeof cutTray>, postsRead: number) {
+  return {
+    window: label, postsRead, items: cut.stats.items, posts: cut.stats.posts, comments: cut.stats.comments,
+    tokens: cut.stats.tokens, blocked: cut.stats.blocked, usableWords: cut.stats.usableWords, usableAfterCap: cut.stats.usableAfterCap,
+    flavorWords: cut.stats.flavorWords, tilesCut: cut.words.length, houseTiles: cut.houseCount, srcItems: cut.srcItems,
+    srcPosts: cut.srcPosts, srcAuthors: cut.srcAuthors, story: cut.story ? `yes (${cut.story.cutWords} words in tray)` : "no",
+    a2Bar: cut.srcItems >= 10 && cut.stats.usableAfterCap >= 30 ? "PASS" : "MISS",
+  };
+}
+
 // the binding A2 evidence: the live sub's real text through the shipped selector, counts only
-async function tileReport(probeSub?: string) {
-  // probeSub: run the same shipped selector on another public sub, read live through the Devvit API (measurement only —
-  // it never touches the edition); logged and stored under its own key so it can't be mistaken for the home sub
-  const sub = probeSub ?? context.subredditName!;
+async function tileReport() {
+  const sub = context.subredditName!;
   const now = Date.now();
   const r = redditPort();
   const s = await readSettings();
   const deleted = new Set(Object.keys(await kv.hGetAll(K.deleted)));
-  const h = await harvest(r, { sub, since: now - 86_400_000, now, appUser: await r.appUsername(), deleted });
-  const h7 = await harvest(r, { sub, since: now - WIDEN_MS, now, appUser: await r.appUsername(), deleted });
-  const report = (items: typeof h.items, label: string) => {
+  const appUser = await r.appUsername();
+  const h = await harvest(r, { sub, since: now - 86_400_000, now, appUser, deleted });
+  const h7 = await harvest(r, { sub, since: now - WIDEN_MS, now, appUser, deleted });
+  const report = (items: typeof h.items, label: string, postsRead: number) => {
     const story = pickStory(items, sub, 0, (t) => EDITION_MARKER.test(t), s.modWords);
-    const cut = cutTray({ items, subreddit: sub, edition: 0, modWords: s.modWords, story });
-    const line = {
-      sub: probeSub ? `probe r/${sub} (not the home sub)` : `home r/${sub}`, window: label, postsRead: h.postsRead, items: cut.stats.items, posts: cut.stats.posts, comments: cut.stats.comments,
-      tokens: cut.stats.tokens, blocked: cut.stats.blocked, usableWords: cut.stats.usableWords, usableAfterCap: cut.stats.usableAfterCap,
-      flavorWords: cut.stats.flavorWords, tilesCut: cut.words.length, houseTiles: cut.houseCount, srcItems: cut.srcItems,
-      srcPosts: cut.srcPosts, srcAuthors: cut.srcAuthors, story: cut.story ? `yes (${cut.story.cutWords} words in tray)` : "no",
-      a2Bar: cut.srcItems >= 10 && cut.stats.usableAfterCap >= 30 ? "PASS" : "MISS",
-    };
+    const line = { sub: `home r/${sub}`, ...reportLine(label, cutTray({ items, subreddit: sub, edition: 0, modWords: s.modWords, story }), postsRead) };
     log(`TILE-REPORT ${JSON.stringify(line)}`);
     return line;
   };
-  const day = report(h.items, "24h");
-  const week = report(h7.items, "7d");
-  await kv.hSet(probeSub ? `tile-report:probe:${probeSub}` : "tile-report:last", { at: String(now), day: JSON.stringify(day), week: JSON.stringify(week) });
+  const day = report(h.items, "24h", h.postsRead);
+  const week = report(h7.items, "7d", h7.postsRead);
+  await kv.hSet("tile-report:last", { at: String(now), day: JSON.stringify(day), week: JSON.stringify(week) });
   return { day, week };
+}
+
+// what the F1 ladder would cut right now: home 7-day items + ONE source sub's posts, through the same helper the close uses.
+// Measurement only: it never writes a tray, meta or credits; stored under its own key, labelled in the log line.
+async function ladderReport(src: string) {
+  const sub = context.subredditName!;
+  const now = Date.now();
+  const r = redditPort();
+  const s = await readSettings();
+  const deleted = new Set(Object.keys(await kv.hGetAll(K.deleted)));
+  const base = { sub, now, appUser: await r.appUsername(), deleted };
+  const home = await harvest(r, { ...base, since: now - WIDEN_MS });
+  const items = home.items.concat(await sourceSubItems(r, { ...base, sub: src }));
+  const story = pickStory(items, sub, 0, (t) => EDITION_MARKER.test(t), s.modWords);
+  const cut = cutTray({ items, subreddit: sub, edition: 0, modWords: s.modWords, story });
+  const line = { sub: `ladder sim: home r/${sub} 7d + source r/${src} posts (no tray written)`, srcSubs: cut.srcSubs, ...reportLine("7d+source", cut, home.postsRead) };
+  log(`TILE-REPORT ${JSON.stringify(line)}`);
+  await kv.hSet(`tile-report:ladder:${src}`, { at: String(now), line: JSON.stringify(line) });
+  return line;
 }
 
 app.post("/internal/menu/tile-report", async (c) => {

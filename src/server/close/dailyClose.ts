@@ -92,6 +92,15 @@ async function crown(d: CloseDeps, n: number, modWords: Set<string>): Promise<Wi
   return null;
 }
 
+/** F1 source-sub rung: post text only (no comment crawl), relabelled so it is never the story. Shared with the tile report. */
+export async function sourceSubItems(
+  reddit: CloseDeps["reddit"],
+  o: { sub: string; now: number; appUser: string; deleted: Set<string> },
+): Promise<SourceItem[]> {
+  const extra = await harvest(reddit, { ...o, since: o.now - WIDEN_MS, postLimit: 50, commentPosts: 0 });
+  return extra.items.filter((i) => i.isPost).map((i) => ({ ...i, isPost: false, sub: o.sub }));
+}
+
 async function cutForEdition(d: CloseDeps, n: number, next: number, s: Settings): Promise<HarvestStage> {
   const now = d.now();
   const appUser = await d.reddit.appUsername();
@@ -125,9 +134,7 @@ async function cutForEdition(d: CloseDeps, n: number, next: number, s: Settings)
   if (community(cut) < TRAY_SIZE && s.sourceSubs.length) {
     for (const src of s.sourceSubs) {
       try {
-        const extra = await harvest(d.reddit, { ...base, sub: src, since: now - WIDEN_MS, postLimit: 50, commentPosts: 0 });
-        // source subs supply post text only (no comment crawl) and are never the story
-        items = items.concat(extra.items.filter((i) => i.isPost).map((i) => ({ ...i, isPost: false, sub: src })));
+        items = items.concat(await sourceSubItems(d.reddit, { ...base, sub: src }));
         ladder.push(`source:${src}`);
       } catch (e) {
         ladder.push(`source-failed:${src}`);
