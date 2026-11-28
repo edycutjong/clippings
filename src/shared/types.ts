@@ -47,7 +47,7 @@ export type EditionView = {
   edition: EditionMeta | null;
   tiles: Tile[];
   teaser: string[]; // up to 4 tile ids for the front-page teaser row
-  credit: string; // "Tiles cut from 9 posts by 6 redditors"
+  credit: string; // "Tiles cut from 9 threads by 6 redditors"
   paused: boolean;
   /** the edition is frozen for the close (crowned, not yet rolled): filing and judging are refused until the next edition */
   closed: boolean;

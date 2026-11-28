@@ -413,7 +413,7 @@ export function Result(p: { view: EditionView; filed: FiledLine; closesIn: strin
   const rootRef = useRef<HTMLDivElement>(null);
   const [tight, setTight] = useState(0);
   useEffect(() => journeyEnd(), []); // the result card is the End of the journey
-  // shorter cards shed, in order: the "judged" row, the streak row, the long caption (→ short), then the title sets smaller,
+  // shorter cards shed, in order: the "judged" row, the rank row (the streak row always stays), the long caption (→ short), then the title sets smaller,
   // and only then the caption — never the actions or the title
   useLayoutEffect(() => {
     const el = rootRef.current;
@@ -507,7 +507,7 @@ export function Morgue({ onFront }: { onFront: () => void }) {
               <CutLine parts={partsFromText(r.text, `m${r.n}`)} label={r.text} />
               <p className="byline">
                 headline by <b>u/{r.user}</b> · {r.chosenBy === "votes" ? "chosen by votes" : "no votes cast"}
-                {r.srcPosts ? ` · cut from ${plural(r.srcPosts, "post", "posts")} by ${plural(r.srcAuthors ?? 0, "redditor", "redditors")}` : ""}
+                {r.srcPosts ? ` · cut from ${plural(r.srcPosts, "thread", "threads")} by ${plural(r.srcAuthors ?? 0, "redditor", "redditors")}` : ""}
               </p>
             </li>
           ))}

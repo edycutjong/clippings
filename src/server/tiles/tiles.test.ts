@@ -203,7 +203,7 @@ describe("cutTray", () => {
     const nonGlue = c.tiles.filter((t) => !t.glue);
     expect(nonGlue).toHaveLength(HOUSE_FLOOR);
     expect(c.houseCount).toBe(HOUSE_FLOOR - 3);
-    expect(creditLine(c)).toBe(`Tiles cut from 1 post by 1 redditor · ${HOUSE_FLOOR - 3} HOUSE`);
+    expect(creditLine(c)).toBe(`Tiles cut from 1 thread by 1 redditor · ${HOUSE_FLOOR - 3} HOUSE`);
   });
   it("HOUSE-only tray when there is no text at all", () => {
     const c = cutTray({ items: [], subreddit: "s", edition: 1 });

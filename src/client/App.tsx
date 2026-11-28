@@ -325,7 +325,7 @@ function Front(p: {
               <Stamp on={false} className="fp">FRONT PAGE</Stamp>
               <span>by <b>u/{y.user}</b> · {y.chosenBy === "votes" ? "won on votes" : y.scoop > 0 ? "won on scoop" : "first filed, no votes"}</span>
             </p>
-            <p className="byline">No. {y.n}’s tiles: cut from {plural(y.srcPosts, "post", "posts")} by {plural(y.srcAuthors, "redditor", "redditors")}</p>
+            <p className="byline">Cut from {plural(y.srcPosts, "thread", "threads")} by {plural(y.srcAuthors, "redditor", "redditors")}</p>
           </>
         ) : (
           <p className="waiting">No. {ed.n}: cut a headline from this sub’s own words. Today’s best line becomes the title of tomorrow’s post.</p>
@@ -374,7 +374,7 @@ function Front(p: {
           )}
         </div>
       )}
-      <p className="credit">Today’s tiles: {view.credit.replace(/^Tiles /, "")}</p>
+      <p className="credit">{view.credit.startsWith("Tiles ") ? `Today’s tiles: ${view.credit.slice(6)}` : view.credit}</p>
       <footer className="foot">
         <button className="link" onClick={p.onMorgue}>Past front pages</button>
         <button className="link" onClick={p.onHow}>How it works</button>

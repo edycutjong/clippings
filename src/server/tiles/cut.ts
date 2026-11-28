@@ -251,11 +251,11 @@ export function cleanTitle(title: string): string {
     .slice(0, 120);
 }
 
-/** "Tiles cut from 9 posts by 6 redditors" (+ "· 4 HOUSE" / "· 3 from r/x"). Counts only, never names. */
+/** "Tiles cut from 9 threads by 6 redditors" (a thread = a post and its comments; commenters count as redditors) (+ "· 4 HOUSE" / "· 3 from r/x"). Counts only, never names. */
 export function creditLine(m: { srcPosts: number; srcAuthors: number; houseCount: number; srcSubs: Record<string, number> }): string {
   const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   if (m.srcPosts === 0) return m.houseCount ? `A quiet day: ${m.houseCount} HOUSE tiles from the newsroom` : "The presses are waiting for posts";
-  let s = `Tiles cut from ${plural(m.srcPosts, "post", "posts")} by ${plural(m.srcAuthors, "redditor", "redditors")}`;
+  let s = `Tiles cut from ${plural(m.srcPosts, "thread", "threads")} by ${plural(m.srcAuthors, "redditor", "redditors")}`;
   const subs = Object.entries(m.srcSubs);
   if (subs.length) s += ` · ${subs.map(([sub, n]) => `${n} from r/${sub}`).join(" · ")}`;
   if (m.houseCount) s += ` · ${m.houseCount} HOUSE`;
