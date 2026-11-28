@@ -1,4 +1,4 @@
-Demo video (assets, uploaded to YouTube by the human) — 2026-11-28 (measured, not estimated)
+Demo video (assets; YouTube upload still a human step) — 2026-11-28 (measured, not estimated)
 
 WHAT IT SHOWS: the real Clippings webview bundle (dist/client, `npm run build` from HEAD a83dbe5; dist/client sha256[:16]
 index.html 465930b9a1ae20dc) answering /api/* with the REAL play + close code (src/server/play/play.ts,

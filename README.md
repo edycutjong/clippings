@@ -96,7 +96,7 @@ Clippings only works on Devvit Web: it needs the Reddit API to read the host sub
 |---|---|
 | Tests | **118** across 7 files (`npm test`) |
 | Type check | `npm run typecheck` runs `tsc --noEmit` on the server and client configs |
-| Live checks on the dev subreddit | loop probe 13/13 on seven logged dev-sub upgrades (v0.0.11 to v0.0.24), logs in [`evidence/`](evidence/) |
+| Live checks on the dev subreddit | loop probe 13/13 on seven logged dev-sub upgrades (v0.0.11 to v0.0.24; latest deployed v0.0.27 not re-probed), logs in [`evidence/`](evidence/) |
 
 ### Attacks defeated
 
@@ -119,7 +119,7 @@ Clippings only works on Devvit Web: it needs the Reddit API to read the host sub
 1. **The demo subreddit is a developer playtest sub.** Edition 1 was posted by the install trigger. The first **scheduled** close (`0 13 * * *`, written as UTC in the code) has not been observed live yet, so the platform's timezone for the cron is unconfirmed.
 2. **No outside players yet.** The loop was proven on real Devvit Redis by a scripted live probe and in local previews, not by a crowd. The probe stubs Reddit writes, so no winner-titled post exists on Reddit yet. No phone run of the in-post card is logged.
 3. **The GIF is a simulation.** Sample sub, sample players, scripted votes, simulated Reddit API and clock (see the caption under it). The real server code runs; the platform does not.
-4. **Thin source subs can miss the tile floor.** The demo sub's own text measured 1 item and 3 usable words (after the per-post cap) against a floor of 10 and 30, so its first edition used HOUSE tiles. The ladder (7 days, source subs, HOUSE) exists for exactly this and is tested, but a real thin sub is still a weaker game.
+4. **Thin source subs can miss the tile floor.** The demo sub's own text measured 1 item and 3 usable words (after the per-post cap) against a bar of 10 and 30, so its first edition used HOUSE tiles. The ladder (7 days, source subs, HOUSE) exists for exactly this and is tested, but a real thin sub is still a weaker game.
 5. **A Reddit timeout after a share reply was accepted can duplicate the reply on retry.** The port has no reply lookup.
 6. **Journeys receipts have not been observed.**
 7. **The server bundle is large** (word lists for the blocklist and tile filter are bundled into it). It started fine on every logged dev-sub upgrade (v0.0.11 to v0.0.24), but there is no cold-start benchmark.
