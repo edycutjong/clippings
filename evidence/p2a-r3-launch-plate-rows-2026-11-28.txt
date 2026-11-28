@@ -1,10 +1,12 @@
 # P2a round 3 — in-post launch plate vs the app's front page, row tops/bottoms in CSS px at 320×512
-# 2026-11-28 07:43 WIB · LOCAL PREVIEW (scripts/preview-server.ts: real play code over fakes + the fixture sub, ?as=newbie) · build/dist from this commit
-# app = after body.ready; plate = #launch shown again by removing body.ready (same page, same bundle CSS)
+# 2026-11-28 07:55 WIB · LOCAL PREVIEW (scripts/preview-server.ts: real play code over fakes + the fixture sub, ?as=newbie = first visit) over the vite build of this commit
+# app = after body.ready; plate = #launch shown again by removing body.ready (same page, same bundle CSS). The probe is a kitchen Playwright script; its raw JSON is at the end.
+# .cutline rows: the fold's yesterday line (none on day 1 → the fold shows the waiting note) and the 'Today's top line' row
 app   .mast       0-63 "The ClippingsNo. 1 · Fri, No"
 app   .poststrip  -
-app   .kicker     72-87 "Above the foldcloses 12h 16m" | 178-193 "Today’s top line3 filed" | 245-260 "Today’s story · “My sourdoug"
+app   .kicker     72-87 "Above the foldcloses 12h 04m" | 178-193 "Today’s top line3 filed" | 245-260 "Today’s story · “My sourdoug"
 app   .fold       92-169 "No. 1: cut a headline from t"
+app   .cutline    198-236 "MYSOURDOUGHSTARTER!"
 app   .teaser     265-359 "LANDLORDLASAGNASOUPTOFFEE"
 app   .stampbtn   367-411 "Cut today’s headline"
 app   .credit     451-473 "Tiles cut from 9 posts by 9 "
@@ -21,4 +23,7 @@ plate .lp-cta     367-411
 plate .lp-credit  451-473 "Tiles cut from this sub’s ow"
 plate .lp-foot    477-506 "Tap a cutting to start a hea"
 console errors: 0
-index.html bytes: 23628 · gzip: 8590
+src/client/index.html (source, launch plate inlined): 23628 B · gzip 8590 B
+dist/client/index.html (vite build, adds <script>/<link>): 23705 B · gzip 8625 B
+the plate mirrors the FIRST-VISIT footer (App.tsx:372-373); returning players see 'Past front pages' in the app, so the footer's left link swaps on ready
+raw: {"app":{".mast":["0-63 \"The ClippingsNo. 1 · Fri, No\""],".poststrip":[],".kicker":["72-87 \"Above the foldcloses 12h 04m\"","178-193 \"Today’s top line3 filed\"","245-260 \"Today’s story · “My sourdoug\""],".fold":["92-169 \"No. 1: cut a headline from t\""],".cutline":["198-236 \"MYSOURDOUGHSTARTER!\""],".teaser":["265-359 \"LANDLORDLASAGNASOUPTOFFEE\""],".stampbtn":["367-411 \"Cut today’s headline\""],".credit":["451-473 \"Tiles cut from 9 posts by 9 \""],".foot":["477-506 \"Tap a cutting to start a hea\""],".hint":[],".filedrow":[]},"lp":{".lp-mast":["0-63 \"DAILY EDITIONSETTING TODAY’S\""],".lp-strip":[],".lp-kick":["72-87 \"Above the foldcloses 13:00 U\"","178-193 \"Today’s top line\"","245-260 \"Today’s cuttings\""],".lp-fold":["92-169"],".lp-top":["198-236"],".lp-blank":["200-234","265-309","315-359"],".lp-cta":["367-411"],".lp-credit":["451-473 \"Tiles cut from this sub’s ow\""],".lp-foot":["477-506 \"Tap a cutting to start a hea\""]},"errs":[]}

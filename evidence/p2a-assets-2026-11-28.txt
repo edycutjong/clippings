@@ -2,7 +2,7 @@ P2a visual assets — measured 2026-11-28 (WIB). Round 2 (after QA round 1). Re-
 ==================================================================================================================
 
 Devvit app icon (devvit.json marketingAssets.icon = docs/devvit-icon.png)
-  file: PNG 1024 x 1024, 128,448 bytes (125.4 KiB)  — `stat -f%z docs/devvit-icon.png`
+  file: PNG 1024 x 1024, 128,448 bytes (125.4 KiB) at r2 (v0.0.21/22); r3 (mark 94%, raised; v0.0.23+): 115,240 bytes — `stat -f%z docs/devvit-icon.png`
   cap: devvit.json schema, node_modules/@devvit/shared-types/schemas/config-file.v1.json → marketingAssets.icon:
        "This should be a square PNG image, 1024x1024 pixels, at most 500 KB."
   full-bleed square (no rounded corners, no bezel); farthest mark pixel from the centre r = 247.5 px of 256 (measured by
@@ -18,7 +18,8 @@ set in App.tsx once the first paper OR the jam message renders)
   local preview (scripts/preview-server.ts, fixture sub), Playwright 320x512 @2x, /api/* delayed 1500 ms on purpose
   (probe script in the private asset pipeline; an independent QA re-run measured the plate nameplate box = the app's h1 box, dy 0 / dh 0):
     {"plateVisibleMs":77,"readyMs":1617,"launchVisibility":"hidden","overflowX":0,"reducedMotionAnim":"none","consoleErrors":[]}
-  built dist/client/index.html: 21,545 bytes raw, 8,079 bytes gzip (`npm run build`, then `wc -c` / `gzip -c | wc -c`)
+  built dist/client/index.html: 21,545 bytes raw, 8,079 bytes gzip at r2 (`npm run build`, then `wc -c` / `gzip -c | wc -c`);
+  r3 (plate rows match the app): 23,705 B raw / 8,625 B gzip — see evidence/p2a-r3-launch-plate-rows-2026-11-28.txt
 
 Media suite (docs/assets, 11 files, Playwright @2x export + lossless oxipng)
   og-image.png 2400x1260 · devto-cover.png 2000x840 · youtube-thumbnail.png 2560x1440 · devpost-thumbnail.png 2400x1600
@@ -31,6 +32,15 @@ Example headline in the art: MY FICUS IS AFRAID OF GRAVY (labelled "EXAMPLE LINE
   columnWidth("MY FICUS IS AFRAID OF GRAVY") = 27 (src/server/play/rank.ts:20; COLUMN_MAX = 36) -> meter 27/36 col.
   prefix widths after each tile: MY 2 · MY FICUS 8 · +IS 11 · +AFRAID 18 · +OF 21 · +GRAVY 27
   three cut tiles (FICUS, AFRAID, GRAVY) + three glue tiles (MY, IS, OF in src/server/tiles/glue.ts) -> SCOOP · 3 at most
-  the rival line in the vote, THE LANDLORD IS IN MY SOURDOUGH!, shares no cut tile with it, so SCOOP · 3 holds in either filing
-  order and "EDITION 1 · 2 FILED" with the ficus line second is consistent with App.tsx's stamp rule (order 1 = FIRST ON THE PAGE)
+  the rival line in the vote, THE LANDLORD IS SOURDOUGH ! (same 5 tiles in the animated hero, the gallery and readme-hero.png since r3),
+  shares no cut tile with it, so SCOOP · 3 holds in either filing order. (r2's "EDITION 1 · 2 FILED" pill was removed in r3: the post
+  flair is only ever set as flairText(next, 0) at dailyClose.ts:300, so production never shows a filed count there.)
   "up to 24 words": TRAY_SIZE = 24 is a cap (src/server/tiles/cut.ts:14); thin days add labelled HOUSE tiles (cut.ts:178-185)
+
+Round-3 corrections (evidence review, 2026-11-28) — read these over the wording of commit 3b02eee, which is not rewritten:
+  - "used tray tiles ghost at the app's 0.22": true for CUT tiles only — App.tsx:551 used={!t.glue && placed.includes(t.id)}; glue never
+    fades. Fixed in the assets (hero tray, gallery, readme-hero) in the r3b commit.
+  - "Devpost gallery panels carry the app's own tray … stamp on the line": the vote card ("Which one runs?", ● ◉ ○ = at most 3 pairs per
+    round, api.ts:21) and the front-page bylines (App.tsx:317-321) are the app's; the gallery's flat tray and the stamp placed on the line
+    are ILLUSTRATIVE (the app pages cut tiles I/II/III + a "Type" tab, App.tsx:420, and sets the stamp in the filed row, App.tsx:362).
+  - Gallery credit is "cut from 5 posts by 5 redditors" with five quoted posts and five stocks (was 4 posts vs 5 stocks).
