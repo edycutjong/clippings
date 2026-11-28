@@ -4,7 +4,7 @@ import type { KV, RedditPort, TxLike } from "../ports.ts";
 import { K, RETENTION_S } from "../state/keys.ts";
 import { eligible, ensureDesk, readEdition, type Headline } from "../close/dailyClose.ts";
 import { flairText } from "../close/titles.ts";
-import { onThePage } from "../../shared/titles.ts";
+import { stampLabel } from "../../shared/titles.ts";
 import { creditLine } from "../tiles/cut.ts";
 import { isBlocked } from "../tiles/blocklist.ts";
 import { checkLine } from "../tiles/combos.ts";
@@ -530,7 +530,7 @@ export async function castVote(d: PlayDeps, user: string | null, body: unknown):
 
 // ---------------------------------------------------------------- share (a reply under the stickied Copy desk)
 export function shareText(hl: Pick<Headline, "text" | "user" | "scoop" | "order">): string {
-  const stamp = hl.scoop > 0 ? `SCOOP ${hl.scoop}` : onThePage(hl.order);
+  const stamp = stampLabel(hl.scoop, hl.order);
   return `Filed via Clippings: “${hl.text}” — ${stamp} · headline by u/${hl.user}`;
 }
 

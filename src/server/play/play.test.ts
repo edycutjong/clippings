@@ -100,7 +100,8 @@ describe("filing + scoop", () => {
     expect(shareText({ text: "A B", user: "x", scoop: 0, order: 1 })).toBe("Filed via Clippings: “A B” — FIRST ON THE PAGE · headline by u/x");
     expect(shareText({ text: "A B", user: "x", scoop: 0, order: 22 })).toBe("Filed via Clippings: “A B” — 22ND ON THE PAGE · headline by u/x");
     expect(shareText({ text: "A B", user: "x", scoop: 0, order: 13 })).toBe("Filed via Clippings: “A B” — 13TH ON THE PAGE · headline by u/x");
-    expect(shareText({ text: "A B", user: "x", scoop: 3, order: 7 })).toContain("SCOOP 3");
+    expect(shareText({ text: "A B", user: "x", scoop: 3, order: 7 })).toContain("— SCOOP · 3 ·");
+    expect(shareText({ text: "A B", user: "x", scoop: 2, order: 1 })).toContain("— FIRST ON THE PAGE · SCOOP 2 ·");
   });
 
   it("a tray from another edition never files: tile ids repeat daily, so the edition the player composed in must match", async () => {

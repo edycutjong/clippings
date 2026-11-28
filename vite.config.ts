@@ -2,8 +2,8 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { devvit } from "@devvit/start/vite";
 
-// Font preloads were measured and rejected in P4: preloading all eight faces → LCP 3008 ms, only the LCP face (Newsreader 600
-// italic) → ~2750 ms, none → ~2575 ms (local preview, Lighthouse mobile sim). They compete with the JS that gates /api/edition.
+// Font preloads were measured and rejected in P4 (evidence/p4-lcp-2026-11-28.txt): they compete with the JS that gates
+// /api/edition, so the front page's first paint comes later, not sooner.
 
 export default defineConfig({
   plugins: [react(), devvit()],

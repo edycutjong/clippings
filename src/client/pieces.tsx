@@ -1,7 +1,7 @@
 // The cut-paper vocabulary: one Tile, one CutLine renderer (front page, top line, vote, result, morgue), one Stamp.
 import type { ReactNode } from "react";
 import type { EditionView, FiledLine, Tile } from "../shared/types.ts";
-import { onThePage } from "../shared/titles.ts";
+import { stampLabel } from "../shared/titles.ts";
 
 const GLUE = new Set(["THE", "A", "OF", "TO", "IN", "IS", "MY", "AND", "NO", "WHY", "YOU", "!", "?"]);
 
@@ -129,9 +129,9 @@ export const MAX_TILES = 8;
 export const postUrl = (id: string) => `https://www.reddit.com/comments/${id.replace(/^t3_/, "")}`;
 export const reducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-/** "The Clippings" as outlined blackletter: the launch plate in index.html carries the path (#np-glyphs, from the OFL
- *  UnifrakturMaguntia glyphs) and this draws it again with <use>, so it ships once, costs no font request, and the plate → app
- *  handoff is pixel-exact. 100 units = 1 em: it sizes like the text did. */
+/** "The Clippings" as outlined blackletter: the launch plate in index.html carries the path (#np-glyphs, pre-generated from
+ *  UnifrakturMaguntia glyph outlines, OFL) and this draws it again with <use>, so it ships once and costs no font request.
+ *  The viewBox is 100 units tall, so `height: 1em` sets it at the nameplate's font size. */
 const NP_VIEWBOX = "0 -76.8 564 100";
 export function Nameplate({ small }: { small?: boolean }) {
   return (
@@ -143,10 +143,7 @@ export function Nameplate({ small }: { small?: boolean }) {
   );
 }
 
-export function stampText(f: FiledLine): string {
-  if (f.scoop <= 0) return onThePage(f.order);
-  return f.order === 1 ? `FIRST ON THE PAGE · SCOOP ${f.scoop}` : `SCOOP · ${f.scoop}`;
-}
+export const stampText = (f: FiledLine): string => stampLabel(f.scoop, f.order);
 export function stampNote(f: FiledLine, view: EditionView): string {
   if (f.scoop <= 0) return "The desk has your line — judging opens now";
   const byId = new Map(view.tiles.map((t) => [t.id, t]));

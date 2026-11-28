@@ -1,0 +1,23 @@
+P4 (2026-11-28) — front-page LCP on the LOCAL PREVIEW (scripts/preview-server.ts: real play code over the fixture sub, served
+uncompressed by @hono/node-server), Lighthouse 12 mobile defaults (simulated: RTT 150 ms, 1.47 Mbps down, 4x CPU),
+`npx lighthouse http://localhost:5178/index.html?as=<fresh user> --only-categories=performance`. One fresh user per run.
+The LCP element is the day-1 front page's italic paragraph (<p class="waiting">). Not a field measurement: Reddit serves the
+webview from its own CDN, which this harness does not reproduce.
+
+step (cumulative)                                                     LCP ms (runs)
+pre-P4 build da98f5a, measured the same day on the same machine        2861, 2854
+P4 polish, SVG feTurbulence textures                                   2855 (shipcheck median of 2642/2856/2855)
+textures as PNG, no CSS inlining                                       2860, 2853
++ launch-plate path minified (index.html 23.6 -> 15.0 KB)              (no change measured alone)
++ screens after the front page in a lazy chunk                         2867, 2855
++ preload all eight font faces                                         3008, 3007   (rejected)
++ nameplate as outlined SVG (no blackletter font), fonts subset        2558, 2593   (no preloads)
++ preload only Newsreader 600 italic (the LCP face)                    2706, 2794   (rejected)
++ Journeys client lazy                                                 2563, 2560
++ nameplate path shared with the plate via <use>                       shipcheck median 2556 (2556/2707/2555)
+Newsreader 500 dropped (glue tiles at 400) — tried, reverted            2564, 2562   (no gain, so no design change)
+prefetch + app-ready deferred 1 s — tried, reverted                     2560, 2554   (no gain)
+
+Reading: observed LCP is ~90-120 ms in the trace, at the paragraph's web-font swap; the simulated figure is pinned by four
+serial requests (document -> default.js -> /api/edition -> the fonts the first render asks for) at the simulated 562 ms
+request latency each, so byte cuts past this point move it by tens of ms. Gate in the shipcheck config: 2500 ms.

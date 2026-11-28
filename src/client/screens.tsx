@@ -57,7 +57,7 @@ export function Composer(p: {
     }
     // a card too short for even two tray rows: the consent line goes (it is repeated on the result card's disclosure)
     const root = rootRef.current;
-    if (root && !short && (root.scrollHeight > root.clientHeight + 1 || (el && el.clientHeight < 90))) setShort(true);
+    if (root && !short && (root.scrollHeight > root.clientHeight + 1 || root.clientHeight < 480 || (el && el.clientHeight < 90))) setShort(true);
   }, [tab, perPage, isCase, short, placed.length]);
 
   // a tapped tile travels from where it was tapped to its slot in the column (FLIP, 260 ms); off under reduced motion
@@ -408,12 +408,8 @@ export function Result(p: { view: EditionView; filed: FiledLine; closesIn: strin
     if (el && tight < 3 && el.scrollHeight > el.clientHeight + 1) setTight(tight + 1);
   }, [tight, shareState]);
   const streak = view.me?.streak ?? filed.streak;
-  const rankText =
-    filed.shown === 0
-      ? "Not judged yet · shown next"
-      : filed.rank
-        ? `#${filed.rank} of ${view.filedCount} filed`
-        : "Off the page today";
+  // rank null = not on the board (spiked or held by the desk): never promise it will be shown
+  const rankText = filed.rank === null ? "Off the page today" : filed.shown === 0 ? "Not judged yet · shown next" : `#${filed.rank} of ${view.filedCount} filed`;
   const share = async () => {
     setShareState("busy");
     const r = await api.share(view.edition!.n); // the edition this card's line was filed in, even if the close rolled since
@@ -449,10 +445,10 @@ export function Result(p: { view: EditionView; filed: FiledLine; closesIn: strin
         </button>
         {shareState !== "idle" && shareState !== "busy" && shareState !== "done" && <p className="consent">{shareState}</p>}
         {(view.me?.pairsLeft ?? 0) > 0 && <button className="stampbtn wide ghost" onClick={p.onJudge}>Judge more</button>}
+        <p className="disclosure sharenote">shares post as a labelled app reply</p>
       </div>
       <footer className="foot">
         <button className="link" onClick={p.onMorgue}>Past front pages</button>
-        <span className="disclosure">shares post as a labelled app reply</span>
       </footer>
     </div>
   );
@@ -529,7 +525,7 @@ export function How({ onBack }: { onBack: () => void }) {
       </div>
       {fig && <figure className="howfig">
         <CutLine parts={partsFromText("THE TOASTER JOINED A UNION !", "how")} label="THE TOASTER JOINED A UNION!" size="md" />
-        <figcaption>an example line: cut words, glue words, one column</figcaption>
+        <figcaption>an example line</figcaption>
       </figure>}
       <ol className="howlist">
         <li><b>Today’s tiles are cut from this subreddit.</b> Every day at 13:00 UTC the press cuts up to 24 words from the sub’s own recent posts and comments, after a blocklist.</li>

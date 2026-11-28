@@ -16,5 +16,10 @@ export function ordinal(n: number): string {
   return `${n}${suf}`;
 }
 
-/** The stamp on a line that scored no scoop: its place in today's filing order. */
+/** The stamp on a line that scored no scoop: its place in today's filing sequence (play.ts takes the number before the
+ *  duplicate-filing check, so a rare repeat submit can leave a gap; it is a sequence number, not a census). */
 export const onThePage = (order: number) => `${ordinal(order)} ON THE PAGE`;
+
+/** The one stamp label, on the card AND in the shared comment: red-stamp wording for a scoop, the ordinal otherwise. */
+export const stampLabel = (scoop: number, order: number) =>
+  scoop <= 0 ? onThePage(order) : order === 1 ? `FIRST ON THE PAGE · SCOOP ${scoop}` : `SCOOP · ${scoop}`;

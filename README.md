@@ -68,7 +68,7 @@ Clippings makes the subreddit itself the raw material. The members supply the wo
 | Close | idempotent daily close: crown the winner, title tomorrow's post, credits, Copy desk | `src/server/close/` |
 | State | Redis day keys with `watch`/`multi`/`exec` and retention | `src/server/state/` |
 | Scheduler | `daily-close` (cron `0 13 * * *`, UTC) and a self-enqueueing `close-catchup` | `devvit.json` |
-| Fonts | Abril Fatface, Newsreader, Old Standard TT, Pathway Gothic One, UnifrakturMaguntia, Courier Prime (all OFL, bundled) | `src/client/fonts.css` |
+| Fonts | Abril Fatface, Newsreader, Old Standard TT, Pathway Gothic One, Courier Prime (all OFL, self-hosted; Newsreader, Courier Prime and Old Standard TT subset to Latin-1); the UnifrakturMaguntia nameplate is outlined into an SVG path, not loaded as a font | `src/client/fonts.css` |
 
 ## 🏆 Devvit Integration
 

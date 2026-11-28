@@ -72,6 +72,7 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
 .s0 .paper { background-color: var(--stock-broadsheet); font-family: "Old Standard TT", serif; font-weight: 700; }
 .s1 .paper { background-color: var(--stock-tabloid); background-image: none; color: var(--paper-hi); font-family: var(--font-head); text-transform: uppercase; letter-spacing: 0.03em; font-size: 20px; }
 .s1.sm .paper { font-size: 17px; }
+.tile.s2 { filter: drop-shadow(0 0.5px 0.7px rgba(28, 26, 22, 0.55)); }
 .s2 .paper { background-color: var(--stock-glossy); background-image: linear-gradient(160deg, #fff 0%, var(--stock-glossy) 60%, #f1efe9 100%); font-family: "Abril Fatface", serif; }
 .s3 .paper { background-color: var(--stock-salmon); font-family: var(--font-body); font-style: italic; font-weight: 600; }
 .s4 .paper { background-color: var(--stock-manila); font-family: var(--font-data); font-weight: 700; font-size: 16px; }
@@ -102,7 +103,7 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
 .byline.winby { display: flex; align-items: center; }
 .byline.winby span { min-width: 0; }
 .stamp.fp { font-size: 13px; letter-spacing: 0.08em; padding: 2px 5px 1px; border-width: 1.5px; margin: 0 7px 0 1px; transform: rotate(-4deg); flex: none; }
-.stamp.onfold { position: absolute; right: 8px; bottom: -13px; margin: 0; font-size: 17px; transform: rotate(-7deg); }
+.stamp.onfold { position: absolute; right: 10px; bottom: -12px; margin: 0; font-size: 17px; transform: rotate(-5deg); }
 /* filing: the filed line takes the stamp's hit (one 160 ms jolt, after the thunk lands) */
 .front.jolt .cutline.one { animation: jolt 0.16s cubic-bezier(0.3, 0.7, 0.4, 1) 0.12s both; }
 @keyframes jolt { 35% { transform: translateY(2px) rotate(-0.3deg); } 100% { transform: none; } }
@@ -141,14 +142,15 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
 /* vote */
 .pair { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
 /* proofs are read at a glance: bigger type than the tray */
-.proof .tile.md .paper { font-size: 21px; padding: 7px 8px 6px; }
-.proof .s4.md .paper, .proof .glue.md .paper { font-size: 18px; }
+.proof .cutline { justify-content: center; }
+.proof .tile.md .paper { font-size: 24px; padding: 8px 9px 7px; }
+.proof .s4.md .paper, .proof .glue.md .paper { font-size: 20px; }
 .vote .pair { flex: 1 1 auto; min-height: 0; justify-content: center; }
-.vote .pair .proof { flex: 1 1 0; max-height: 168px; display: flex; flex-direction: column; justify-content: center; }
+.vote .pair .proof { flex: 1 1 0; max-height: 156px; display: flex; flex-direction: column; justify-content: center; }
 .proof { position: relative; text-align: left; padding: 10px 8px; min-height: 92px; background: var(--paper-hi); border: 1px solid var(--rule-soft); border-radius: 2px; cursor: pointer; transition: transform 0.22s ease-in, opacity 0.22s ease-in; }
 .proof:active { transform: scale(0.99); }
 .proof.won { border-color: var(--before); transform: translateY(-2px); box-shadow: 0 5px 12px rgba(28, 26, 22, 0.14); }
-.proof.lost { transform: translateX(110%) rotate(4deg); opacity: 0; }
+.proof.lost { transform: translateY(10px) scale(0.96); opacity: 0; }
 .tick { width: 20px; height: 16px; flex: none; overflow: visible; }
 .tick.big { position: absolute; top: 6px; right: 8px; width: 30px; height: 24px; }
 .tick path { fill: none; stroke: var(--before); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
@@ -165,19 +167,20 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
 .skip { min-height: 44px; flex: none; }
 .voteend { margin-top: auto; padding-bottom: 8px; flex: none; }
 /* round end: the proofs you read, picked line ticked in blue pencil, the passed-over one struck through */
-.recap { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 9px; flex: none; }
+.recap { list-style: none; margin: auto 0; padding: 0; display: grid; gap: 9px; flex: none; }
 .recap li { animation: recapin 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .recapline { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .recapline .cutline { flex: 1; min-width: 0; }
 .passed { margin: 3px 0 0 26px; font: 12px/1.25 var(--font-body); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.passed s { text-decoration-color: var(--before); text-decoration-thickness: 1.5px; }
+.passed s { text-decoration-color: rgba(46, 94, 158, 0.6); text-decoration-thickness: 1px; }
 .roundend.tight1 .passed, .roundend.tight2 .passed { display: none; }
-.roundend .pencil.big { margin: 12px 0 0; }
+.roundend .pencil.big { margin: 0 0 12px; }
 @keyframes recapin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 /* result */
-.result .fold { padding-bottom: 14px; }
+.result .fold { padding-bottom: 16px; }
 /* the payoff, set as a draft in blue pencil: the exact title the close posts if this line wins */
+.sharenote { margin: 4px 0 0; flex-basis: 100%; text-align: center; }
 .nextpost { margin: 20px 0 0; padding: 6px 9px 7px; border: 1.5px dashed var(--before); border-radius: 3px; flex: none; }
 .npcap { margin: 0; font: italic 13px/1.25 var(--font-body); color: var(--before); }
 .nptitle { margin: 3px 0 0; font: 600 15px/1.3 var(--font-body); color: var(--ink); overflow-wrap: anywhere; }
@@ -231,6 +234,7 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
   .tabs button:not([aria-selected="true"]):hover { color: var(--ink); border-bottom-color: var(--rule); }
   .proof:not(.won):not(.lost):hover { border-color: var(--ink); box-shadow: 0 4px 10px rgba(28, 26, 22, 0.14); transform: translateY(-1px); }
   button.tile:not(.used):hover { transform: rotate(var(--r)) translateY(-2px); filter: brightness(1.05); }
+  button.tile.s2:not(.used):hover { filter: drop-shadow(0 1px 1px rgba(28, 26, 22, 0.55)) brightness(1.03); }
   button.tile:not(.used):active { transform: rotate(var(--r)) scale(0.94); }
   .storyline a:hover { color: var(--ink); }
 }
@@ -243,6 +247,20 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
 .card.wide .tile.md .paper { font-size: 22px; padding: 8px 9px 7px; }
 .card.wide .s4.md .paper, .card.wide .glue.md .paper { font-size: 19px; }
 .card.wide .tile.sm .paper { font-size: 17px; }
+@media (min-width: 640px) {
+  .card.wide .state.compose { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto auto auto auto auto 1fr auto; column-gap: 22px; align-content: start; }
+  .card.wide .compose > .strip, .card.wide .compose > .storyline { grid-column: 1 / -1; }
+  .card.wide .compose > .rail { grid-column: 1; grid-row: 3; }
+  .card.wide .compose > .meterrow { grid-column: 1; grid-row: 4; }
+  .card.wide .compose > .consent { grid-column: 1; grid-row: 5; }
+  .card.wide .compose > .tabs { grid-column: 2; grid-row: 3; margin-top: 6px; }
+  .card.wide .compose > .pagearea { grid-column: 2; grid-row: 4 / 7; }
+  .card.wide .compose > .quick { grid-column: 2; grid-row: 7; align-self: start; }
+  .card.wide .compose > .meterrow, .card.wide .compose > .consent { align-self: start; }
+  .card.wide .vote .pair { flex-direction: row; align-items: stretch; flex: 0 1 auto; margin-top: 18px; }
+  .card.wide .vote .pair .proof { min-height: 280px; max-height: none; }
+  .card.wide .vote .or { align-self: center; }
+}
 @media (min-width: 768px) {
   .nameplate { font-size: 44px; }
   .nameplate.small { font-size: 28px; }
