@@ -74,6 +74,24 @@ function eligibleOrder(b: Board, modWords: Set<string>): { id: string; hl: Headl
   return out;
 }
 
+/**
+ * Lines that can be dealt in a pair: one per headline text (the first filed keeps it) and never the viewer's own line or a
+ * copy of its text — "Which one runs?" between two identical lines reads as a bug. /api/pairs and pairsLeft share it.
+ */
+function pairable(b: Board, modWords: Set<string>, ownId: string | null | undefined): { id: string; hl: Headline }[] {
+  const key = (t: string) => t.trim().replace(/\s+/g, " ").toUpperCase();
+  const own = ownId ? b.all[ownId] : undefined;
+  const taken = new Set<string>(own ? [key((JSON.parse(own) as Headline).text)] : []);
+  const out: { id: string; hl: Headline }[] = [];
+  for (const x of eligibleOrder(b, modWords)) {
+    const k = key(x.hl.text);
+    if (x.id === ownId || taken.has(k)) continue;
+    taken.add(k);
+    out.push(x);
+  }
+  return out;
+}
+
 /** Rank so far = 1 + eligible lines ordered ahead (the zset order is the full tie-break). null when not eligible. */
 function rankOf(list: { id: string }[], id: string): number | null {
   const i = list.findIndex((x) => x.id === id);
@@ -329,13 +347,15 @@ async function pairState(d: PlayDeps, n: number, u: string): Promise<PairState> 
     board(d.kv, n),
     d.kv.hGetAll(K.votes(n)),
   ]);
-  const list = eligibleOrder(b, d.modWords).filter((x) => x.id !== ownId);
+  const list = pairable(b, d.modWords, ownId);
   const text = new Map(list.map((x) => [x.id, x.hl.text]));
   const tilesOf = new Map(list.map((x) => [x.id, x.hl.tiles]));
   const prevText = new Map<string, string>();
   if (n > 1) {
     const pb = await board(d.kv, n - 1);
-    for (const { id, hl } of eligibleOrder(pb, d.modWords).slice(0, 8)) if (uk(hl.user) !== u) prevText.set(`f:${id}`, hl.text);
+    const shownText = new Set<string>();
+    for (const { id, hl } of eligibleOrder(pb, d.modWords).slice(0, 8))
+      if (uk(hl.user) !== u && !shownText.has(hl.text)) { shownText.add(hl.text); prevText.set(`f:${id}`, hl.text); }
   }
   const view = (key: string): PairView | null => {
     const [a, c] = key.split("|") as [string, string];
@@ -379,7 +399,7 @@ async function pairState(d: PlayDeps, n: number, u: string): Promise<PairState> 
 async function pairsLeft(d: PlayDeps, n: number, u: string, known?: Board): Promise<number> {
   // a count, never the O(n²) pool (this runs on every /api/edition, QA r2); the page's board is reused when the caller has it
   const [issued, voted, ownId, b] = await Promise.all([d.kv.hGetAll(K.issued(n, u)), d.kv.hGetAll(K.voted(n, u)), d.kv.get(K.filed(n, u)), known ?? board(d.kv, n)]);
-  const live = new Set(eligibleOrder(b, d.modWords).filter((x) => x.id !== ownId).map((x) => x.id));
+  const live = new Set(pairable(b, d.modWords, ownId).map((x) => x.id));
   const realTotal = (live.size * (live.size - 1)) / 2;
   const isLiveReal = (key: string) => {
     const [a, c] = key.split("|") as [string, string];

@@ -264,6 +264,26 @@ describe("pairs + votes", () => {
     expect(after.status === 200 && after.body.pairs.some((x) => x.a.id === p.a.id && x.b.id === p.b.id)).toBe(false);
   });
 
+  it("two players filing the same text: one of them is dealt, never as a pair of twins, never against your own copy", async () => {
+    const s = await setup();
+    const same = [s.cut[0]!.id, s.cut[1]!.id];
+    await fileHeadline(s.d, "twinA", same);
+    await fileHeadline(s.d, "twinB", same); // same tiles, same text, filed later
+    await fileHeadline(s.d, "other", [s.cut[2]!.id, s.cut[3]!.id]);
+    await fileHeadline(s.d, "judge", [s.cut[4]!.id, s.cut[5]!.id]);
+    const v = await editionView(s.d, "judge", null);
+    expect(v.me!.pairsLeft).toBe(1); // the front-page count agrees with the deal below
+    const r = await issuePairs(s.d, "judge", 3);
+    if (r.status !== 200) throw new Error("no pairs");
+    expect(r.body.pairs.every((p) => p.a.text !== p.b.text)).toBe(true);
+    expect(r.body.pairs).toHaveLength(1); // twinA vs other only: twinB's copy is not dealt
+    const mine = await issuePairs(s.d, "twinB", 3); // twinB never judges a copy of their own line
+    if (mine.status !== 200) throw new Error("no pairs");
+    const p0 = r.body.pairs[0]!;
+    const twinText = [p0.a, p0.b].find((x) => "tiles" in x && x.tiles?.join() === same.join())!.text;
+    expect(mine.body.pairs.every((p) => p.a.text !== twinText && p.b.text !== twinText)).toBe(true);
+  });
+
   it("a vote lifts the winner to the top and says so", async () => {
     const s = await withLines(3);
     // p0's line leads on scoop+order; p2 votes p1's line over it
