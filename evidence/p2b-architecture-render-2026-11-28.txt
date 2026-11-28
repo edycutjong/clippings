@@ -1,17 +1,17 @@
 P2b architecture render — 2026-11-28 (measured, not estimated)
-source HTML: docs/architecture.html, 34404 B; src/ checked against the code at build/ 59a2bc0 (src/ and devvit.json unchanged since bc83c0c)
+source HTML: docs/architecture.html, 34657 B; src/ checked against the code at build/ 23a2da2 (src/ and devvit.json unchanged since bc83c0c)
 diagram-design self_check: OK docs/architecture.html
 render: Playwright Chromium, viewport 920 x 900 CSS px, deviceScaleFactor 2, full-page screenshot
-document size at 920: 920 x 2785 CSS px (scrollWidth == clientWidth: True)
-PNG dims: 1840 x 5570 = 2 x (920 x 2785): True
+document size at 920: 920 x 2847 CSS px (scrollWidth == clientWidth: True)
+PNG dims: 1840 x 5694 = 2 x (920 x 2847): True
 page at 375 viewport: scrollWidth 375 clientWidth 375 (diagrams scroll inside their own container)
 fonts loaded: True | text outside its box: 0 | label text wider than mask: 0 | label mask over a node: 0 | console errors: 0
 oxipng: oxipng 10.2.0 · command: oxipng -o max --strip safe docs/architecture.png
 Files processed: 1/1   
-Input size: 1.20 MiB (1254344 bytes)
-Output size: 832 KiB (852092 bytes)
-Total saved: 393 KiB (32.07%)
-bytes before -> after: 1254344 -> 852092
+Input size: 1.25 MiB (1307756 bytes)
+Output size: 862 KiB (882922 bytes)
+Total saved: 415 KiB (32.49%)
+bytes before -> after: 1307756 -> 882922
 lossless: decoded RGBA pixels identical = True
-pixel sha256 before: 33d0b1b8215bf7df9bfbc3d7f405b52e61919997afcd6fa5773dc841011135f6
-pixel sha256 after:  33d0b1b8215bf7df9bfbc3d7f405b52e61919997afcd6fa5773dc841011135f6
+pixel sha256 before: 25aee8095a5434322bfae06bbb117ed6eb7432a29243c73e0a4cbac3317b4e2a
+pixel sha256 after:  25aee8095a5434322bfae06bbb117ed6eb7432a29243c73e0a4cbac3317b4e2a
