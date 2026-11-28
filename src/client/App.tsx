@@ -50,6 +50,12 @@ export function App() {
   const [note, setNote] = useState<string | null>(null);
   const mode = useMemo(webMode, []);
 
+  // the launch plate in index.html (outlined nameplate + "setting TYPE…" scraps) covers the card until there is something
+  // real to show: today's paper or the jam message. It fades out once and is never shown again in this session.
+  useEffect(() => {
+    if (view || failed) document.body.classList.add("ready");
+  }, [view, failed]);
+
   // a refresh that fails while a good paper is on screen keeps it (a blip after filing must not hide the stamp);
   // only a first load with nothing to show falls back to the "press jammed" card
   const shown = useRef<EditionView | null>(null);
