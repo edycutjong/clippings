@@ -1,0 +1,35 @@
+README b-roll GIF (docs/broll.gif) — 2026-11-28 (measured, not estimated)
+
+WHAT IT SHOWS: the real Clippings webview bundle (dist/client, `npm run build` at 3097de1; src/client unchanged since 3b02eee, the
+client uploaded as clippings-press 0.0.23) answering /api/* with the REAL play + close code (src/server/play/play.ts,
+src/server/close/dailyClose.ts) over the in-memory fakes (src/server/__tests__/fakes.ts) and the test fixture sub
+(src/server/tiles/__fixtures__/sample.ts: posts written by us; sample players). LOCAL PREVIEW, not the Reddit runtime: same
+shape as scripts/preview-server.ts, plus a scripted day-1 close and a second close after the player votes. Not live Reddit data.
+
+CAPTURE: headless Chromium (Playwright), 375 x 512 CSS px viewport (the inline post card), touch input, recorded at 2x:
+CDP Page.captureScreenshot (clip scale 2 -> 750 x 1024) in a loop alongside the taps, wall-clock timestamp per frame.
+take: 319 frames over 11.94 s = 26.7 fps; frames used in the GIF: 227, largest gap between used frames 74 ms
+console errors during the take: 0
+taps (real touch events on the app's own controls): teaser SOURDOUGH, tab II, tray ESCAPED, quick TO, quick THE, tab I, tray OPERA, file, judge, proof a
+
+EDIT: real time throughout (no speed change). Output 11.60 s = 8.149 s of the take played straight (first painted front page ->
+vote), one cut (the overnight close: a page slide into the next day's real load, launch plate then front page, which holds),
+and a 0.45 s slide back to the first frame so the loop seam is continuous. Overlays drawn on top of the captured pixels, never
+inside them: touch markers where each tap landed, a red pencil ring around the winner's byline name, and the caption column.
+
+ON-SCREEN NUMBERS -> where each comes from (GET /api/edition as the player, same route the webview reads):
+day 2 front page: No. 2 · Sat, Nov 28 (openedAt 2026-11-28 13:00:01 UTC) · closes 2026-11-29 13:00:00 UTC · 3 filed · 21 new words · today's story "My sourdough starter has achieved sentience"
+  page clock started at 2026-11-28 19:00:01 UTC (server clock; 18 h before the close -> the card reads "closes 17h 59m")
+  above the fold: "MY FICUS DESERVES LASAGNA" · headline by u/panfry_pat · No. 1 · chosen by votes · cut from 9 posts by 9 redditors
+  credit line: "Tiles cut from 9 posts by 10 redditors" · top line "NEIGHBOR IS A CRUMPET QUEEN" · column max 36
+composer meter: 9/36 col. (SOURDOUGH) -> 30/36 col. (SOURDOUGH ESCAPED TO THE OPERA)
+filed: "SOURDOUGH ESCAPED TO THE OPERA" · scoop 3 · order 4 -> stamp "SCOOP · 3" · note "you were first to use 3 of 3 community words today" · 4 filed
+close (real runClose, source cron): rolled 2 -> 3 · winner "SOURDOUGH ESCAPED TO THE OPERA" by u/you · chosen by votes · sample votes cast 30
+tomorrow's post (FakeReddit.submitCustomPost, title from the close): t3_new3 "“SOURDOUGH ESCAPED TO THE OPERA” — headline by u/you · Clippings No. 3"
+day 3 front page: No. 3 · Sun, Nov 29 (openedAt 2026-11-29 13:00:01 UTC) · closes 23h 59m (closesAt 2026-11-30 13:00:00 UTC) · 0 filed · 21 new words
+  above the fold: "SOURDOUGH ESCAPED TO THE OPERA" · headline by u/you · No. 2 · chosen by votes · cut from 9 posts by 10 redditors
+  credit line: "Tiles cut from 9 posts by 9 redditors"
+  byline as rendered: "headline by u/you · No. 2 · chosen by votes"
+
+GIF: gifski --fps 25 --quality 100 --repeat 0 · GIF89a · 960 x 600 · 215 frames (gifski merges identical frames) · 11.60 s · loop 0 (0 = forever)
+bytes: 3402367 (3.40 MB) · sha256 0d191d378bd4c20860d934498641c92985c5ec68e22b47508545fc44e6c5897c
