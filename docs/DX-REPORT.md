@@ -16,7 +16,7 @@ It also feeds the developer-satisfaction survey.
    with one `hGet` per field and never uses `hMGet`. The spike probes `hMGet` once, only to log whether it's enabled.
 4. **Trigger payloads.** `onPostDelete` / `onCommentDelete` bodies carry `postId` / `commentId` (from
    `@devvit/protos/types/devvit/events/v1alpha/events.d.ts`). The handlers normalise the ids to `t3_` / `t1_`.
-5. **Server bundle size.** The word lists (SCOWL, ≈ 111k words, `wordlist-english`) make `dist/server/index.cjs` ≈ 2.9 MB.
+5. **Server bundle size.** The word lists (SCOWL, ≈ 111k words, `wordlist-english`) make `dist/server/index.cjs` ≈ 2.9 MB at first upload, 3.8 MB by v0.0.13.
    No problem so far. We'll watch upload time and cold start.
 
 ## 2026-11-28 — first live install (P1a, r/semalam_market_dev)

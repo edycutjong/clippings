@@ -42,7 +42,7 @@ The loop above is one day of Clippings:
 
 ### The Problem
 
-Many small subreddits have no daily reason to open them. The daily games on Reddit are authored by their developers and are the same in every community. A small hobby sub cannot staff a content pipeline, and a generic puzzle says nothing about the community it runs in.
+Many small subreddits may have no daily reason to open them. The daily games we looked at are authored by their developers and are the same in every community. A small hobby sub often cannot staff a content pipeline, and a generic puzzle says nothing about the community it runs in.
 
 ### The Solution
 
@@ -122,7 +122,7 @@ Clippings only works on Devvit Web: it needs the Reddit API to read the host sub
 8. **Whether Devvit gates `/internal/*` from webview fetches is not established** by the documentation we have; the internal routes assume it does.
 9. **No client unit harness.** Reload timing and double taps were walked headless instead of tested.
 
-Bugs found in review rounds during the build became regression tests (epoch on filing, share desk lock and edition pin, the close mutex, the watched vote re-score) or code fixes (the client rollover re-fetch, checked by a headless walk, not a test).
+Bugs found in review rounds during the build became regression tests (epoch on filing, share desk lock and edition pin, the close mutex, the watched vote re-score) or code fixes (the client rollover re-fetch in `src/client/App.tsx` has no automated test).
 
 ## 🚀 Getting Started
 
