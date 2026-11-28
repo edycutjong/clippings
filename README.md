@@ -31,10 +31,10 @@
 
 The loop above is one day of Clippings:
 
-1. **Cut.** Tiles are words cut from the subreddit's own recent posts and comments. Each edition also picks a story, the top-scoring recent post in the sub itself whose title passes the hard blocklist and harm checks: the composer links back to it ("Headline this: “…” ↗"), and a first-time visitor's intro cuts that title into tiles when it is short and clean enough (otherwise a house phrase of ours). A **SCOOP** counts the cut tiles nobody filed before you today.
+1. **Cut.** Tiles are words cut from the subreddit's own recent posts and comments. Each day also features one story, the sub's top recent post whose title passes the safety checks, and the composer links to it ("Headline this: “…” ↗"). A **SCOOP** counts the tiles in your line that nobody filed before you today.
 2. **File.** Tap tiles onto the rail (2 to 8 tiles, it must fit the column) and file the headline: one line per person per edition. It is typeset as a ransom-note line and you get the scoop verdict at once.
-3. **Judge.** Vote on pairs of other readers' headlines ("Which one runs?").
-4. **Close.** At the daily close (13:00 UTC) the top headline **becomes the title of the next daily post**, with a byline, and the front page credits its sources. Top means the best share of pairs won, then the most vote wins, then scoop, then the earliest filing, so on a day with no votes the highest scoop wins.
+3. **Judge.** Vote on up to 6 pairs of other readers' headlines a day ("Which one runs?").
+4. **Close.** At the daily close (scheduled for 13:00 UTC) the top headline **becomes the title of the next daily post**, with a byline, and the front page credits its sources. Top means the best pair win rate, discounted when few pairs were judged (a Wilson lower bound, so 7 wins of 10 beats 1 of 1), then the most pairs won, then scoop, then the earliest filing, so on a day with no votes the highest scoop wins.
 
 Every Clippings post opens today's edition. An older post in the feed opens today's paper too, under a strip that names it, for example "No. 4 ran as “…” · today's paper is No. 6" (the install post reads "No. 1's post · today's paper is No. 6").
 
@@ -81,7 +81,7 @@ Clippings only works on Devvit Web: it needs the Reddit API to read the host sub
 | Platform capability | How Clippings uses it |
 |---|---|
 | Scheduler (`cron` + one-off tasks) | `daily-close` runs the close; `close-catchup` re-enqueues itself with an attempt counter when a stage runs past its 20 s budget (stops at 10) |
-| `reddit` API: read | the sub's recent posts and top comments become the day's tiles |
+| `reddit` API: read | the sub's recent posts, and the newest comments on the week's top posts, become the day's tiles |
 | `submitCustomPost` | the next daily post, titled with yesterday's winning headline and a byline |
 | Post and user flair | progress line on the post, winner flair that never overwrites a flair the user chose |
 | Comments | a stickied, app-authored **Copy desk** comment; a player's share is one labelled reply under it, never top level |
@@ -145,7 +145,7 @@ npx devvit upload           # uploads the app; never publish it for judging
 npx devvit playtest <your_test_subreddit>
 ```
 
-The app installs into the subreddit, opens **No. 1** on install, and closes each day at 13:00 UTC. A moderator can run **Clippings: open today's edition now** from the subreddit menu if a close is missed.
+The app installs into the subreddit, opens **No. 1** on install, and is scheduled to close each day at 13:00 UTC. A moderator can run **Clippings: open today's edition now** from the subreddit menu if a close is missed.
 
 ## 🧪 Testing & CI
 
