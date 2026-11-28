@@ -112,6 +112,10 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
 .credit { margin: auto 0 0; padding-top: 6px; font-size: 13px; line-height: 1.25; color: var(--muted); flex: none; }
 .foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--rule); margin-top: 4px; flex: none; }
 .link { background: none; border: 0; padding: 0; min-height: 28px; font: 12px/1 var(--font-data); color: var(--before); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+/* page-level links (footer, skip) are set like a paper's section refs — condensed caps in ink on a hairline, with an arrow;
+   the blue underline stays for links inside a sentence */
+:is(.foot, .skip) .link, .link.skip { font: 14px/1 var(--font-head); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink); text-decoration: underline 1px var(--rule); text-underline-offset: 4px; }
+:is(.foot, .skip) .link::after, .link.skip::after { content: " \2192"; letter-spacing: 0; }
 .disclosure { font: 12px/1.25 var(--font-body); color: var(--muted); }
 .empty { margin: auto; text-align: center; font-size: 15px; color: var(--muted); max-width: 28ch; line-height: 1.35; }
 
@@ -193,13 +197,24 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
 .actions.row { display: flex; gap: 6px; flex-wrap: wrap; }
 .actions.row .stampbtn { flex: 1 1 0; width: auto; font-size: 15px; padding: 0 6px; letter-spacing: 0.04em; }
 .actions.row .consent { flex-basis: 100%; }
-.result:is(.tight1, .tight2, .tight3, .tight4) .facts div:nth-child(3) { display: none; }
-.result:is(.tight2, .tight3, .tight4) .facts div:nth-child(1) { display: none; }
-.npcap .short, .result.tight3 .npcap .long { display: none; }
-.result.tight3 .npcap .short { display: inline; }
-.result.tight4 .npcap { display: none; }
+.result:is(.tight1, .tight2, .tight3, .tight4, .tight5) .facts div:nth-child(3) { display: none; }
+.result:is(.tight2, .tight3, .tight4, .tight5) .facts div:nth-child(1) { display: none; }
+.npcap .short, .result:is(.tight3, .tight4, .tight5) .npcap .long { display: none; }
+.result:is(.tight3, .tight4) .npcap .short { display: inline; }
+.result:is(.tight4, .tight5) .nextpost { margin-top: 14px; }
+.result:is(.tight4, .tight5) .nptitle { font-size: 13.5px; line-height: 1.22; }
+.result.tight5 .npcap { display: none; }
 .result .actions { margin-top: auto; padding-top: 8px; }
-.compose.short .consent { display: none; }
+.compose.short .consent:not(.note) { display: none; }
+/* a short card: once composing starts the story line yields its row, and the rows pack closer, so a headline that wraps
+   to a second row does not take a tray row with it */
+.compose.short.composing .storyline { display: none; }
+.compose.short .rail { padding: 3px 4px; gap: 2px 4px; }
+.compose.short .meterrow { margin-top: 3px; }
+.compose.short .pagearea { padding-top: 4px; gap: 4px 5px; }
+.compose.short .quick { margin-top: 3px; padding-top: 3px; }
+/* the composer's two halves: invisible on a phone card (one column), the two columns of the expanded view */
+.desk, .case { display: contents; }
 
 /* morgue + how */
 .morgue { overflow-y: auto; }
@@ -232,6 +247,7 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
   .stampbtn:not(:disabled):hover { background: var(--ink); color: var(--paper-hi); }
   .stampbtn.ghost:not(:disabled):hover { background: var(--before); color: var(--paper-hi); }
   .link:hover { color: var(--ink); text-decoration-thickness: 2px; }
+  :is(.foot, .skip) .link:hover, .link.skip:hover { color: var(--before); text-decoration-color: currentColor; }
   .back:hover { color: var(--before); }
   .tabs button:not([aria-selected="true"]):hover { color: var(--ink); border-bottom-color: var(--rule); }
   .proof:not(.won):not(.lost):hover { border-color: var(--ink); box-shadow: 0 4px 10px rgba(28, 26, 22, 0.14); transform: translateY(-1px); }
@@ -250,16 +266,28 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
 .card.wide .s4.md .paper, .card.wide .glue.md .paper { font-size: 19px; }
 .card.wide .tile.sm .paper { font-size: 17px; }
 @media (min-width: 640px) {
-  .card.wide .state.compose { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto auto auto auto auto 1fr auto; column-gap: 22px; align-content: center; }
+  /* expanded composer: the galley (line, meter, consent) left, the type case (tabs, every tile, glue) right; both halves
+     sit together in the middle of the page, so neither column ends in a void */
+  .card.wide .state.compose { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto auto minmax(0, 1fr) auto minmax(0, 1.4fr); column-gap: 26px; }
   .card.wide .compose > .strip, .card.wide .compose > .storyline { grid-column: 1 / -1; }
-  .card.wide .compose > .rail { grid-column: 1; grid-row: 3; }
-  .card.wide .compose > .meterrow { grid-column: 1; grid-row: 4; }
-  .card.wide .compose > .consent { grid-column: 1; grid-row: 5; }
-  .card.wide .compose > .tabs { grid-column: 2; grid-row: 3; margin-top: 6px; align-self: end; }
-  .card.wide .compose > .rail { min-height: 96px; }
-  .card.wide .compose > .pagearea { grid-column: 2; grid-row: 4 / 7; }
-  .card.wide .compose > .quick { grid-column: 2; grid-row: 7; align-self: start; }
-  .card.wide .compose > .meterrow, .card.wide .compose > .consent { align-self: start; }
+  .card.wide .compose .desk, .card.wide .compose .case { display: flex; flex-direction: column; grid-row: 4; align-self: start; padding-block: 18px 28px; }
+  .card.wide .compose .desk { padding-top: 63px; } /* the galley lines up with the tray, under the tab bar */
+  .card.wide .compose .desk { grid-column: 1; }
+  .card.wide .compose .case { grid-column: 2; }
+  .card.wide .compose .rail { margin-top: 0; min-height: 148px; align-content: flex-start; padding: 10px; }
+  .card.wide .compose .tabs { margin-top: 0; }
+  .card.wide .compose .meterrow { margin-top: 10px; }
+  .card.wide .compose .consent { margin-top: 8px; }
+  .card.wide .compose .quick { margin-top: 10px; }
+  /* expanded result: the line, its preview, the facts and the actions read as one block in the middle of the page */
+  .card.wide .result .kicker { margin-top: auto; }
+  .card.wide .result .actions { margin-top: 22px; margin-bottom: auto; padding-top: 0; }
+  .card.wide .result .nextpost { margin-top: 28px; padding: 10px 14px 12px; }
+  .card.wide .result .npcap { font-size: 15px; }
+  .card.wide .result .nptitle { font-size: 19px; }
+  .card.wide .result .facts { gap: 8px; margin-top: 16px; }
+  .card.wide .result .facts dt { font-size: 15px; }
+  .card.wide .result .facts dd { font-size: 17px; }
   .card.wide .vote .pair { flex-direction: row; align-items: stretch; flex: 0 1 auto; margin-block: auto; }
   .card.wide .vote .pair .proof { min-height: 40vh; max-height: none; }
   .card.wide .vote .or { align-self: center; }

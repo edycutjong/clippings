@@ -7,7 +7,7 @@ import type { ArchiveRow, EditionView, FiledLine, PairSide, PairView, Tile } fro
 import { winnerTitle } from "../shared/titles.ts";
 import { api } from "./api.ts";
 import { journeyEnd, journeyProgress, journeyStart } from "./journey.ts";
-import { CutLine, MAX_TILES, Nameplate, Stamp, TileButton, bindPunct, dateLabel, lineText, partsFromText, partsFromTiles, postUrl, reducedMotion, stampText } from "./pieces.tsx";
+import { CutLine, MAX_TILES, Nameplate, Stamp, TileButton, bindPunct, dateLabel, lineText, partsFromText, partsFromTiles, postUrl, plural, reducedMotion, stampText } from "./pieces.tsx";
 
 const QUICK_GLUE = ["THE", "OF", "TO", "IS", "MY", "!"];
 /** tray page sizes, largest first: the measured page area takes the first that fits (all 24 in the expanded view) */
@@ -53,9 +53,10 @@ export function Composer(p: {
     // (+3 px: a tilted tile's corner may poke past the box without anything being hidden)
     if (el && !isCase && el.scrollHeight > el.clientHeight + 3) {
       const next = PER_PAGE.find((n) => n < perPage);
-      if (next) setPerPage(next);
+      // the page keeps its first tile when the page size drops (a wrapping headline): what you were looking at stays put
+      if (next) { setTab(Math.floor((tab * perPage) / next)); setPerPage(next); }
     }
-    // a card too short for even two tray rows: the consent line goes (it is repeated on the result card's disclosure)
+    // a card too short for even two tray rows: the standing consent line goes (notes and errors in that slot always show)
     const root = rootRef.current;
     if (root && !short && (root.scrollHeight > root.clientHeight + 1 || root.clientHeight < 480 || (el && el.clientHeight < 90))) setShort(true);
   }, [tab, perPage, isCase, short, placed.length]);
@@ -163,7 +164,7 @@ export function Composer(p: {
   const storyInTray = story && story.cutWords > 0;
 
   return (
-    <div className={`state compose ${short ? "short" : ""}`} ref={rootRef}>
+    <div className={`state compose ${short ? "short" : ""} ${placed.length ? "composing" : ""}`} ref={rootRef}>
       <div className="strip">
         <button className="back" onClick={p.onBack} aria-label="Back to the front page">‹</button>
         <Nameplate small />
@@ -178,6 +179,7 @@ export function Composer(p: {
           "Headline anything"
         )}
       </p>
+      <div className="desk">
       <ol ref={railRef} className={`rail ${placed.length ? "" : "blank"} ${over ? "tight" : ""}`} aria-label={`headline: ${lineText(texts) || "empty"}`}>
         {bindPunct(placed.map((id, i) => ({ id, i, t: byId.get(id) })).filter((x): x is { id: string; i: number; t: Tile } => !!x.t), (x) => x.t.text).map((g) => (
           <li key={`${g[0]!.id}-${g[0]!.i}`}>
@@ -195,7 +197,9 @@ export function Composer(p: {
         <span className={`meter ${over ? "over" : ""}`} aria-live="polite">{over ? `RUNS OVER +${width - max}` : `${width}/${max} col.`}</span>
         <button className="stampbtn file" disabled={!canFile} onClick={() => void file()}>{busy ? "Filing…" : "File"}</button>
       </div>
-      <p className="consent">{p.note ?? "Filed lines may appear under your username."}</p>
+      <p className={`consent ${p.note ? "note" : ""}`}>{p.note ?? "Filed lines may appear under your username."}</p>
+      </div>
+      <div className="case">
       <div className="tabs" role="tablist">
         {tabs.map((label, i) => (
           <button key={label} role="tab" aria-selected={tab === i} onClick={() => setTab(i)}>{label}</button>
@@ -210,6 +214,7 @@ export function Composer(p: {
         {quick.map((t) => (
           <TileButton key={t.id} t={t} size="sm" onTap={(el) => tapTray(t.id, el)} />
         ))}
+      </div>
       </div>
     </div>
   );
@@ -290,7 +295,7 @@ export function Vote({ view, onDone }: { view: EditionView; onDone: (moved: bool
     return (
       <div className={`state vote roundend tight${endTight}`} ref={endRef}>
         {strip("judging")}
-        <div className="kicker"><span>{err && judged === 0 ? "The desk is closed to you" : "Proofs read"}</span><small>{judged} judged</small></div>
+        <div className="kicker"><span>{err && judged === 0 ? "The desk is closed to you" : "Proofs read"}</span><small>{plural(picks.filter((x) => x.winner !== "skip").length, "pair", "pairs")} judged</small></div>
         {err && <p className="consent">{err}</p>}
         {shown.length > 0 && (
           <ol className="recap" aria-label="Your picks this round">
@@ -317,7 +322,7 @@ export function Vote({ view, onDone }: { view: EditionView; onDone: (moved: bool
         )}
         {moved && <p className="pencil big">your votes moved a new line to the top</p>}
         <div className="voteend">
-          {left > 0 && !err && <button className="stampbtn wide ghost" onClick={() => void fetchRound()}>Judge 3 more</button>}
+          {left > 0 && !err && <button className="stampbtn wide ghost" onClick={() => void fetchRound()}>Judge {Math.min(3, left)} more</button>}
           <button className="stampbtn wide" onClick={() => onDone(moved)}>See your result</button>
         </div>
       </div>
@@ -402,14 +407,15 @@ export function Result(p: { view: EditionView; filed: FiledLine; closesIn: strin
   const rootRef = useRef<HTMLDivElement>(null);
   const [tight, setTight] = useState(0);
   useEffect(() => journeyEnd(), []); // the result card is the End of the journey
-  // shorter cards shed, in order: the "judged" row, the streak row, the long caption (→ short), the caption — never the actions or the title
+  // shorter cards shed, in order: the "judged" row, the streak row, the long caption (→ short), then the title sets smaller,
+  // and only then the caption — never the actions or the title
   useLayoutEffect(() => {
     const el = rootRef.current;
-    if (el && tight < 4 && el.scrollHeight > el.clientHeight + 1) setTight(tight + 1);
+    if (el && tight < 5 && el.scrollHeight > el.clientHeight + 1) setTight(tight + 1);
   }, [tight, shareState]);
   const streak = view.me?.streak ?? filed.streak;
   // rank null = not on the board (spiked or held by the desk): never promise it will be shown
-  const rankText = filed.rank === null ? "Off the page today" : filed.shown === 0 ? "Not judged yet · shown next" : `#${filed.rank} of ${view.filedCount} filed`;
+  const rankText = filed.rank === null ? "Off the page today" : filed.shown === 0 ? "Not judged yet" : `#${filed.rank} of ${view.filedCount} filed`;
   const share = async () => {
     setShareState("busy");
     const r = await api.share(view.edition!.n); // the edition this card's line was filed in, even if the close rolled since
@@ -435,9 +441,9 @@ export function Result(p: { view: EditionView; filed: FiledLine; closesIn: strin
         <p className="nptitle">{winnerTitle(filed.text, view.user?.name ?? "you", view.edition!.n + 1)}</p>
       </section>
       <dl className="facts">
-        <div><dt>Streak</dt><dd>{streak > 1 ? `Filed ${streak} days running` : "First day on the desk"}</dd></div>
+        <div><dt>Streak</dt><dd>{streak > 1 ? `Filed ${streak} days running` : "Streak starts today"}</dd></div>
         <div><dt>Rank</dt><dd>{rankText}</dd></div>
-        <div><dt>Judged</dt><dd>{view.me?.votedCount ?? 0} pairs today</dd></div>
+        <div><dt>Judged</dt><dd>{plural(view.me?.votedCount ?? 0, "pair", "pairs")} today</dd></div>
       </dl>
       <div className={`actions ${(view.me?.pairsLeft ?? 0) > 0 ? "row" : ""}`}>
         <button className="stampbtn wide" disabled={shareState === "busy" || shareState === "done"} onClick={() => void share()}>
@@ -479,7 +485,7 @@ export function Morgue({ onFront }: { onFront: () => void }) {
         <Nameplate small />
         <span className="meta">The morgue</span>
       </div>
-      <div className="kicker"><span>Past front pages</span><small>{rows ? `${rows.length} editions` : ""}</small></div>
+      <div className="kicker"><span>Past front pages</span><small>{rows ? `${plural(rows.length, "edition", "editions")}${next !== null ? "+" : ""}` : ""}</small></div>
       {!rows ? (
         <p className="empty">Pulling the files…</p>
       ) : rows.length ? (
@@ -494,8 +500,8 @@ export function Morgue({ onFront }: { onFront: () => void }) {
               </div>
               <CutLine parts={partsFromText(r.text, `m${r.n}`)} label={r.text} />
               <p className="byline">
-                headline by <b>u/{r.user}</b> · {r.chosenBy === "votes" ? "chosen by votes" : "chosen by scoop — no votes cast"}
-                {r.srcPosts ? ` · cut from ${r.srcPosts} posts by ${r.srcAuthors} redditors` : ""}
+                headline by <b>u/{r.user}</b> · {r.chosenBy === "votes" ? "chosen by votes" : "no votes cast"}
+                {r.srcPosts ? ` · cut from ${plural(r.srcPosts, "post", "posts")} by ${plural(r.srcAuthors ?? 0, "redditor", "redditors")}` : ""}
               </p>
             </li>
           ))}

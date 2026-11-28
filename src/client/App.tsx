@@ -5,7 +5,7 @@ import { getWebViewMode, requestExpandedMode } from "@devvit/web/client";
 import type { EditionView, FiledLine, Tile } from "../shared/types.ts";
 import { api } from "./api.ts";
 import { appReady, journeyProgress, journeyStart } from "./journey.ts";
-import { CutLine, MAX_TILES, Nameplate, Scrap, Stamp, TileButton, countdown, dateLabel, partsFromText, partsFromTiles, reducedMotion, stampNote, stampText } from "./pieces.tsx";
+import { CutLine, MAX_TILES, Nameplate, Scrap, Stamp, TileButton, countdown, dateLabel, partsFromText, partsFromTiles, reducedMotion, plural, stampNote, stampText } from "./pieces.tsx";
 
 // everything after the front page is one lazy chunk; it is fetched right after the first paint (see App), so taps don't wait
 const loadScreens = () => import("./screens.tsx");
@@ -325,7 +325,7 @@ function Front(p: {
               <Stamp on={false} className="fp">FRONT PAGE</Stamp>
               <span>by <b>u/{y.user}</b> · {y.chosenBy === "votes" ? "won on votes" : y.scoop > 0 ? "won on scoop" : "first filed, no votes"}</span>
             </p>
-            <p className="byline">No. {y.n} · cut from {y.srcPosts} posts by {y.srcAuthors} redditors</p>
+            <p className="byline">No. {y.n} · cut from {plural(y.srcPosts, "post", "posts")} by {plural(y.srcAuthors, "redditor", "redditors")}</p>
           </>
         ) : (
           <p className="waiting">No. {ed.n}: cut a headline from this sub’s own words. Today’s best line becomes the title of tomorrow’s post.</p>
@@ -353,7 +353,7 @@ function Front(p: {
         <>
           <div className="kicker">
             <span className="story">Today’s cuttings</span>
-            <small>{ed.n > 1 ? `${ed.newWords} new since yesterday` : `${ed.newWords} words, all new`}</small>
+            <small>{ed.n > 1 ? `${ed.newWords} new since yesterday` : `${plural(ed.newWords, "word", "words")}, all new`}</small>
           </div>
           <div className="teaser" ref={teaserRef} aria-label="Today's tiles — tap one to start">
             {fresh.slice(0, teaserN).map((t) => (

@@ -143,10 +143,14 @@ export function Nameplate({ small }: { small?: boolean }) {
   );
 }
 
+/** "1 pair" / "2 pairs" — every count a player reads goes through this. */
+export const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
+
 export const stampText = (f: FiledLine): string => stampLabel(f.scoop, f.order);
 export function stampNote(f: FiledLine, view: EditionView): string {
-  if (f.scoop <= 0) return "The desk has your line — judging opens now";
+  // the first filer of a day has nothing to judge yet (your own line is never dealt): no promise of judging then
+  if (f.scoop <= 0) return view.me?.pairsLeft ? "The desk has your line — judging is open" : "The desk has your line";
   const byId = new Map(view.tiles.map((t) => [t.id, t]));
   const k = new Set(f.tiles.filter((id) => { const t = byId.get(id); return t && !t.glue && !t.house; })).size;
-  return `you were first to use ${f.scoop} of ${k} community ${k === 1 ? "word" : "words"} today`;
+  return `you were first to use ${f.scoop} of ${plural(k, "community word", "community words")} today`;
 }
