@@ -23,7 +23,7 @@
     "lighthouse": "lhci autorun",
     "ci:full": "npm run ci && npm run site:build && npm run e2e",
     "upload:check": "node scripts/check-upload-ready.mjs",
-    "upload": "npm run build && npm run upload:check && devvit upload"
+    "upload": "npm run build && npm run upload:check && node scripts/upload-reddit.mjs"
   },
   "license": "MIT",
   "dependencies": {
