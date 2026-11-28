@@ -42,6 +42,5 @@ It also feeds the developer-satisfaction survey.
     game has no Journeys data to show. What we do: the events are wired, fire and forget, and never throw into the game.
 11. **User actions run as the app account for unapproved apps** (Devvit docs, "Differences during playtesting"). A player's
     "share" therefore posts from the app; we label the reply as app-authored.
-12. **We could not drive an in-feed post headlessly.** Our automated browser could not open the post, so the webview was
-    verified in a local preview over the real game code plus a live loop probe on the dev sub's Redis.
-
+12. **No automated check ran inside the Reddit post itself.** We verified the webview in a local preview over the real game
+    code plus a live loop probe on the dev sub's Redis, and logged no phone run of the in-post card (README, honest limit 2).
