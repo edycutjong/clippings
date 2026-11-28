@@ -1,0 +1,50 @@
+P4 (2026-11-28) — live upgrade of clippings-press to 0.0.24 in r/semalam_market_dev (dev sub): `npx devvit upload` (evidence/p4-devvit-upload-2026-11-28.log, never published) then `npx devvit install semalam_market_dev clippings-press`, which fires onAppUpgrade.
+Raw `npx devvit logs semalam_market_dev clippings-press --since 5m` output (ANSI stripped) at build 5d1c2ca. The client-height / postData spikes need a phone open of a post (human step) and fail headless by design.
+
+─ streaming logs for clippings-press on r/semalam_market_dev ─
+CLOSE upgrade {"action":"not-due","n":1}
+TILE-REPORT {"sub":"home r/semalam_market_dev","window":"7d","postsRead":2,"items":1,"posts":1,"comments":0,"tokens":26,"blocked":{"obscenity":0,"violence":0,"hard":0,"mod":0},"usableWords":12,"usableAfterCap":3,"flavorWords":3,"tilesCut":3,"houseTiles":13,"srcItems":1,"srcPosts":1,"srcAuthors":1,"story":"yes (3 words in tray)","a2Bar":"MISS"}
+TILE-REPORT {"sub":"home r/semalam_market_dev","window":"24h","postsRead":2,"items":1,"posts":1,"comments":0,"tokens":26,"blocked":{"obscenity":0,"violence":0,"hard":0,"mod":0},"usableWords":12,"usableAfterCap":3,"flavorWords":3,"tilesCut":3,"houseTiles":13,"srcItems":1,"srcPosts":1,"srcAuthors":1,"story":"yes (3 words in tray)","a2Bar":"MISS"}
+SPIKE redis.set+get ok 6ms get=v1
+SPIKE redis.set nx (mutex semantics) ok 15ms first="OK" second=""
+SPIKE redis.hash ok 23ms hIncrBy=3 hSetNX(existing)=0 hGet=3 hLen=1
+SPIKE redis.zset ok 11ms reverse 0..-1 = hi>mid>lo, top score exact=9999000009999
+SPIKE redis.bitfield ok 14ms set=[0] get=[1]
+SPIKE redis.hMGet(allowlisted) ok 3ms hMGet=["3",null]
+SPIKE redis.watch/multi/exec ok 42ms exec=["OK",0,1,"1",0] landed=true (bitfield is not on the tx client)
+SPIKE redis.watch-conflict ok 25ms exec="threw:2 UNKNOWN: redis: transaction failed" after=hl1
+SPIKE redis.unwatch ok 11ms ok
+SPIKE reddit.getAppUser ok 109ms app=clippings-press me=edycutjong
+SPIKE reddit.getNewPosts(home,100) ok 150ms posts=2
+SPIKE reddit.getComments(top post) ok 274ms comments=1 on t3_1y70gsz
+SPIKE reddit.getNewPosts(public source sub) ok 459ms r/Devvit posts=25
+SPIKE reddit.submitComment(reply under desk) ok 0ms skipped: headless run (menu run probes comments)
+SPIKE comment.edit ok 0ms skipped
+SPIKE reddit.setPostFlair(free text) ok 100ms post=t3_1y70gsz
+SPIKE comment.distinguish(true) on desk ok 99ms already sticky + distinguished (moderator)
+SPIKE comment.delete → onCommentDelete ok 0ms skipped
+SPIKE trigger.onCommentDelete delivered (previous run) ok 3ms no previous run
+SPIKE reddit.setUserFlair (mod scope) ok 191ms skipped: edycutjong has a flair they chose; never overwritten
+SPIKE scheduler.runJob(close-catchup)+cancel ok 23ms job=5edada24-2d54-40d0-aaf2-70b4e8e695b6 cancelled
+SPIKE scheduler close-catchup delivered (previous run) ok 16ms received: {"body":{"at":1795822313590,"spike":true},"at":1795822319384}
+SPIKE client height (inline tall) fail 4ms unexpected: height={} (open the post on a phone, then re-run)
+SPIKE postData read-back (webview context) fail 5ms unexpected: postData={}
+SPIKE journeys (routes mounted) ok 0ms client + /api/telemetry/journey/* routes shipped (src/server/telemetry.ts); the platform drops events until the app is allowlisted, so receipts are not observable here
+SPIKE trigger.onPostDelete ok 5ms no post deleted in the sub yet (delete any test post, then re-run)
+TILE-REPORT {"sub":"ladder sim: home r/semalam_market_dev 7d + source r/Devvit posts (no tray written; ASSUMES the source-sub setting is saved — unset, the close skips this rung)","srcSubs":{"Devvit":21},"homePostsRead":2,"window":"7d+source","items":50,"posts":50,"comments":0,"tokens":7007,"blocked":{"obscenity":0,"violence":6,"hard":3,"mod":0},"usableWords":1090,"usableAfterCap":147,"flavorWords":384,"tilesCut":24,"houseTiles":0,"srcItems":22,"srcPosts":22,"srcAuthors":22,"story":"yes (3 words in tray)","a2Bar":"PASS"}
+LOOP-PROBE (stub) would post: Clippings No. 1 — the presses are waiting
+LOOP-PROBE open-edition ok "rolled"
+LOOP-PROBE tray ok {"cut":24,"house":0}
+LOOP-PROBE file-scoop-2 ok {"id":"h1","text":"NIGHT LANTERN","tiles":["c0","c1"],"scoop":2,"order":1,"rank":1,"streak":1,"shown":0}
+LOOP-PROBE file-scoop-1 (exec result order) ok 1
+LOOP-PROBE second-filing-409 ok 409
+LOOP-PROBE watch-conflict→null (retry path) ok null
+LOOP-PROBE use-counts ok {"c0":1,"c1":2,"c2":1,"c3":1,"c4":1}
+LOOP-PROBE pairs-3 ok 3
+LOOP-PROBE votes-move-rank ok {"id":"h3","text":"PUZZLE PLAYERS","user":"probe_c","scoop":2,"tiles":["c3","c4"]}
+LOOP-PROBE share ok "stub reply"
+LOOP-PROBE (stub) would post: “PUZZLE PLAYERS” — headline by u/probe_c · Clippings No. 2
+LOOP-PROBE close-crowns ok {"hlId":"h3","text":"PUZZLE PLAYERS","user":"probe_c","scoop":2,"chosenBy":"votes"}
+LOOP-PROBE morgue ok {"n":1,"date":"2026-11-28","text":"PUZZLE PLAYERS","user":"probe_c","postId":"t3_probe1","titled":"t3_probe4","chosenBy":"votes","srcPosts":22,"srcAuthors":22}
+LOOP-PROBE streak-carries ok {"streak":1,"y":"probe_c"}
+LOOP-PROBE done 13/13 ok in 3479 ms (prefix probe:1795849376032:, keys expire in 1 h)
