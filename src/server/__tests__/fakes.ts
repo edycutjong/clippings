@@ -153,6 +153,7 @@ export class FakeKV implements KV {
     const snap = new Map(keys.map((k) => [k, this.version.get(k) ?? 0]));
     const queue: (() => Promise<unknown>)[] = [];
     let open = false;
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- the tx object's methods need the fake KV, not the tx
     const self = this;
     const tx: TxLike = {
       async multi() {

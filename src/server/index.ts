@@ -6,7 +6,7 @@ import { closeDeps, kv, playDeps, readSettings, redditPort } from "./devvit.ts";
 import { archive, castVote, editionView, fileHeadline, issuePairs, shareLine, spikeHeadline, spikeOptions, type Reply } from "./play/play.ts";
 import { readEdition, runClose, sourceSubItems } from "./close/dailyClose.ts";
 import { K } from "./state/keys.ts";
-import { creditLine, cutTray, pickStory } from "./tiles/cut.ts";
+import { cutTray, pickStory } from "./tiles/cut.ts";
 import { harvest, EDITION_MARKER, WIDEN_MS } from "./tiles/harvest.ts";
 import { runSpike } from "./spike.ts";
 import { runLoopProbe } from "./probe.ts";

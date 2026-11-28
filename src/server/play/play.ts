@@ -191,10 +191,9 @@ export async function editionView(
 
   let me: UserState | null = null;
   if (user) {
-    const [ownId, votedCount, issuedCount, ustats, shared] = await Promise.all([
+    const [ownId, votedCount, ustats, shared] = await Promise.all([
       d.kv.get(K.filed(n, uk(user))),
       realVotes(d.kv, n, uk(user)),
-      d.kv.hLen(K.issued(n, uk(user))),
       d.kv.hGetAll(K.user(user)),
       d.kv.hGet(K.shared(n), uk(user)),
     ]);
