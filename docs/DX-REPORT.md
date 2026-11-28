@@ -38,7 +38,7 @@ It also feeds the developer-satisfaction survey.
 
 ## 2026-11-28 — platform limits met while building (P5)
 
-10. **Journeys events are dropped until an app passes review.** The hackathon asks entrants not to publish, so an unpublished
+10. **Journeys events are dropped until an app passes review.** Devvit docs, [Devvit Journeys](https://developers.reddit.com/docs/capabilities/analytics/devvit-journeys): "Your app will only emit journey events after it has been approved in the review process." The hackathon asks entrants not to publish, so an unpublished
     game has no Journeys data to show. What we do: the events are wired, fire and forget, and never throw into the game.
 11. **User actions run as the app account for unapproved apps** (Devvit docs, "Differences during playtesting"). A player's
     "share" therefore posts from the app; we label the reply as app-authored.

@@ -31,12 +31,12 @@
 
 The loop above is one day of Clippings:
 
-1. **Cut.** Tiles are words cut from the subreddit's own recent posts and comments. A **SCOOP** counts the cut tiles nobody filed before you today.
+1. **Cut.** Tiles are words cut from the subreddit's own recent posts and comments. Each edition also picks a story, the top-scoring recent post in the sub itself whose title passes the hard blocklist and harm checks: the composer links back to it ("Headline this: “…” ↗"), and a first-time visitor's intro cuts that title into tiles when it is short and clean enough (otherwise a house phrase of ours). A **SCOOP** counts the cut tiles nobody filed before you today.
 2. **File.** Tap tiles onto the rail (2 to 8 tiles, it must fit the column) and file the headline: one line per person per edition. It is typeset as a ransom-note line and you get the scoop verdict at once.
 3. **Judge.** Vote on pairs of other readers' headlines ("Which one runs?").
-4. **Close.** At the daily close (13:00 UTC) the top headline **becomes the title of the next daily post**, with a byline, and the front page credits its sources. Top means votes first (Wilson lower bound, then vote wins), then scoop, then the earliest filing, so on a day with no votes the highest scoop wins.
+4. **Close.** At the daily close (13:00 UTC) the top headline **becomes the title of the next daily post**, with a byline, and the front page credits its sources. Top means the best share of pairs won, then the most vote wins, then scoop, then the earliest filing, so on a day with no votes the highest scoop wins.
 
-Every Clippings post opens today's edition. An older post in the feed opens today's paper too, under a strip that names it ("No. 4 ran as “…” · today's paper is No. 6").
+Every Clippings post opens today's edition. An older post in the feed opens today's paper too, under a strip that names it, for example "No. 4 ran as “…” · today's paper is No. 6" (the install post reads "No. 1's post · today's paper is No. 6").
 
 <div align="center">
   <img src="docs/assets/readme-hero.png" alt="Clippings poster: the cut-paper masthead, a filed headline and tomorrow's post title" width="100%">
@@ -156,7 +156,7 @@ npm run build               # vite build -> dist/client, dist/server
 npm run tile-report -- <dump.json>   # usable-tile report for a dump of a sub's posts and comments (see scripts/tile-report.ts)
 ```
 
-There is no hosted CI yet: the repository has no remote, so `npm run ci` is the local gate.
+There is no hosted CI: `npm run ci` is the local gate.
 
 ## 📁 Project Structure
 
