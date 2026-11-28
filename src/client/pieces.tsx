@@ -1,6 +1,7 @@
 // The cut-paper vocabulary: one Tile, one CutLine renderer (front page, top line, vote, result, morgue), one Stamp.
 import type { ReactNode } from "react";
-import type { Tile } from "../shared/types.ts";
+import type { EditionView, FiledLine, Tile } from "../shared/types.ts";
+import { onThePage } from "../shared/titles.ts";
 
 const GLUE = new Set(["THE", "A", "OF", "TO", "IN", "IS", "MY", "AND", "NO", "WHY", "YOU", "!", "?"]);
 
@@ -122,4 +123,33 @@ export function lineText(texts: string[]): string {
   let out = "";
   for (const t of texts) out += out && t !== "!" && t !== "?" ? ` ${t}` : t;
   return out;
+}
+
+export const MAX_TILES = 8;
+export const postUrl = (id: string) => `https://www.reddit.com/comments/${id.replace(/^t3_/, "")}`;
+export const reducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/** "The Clippings" as outlined blackletter: the launch plate in index.html carries the path (#np-glyphs, from the OFL
+ *  UnifrakturMaguntia glyphs) and this draws it again with <use>, so it ships once, costs no font request, and the plate → app
+ *  handoff is pixel-exact. 100 units = 1 em: it sizes like the text did. */
+const NP_VIEWBOX = "0 -76.8 564 100";
+export function Nameplate({ small }: { small?: boolean }) {
+  return (
+    <h1 className={`nameplate ${small ? "small" : ""}`} aria-label="The Clippings">
+      <svg className="np" viewBox={NP_VIEWBOX} aria-hidden="true" focusable="false">
+        <use href="#np-glyphs" />
+      </svg>
+    </h1>
+  );
+}
+
+export function stampText(f: FiledLine): string {
+  if (f.scoop <= 0) return onThePage(f.order);
+  return f.order === 1 ? `FIRST ON THE PAGE · SCOOP ${f.scoop}` : `SCOOP · ${f.scoop}`;
+}
+export function stampNote(f: FiledLine, view: EditionView): string {
+  if (f.scoop <= 0) return "The desk has your line — judging opens now";
+  const byId = new Map(view.tiles.map((t) => [t.id, t]));
+  const k = new Set(f.tiles.filter((id) => { const t = byId.get(id); return t && !t.glue && !t.house; })).size;
+  return `you were first to use ${f.scoop} of ${k} community ${k === 1 ? "word" : "words"} today`;
 }
