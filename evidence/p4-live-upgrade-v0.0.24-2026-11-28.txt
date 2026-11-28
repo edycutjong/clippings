@@ -1,5 +1,5 @@
-P4 (2026-11-28) — live upgrade of clippings-press to 0.0.24 in r/semalam_market_dev (dev sub): `npx devvit upload` (evidence/p4-devvit-upload-2026-11-28.log, never published) then `npx devvit install semalam_market_dev clippings-press`, which fires onAppUpgrade.
-Raw `npx devvit logs semalam_market_dev clippings-press --since 5m` output (ANSI stripped) at build 5d1c2ca. The client-height / postData spikes need a phone open of a post (human step) and fail headless by design.
+P4 (2026-11-28) — live upgrade of clippings-press to 0.0.24 in r/semalam_market_dev (dev sub): `npx devvit upload` (evidence/p4-devvit-upload-2026-11-28.log; uploaded and installed in the dev sub only, the app is not `devvit publish`ed) then `npx devvit install semalam_market_dev clippings-press`, which fires onAppUpgrade.
+Raw `npx devvit logs semalam_market_dev clippings-press --since 5m` output (ANSI stripped) at build 0e84655 (the upload ran on that tree; 5d1c2ca adds only the GIF and evidence, source-identical). The client-height / postData spikes need a phone open of a post (human step) and fail headless by design.
 
 ─ streaming logs for clippings-press on r/semalam_market_dev ─
 CLOSE upgrade {"action":"not-due","n":1}

@@ -1,12 +1,12 @@
 README b-roll GIF (docs/broll.gif) — 2026-11-28 (measured, not estimated)
 
-WHAT IT SHOWS: the real Clippings webview bundle (dist/client, `npm run build` with HEAD 0e84655 at capture; the same source was
+WHAT IT SHOWS: the real Clippings webview bundle (dist/client, `npm run build` with HEAD 6593157 at capture; the same source was
 uploaded as clippings-press 0.0.24: evidence/p4-devvit-upload-2026-11-28.log line 3) answering /api/* with the REAL play + close code (src/server/play/play.ts,
 src/server/close/dailyClose.ts) over the in-memory fakes (src/server/__tests__/fakes.ts) and the test fixture sub
 (src/server/tiles/__fixtures__/sample.ts: posts written by us; sample players). LOCAL PREVIEW, not the Reddit runtime: same
 shape as scripts/preview-server.ts, plus a scripted day-1 close and a second close after the player votes. Not live Reddit data.
 
-dist/client sha256[:16] at capture: index.html 465930b9a1ae20dc, default.js 2ca6756a8fbd2c5c, default.css e838399f1d765742; rebuilt now from HEAD 0e84655 with `npm run build`: identical
+dist/client sha256[:16] at capture: index.html 465930b9a1ae20dc, default.js 2ca6756a8fbd2c5c, default.css e838399f1d765742; rebuilt now from HEAD 6593157 with `npm run build`: identical
 The capture driver (scripted server, Playwright recorder, compositor) is kitchen tooling and is NOT in this repo; its scripted
 inputs, verbatim from the driver:
   day 1 sample lines filed (player, line): [["panfry_pat", "MY FICUS DESERVES LASAGNA"], ["kettle_kate", "THE KETTLE IS A TOFFEE VOLCANO"], ["sourdough_sam", "THE LANDLORD BURPED !"]]
@@ -52,19 +52,19 @@ PAGE CLOCK: the webview's countdown reads Date.now(); the driver pins the page c
   simulated server clock at load, lets it run in real time, and sets it to the close time before the next-day reload.
 DAY-2 SAMPLE POSTS (defined in the kitchen driver, not in this repo; titles + made-up authors), dated inside day 2: "The toaster has joined a union" (brewhaha); "My cactus fell in love with the radiator" (pricklypete); "Accidentally baked my phone into a loaf" (doughboy99); "The basil escaped through the window" (herbgirl); "Gravy volcano erupts at family dinner" (saucyboss); "A pancake stuck to the ceiling for a week" (flipflopper)
   voter handles basil_bea, gravy_gus, ladle_lou (and the other sample players) are made up and also live only in the driver.
-TRAY WORDS (read from a deterministic replay of the same scripted server; the composer pages them 6 per page at 375 x 512):
+TRAY WORDS (read from a deterministic replay of the same scripted server; the composer pages them 12 per page at 375 x 512 — PER_PAGE ladder in src/client/screens.tsx — so 2 pages):
   day 2: SOURDOUGH STARTER ACHIEVED MUSTARD NEIGHBOR SADDEST DAMN CARVED ESCAPED WILTS DELICACY EMAIL OPERA SMELLS CHILLED SOAP LAUNCHED STUNTMAN VILLAGES DOORSTOP SLUMPED SCREAM POTLUCK SQUIRRELS
   day 3: TOASTER JOINED UNION RADIATOR CRUMBS ERUPTS PUREST BLAMED LOAF RINGS PODCAST UNCLE ROMANCE LEANS PIGEON BAKED HUMS PANCAKE WAGES BREAKFAST FELL NIGHT WINDOW TRULY
 
 ON-SCREEN NUMBERS -> where each comes from (GET /api/edition as the player, same route the webview reads):
 day 2 front page: No. 2 · Sat, Nov 28 (openedAt 2026-11-28 13:00:01 UTC) · closes 2026-11-29 13:00:00 UTC · 3 filed · 21 new words · today's story "My sourdough starter has achieved sentience"
   page clock started at 2026-11-28 19:00:01 UTC (server clock; 18 h before the close -> the card reads "closes 17h 59m")
-  above the fold: "MY FICUS DESERVES LASAGNA" · headline by u/panfry_pat · No. 1 · chosen by votes · cut from 9 posts by 10 redditors
+  above the fold: "MY FICUS DESERVES LASAGNA" · FRONT PAGE stamp · by u/panfry_pat · byline renders "won on votes" (chosenBy=votes, src/client/App.tsx) · No. 1 · cut from 9 posts by 10 redditors
   credit line: "Tiles cut from 10 posts by 10 redditors" · top line "NEIGHBOR SMELLS OF MUSTARD" · column max 36
 composer header: "No. 2 · 17h 59m" (same countdown) · meter 9/36 col. (SOURDOUGH) -> 17/36 col. (+ESCAPED) -> 20/36 col. (+TO) -> 24/36 col. (+THE) -> 30/36 col. (+OPERA)
-tray use-count badges (src/client/pieces.tsx count): page III shows x1 on SMELLS and LAUNCHED, each used once today by the sample
-  lines "NEIGHBOR SMELLS OF MUSTARD" and "THE SQUIRRELS LAUNCHED A POTLUCK !" (badge glyph: ×1)
-composer tray tabs: I II III IV TYPE (the 24-tile tray paged by the composer: src/client/App.tsx tabs, src/server/tiles/cut.ts TRAY_SIZE)
+tray use-count badges (src/client/pieces.tsx count, glyph ×1) on the 8 words used once today by the day-2 sample lines (listed above):
+  page I MUSTARD, NEIGHBOR, SADDEST; page II SMELLS, LAUNCHED, DOORSTOP, POTLUCK, SQUIRRELS (read from the frames)
+composer tray tabs: I II TYPE (the 24-tile tray paged 12 per page: src/client/screens.tsx tabs + PER_PAGE, src/server/tiles/cut.ts TRAY_SIZE)
 judge screen: header "No. 2 · judging" · kicker "WHICH ONE RUNS?" · pair dots drawn as marks with no text (role=img, aria-label "pair N of M", src/client/screens.tsx); this take recorded no label for them; the player picks on pairs 1 and 2
 filed: "SOURDOUGH ESCAPED TO THE OPERA" · scoop 3 · order 4 -> stamp "SCOOP · 3" · note "you were first to use 3 of 3 community words today" · 4 filed
 close (real runClose, source cron): rolled 2 -> 3 · winner "SOURDOUGH ESCAPED TO THE OPERA" by u/you · chosen by votes · sample votes cast 30
@@ -72,7 +72,7 @@ tomorrow's post (FakeReddit.submitCustomPost, title from the close): t3_new3 "�
 day 3 tray: cut at the close from the sample posts dated inside day 2 (added to the simulated Reddit just before that close):
   today's story "The toaster has joined a union" · 24 new words · credit "Tiles cut from 6 posts by 9 redditors"
 day 3 front page: No. 3 · Sun, Nov 29 (openedAt 2026-11-29 13:00:01 UTC) · closes 23h 59m (closesAt 2026-11-30 13:00:00 UTC) · 0 filed · 24 new words
-  above the fold: "SOURDOUGH ESCAPED TO THE OPERA" · headline by u/you · No. 2 · chosen by votes · cut from 10 posts by 10 redditors
+  above the fold: "SOURDOUGH ESCAPED TO THE OPERA" · FRONT PAGE stamp · by u/you · byline renders "won on votes" (chosenBy=votes, src/client/App.tsx) · No. 2 · cut from 10 posts by 10 redditors
   credit line: "Tiles cut from 6 posts by 9 redditors"
   byline as rendered: "FRONT PAGE
 by u/you · won on votes"
