@@ -1,12 +1,12 @@
 README b-roll GIF (docs/broll.gif) — 2026-11-28 (measured, not estimated)
 
-WHAT IT SHOWS: the real Clippings webview bundle (dist/client, `npm run build` at 4640fc0; src/client unchanged since 3b02eee, the
+WHAT IT SHOWS: the real Clippings webview bundle (dist/client, `npm run build` with HEAD 8af715d at capture; src/client unchanged since 3b02eee, the
 client uploaded as clippings-press 0.0.23) answering /api/* with the REAL play + close code (src/server/play/play.ts,
 src/server/close/dailyClose.ts) over the in-memory fakes (src/server/__tests__/fakes.ts) and the test fixture sub
 (src/server/tiles/__fixtures__/sample.ts: posts written by us; sample players). LOCAL PREVIEW, not the Reddit runtime: same
 shape as scripts/preview-server.ts, plus a scripted day-1 close and a second close after the player votes. Not live Reddit data.
 
-dist/client sha256[:16] at capture: index.html 72d2f3e175d2b899, default.js 713f9e8b97e78571, default.css 974e23caeacfd9e9; rebuilt now from HEAD 4640fc0 with `npm run build`: identical
+dist/client sha256[:16] at capture: index.html 72d2f3e175d2b899, default.js 713f9e8b97e78571, default.css 974e23caeacfd9e9; rebuilt now from HEAD 8af715d with `npm run build`: identical
 The capture driver (scripted server, Playwright recorder, compositor) is kitchen tooling and is NOT in this repo; its scripted
 inputs, verbatim from the driver:
   day 1 sample lines filed (player, line): [["panfry_pat", "MY FICUS DESERVES LASAGNA"], ["kettle_kate", "THE KETTLE IS A TOFFEE VOLCANO"], ["sourdough_sam", "WHY IS GRANDMA A BRICK ?"]]
@@ -16,14 +16,16 @@ inputs, verbatim from the driver:
 
 CAPTURE: headless Chromium (Playwright), 375 x 512 CSS px viewport (the inline post card), touch input, recorded at 2x:
 CDP Page.captureScreenshot (clip scale 2 -> 750 x 1024) in a loop alongside the taps, wall-clock timestamp per frame.
-take: 335 frames over 11.64 s = 28.8 fps; frames used in the GIF: 237, largest gap between used frames 60 ms
+take: 355 frames over 12.32 s = 28.8 fps; frames used in the GIF: 252, largest gap between used frames 59 ms
 console errors during the take: 0
-taps (real touch events on the app's own controls): teaser SOURDOUGH, tab II, tray ESCAPED, quick TO, quick THE, tab I, tray OPERA, file, judge, proof a
+taps (real touch events on the app's own controls): teaser SOURDOUGH, tab II, tray ESCAPED, quick TO, quick THE, tab I, tray OPERA, file, judge, proof a, proof b
 
 EDIT (960 x 720 canvas; card 500 x 683 = the 375 x 512 card at 1.333x, Lanczos from the 2x frames):
-real time throughout (no speed change). Output 11.52 s = 8.018 s of the take played straight (first painted front page ->
+real time throughout (no speed change). Output 11.48 s: 8.044 s of the take played straight (frame 0 = the SnipIntro's cut post title ->
 vote), one cut (the overnight close: a page slide into the next day's real load, launch plate then front page, which holds),
-and a 0.45 s slide back to the first frame so the loop seam is continuous. Overlays drawn on top of the captured pixels, never
+then the loop: for the last 0.47 s the day-2 page slides back in from the left playing the 0.47 s of real tile-cutting that comes
+right before frame 0 in the take, so frame N-1 -> frame 0 is continuous. Overlays drawn
+on top of the captured pixels, never
 inside them: touch markers where each tap landed (shown from 0.10 s before the tap event: the press), a red pencil double
 underline under the winner's byline "headline by u/you", and the caption column (step rule, captions, the kicker "At the daily
 close", the post title quoted verbatim from the close below, and a footnote saying all of this).
@@ -34,7 +36,8 @@ day 2 front page: No. 2 · Sat, Nov 28 (openedAt 2026-11-28 13:00:01 UTC) · clo
   above the fold: "MY FICUS DESERVES LASAGNA" · headline by u/panfry_pat · No. 1 · chosen by votes · cut from 9 posts by 9 redditors
   credit line: "Tiles cut from 9 posts by 10 redditors" · top line "NEIGHBOR IS A CRUMPET QUEEN" · column max 36
 composer header: "No. 2 · 17h 59m" (same countdown) · meter 9/36 col. (SOURDOUGH) -> 17/36 col. (+ESCAPED) -> 20/36 col. (+TO) -> 24/36 col. (+THE) -> 30/36 col. (+OPERA)
-judge screen: header "No. 2 · judging" · kicker "WHICH ONE RUNS?" · pair dots "◉ ○ ○" (3 pairs dealt; the dots advance after the pick)
+composer tray tabs: I II III IV TYPE (the 24-tile tray paged by the composer: src/client/App.tsx tabs, src/server/tiles/cut.ts TRAY_SIZE)
+judge screen: header "No. 2 · judging" · kicker "WHICH ONE RUNS?" · pair dots "◉ ○ ○" (3 pairs dealt) -> after the first pick "● ◉ ○"; the player picks on pairs 1 and 2
 filed: "SOURDOUGH ESCAPED TO THE OPERA" · scoop 3 · order 4 -> stamp "SCOOP · 3" · note "you were first to use 3 of 3 community words today" · 4 filed
 close (real runClose, source cron): rolled 2 -> 3 · winner "SOURDOUGH ESCAPED TO THE OPERA" by u/you · chosen by votes · sample votes cast 30
 tomorrow's post (FakeReddit.submitCustomPost, title from the close): t3_new3 "“SOURDOUGH ESCAPED TO THE OPERA” — headline by u/you · Clippings No. 3"
@@ -43,5 +46,5 @@ day 3 front page: No. 3 · Sun, Nov 29 (openedAt 2026-11-29 13:00:01 UTC) · clo
   credit line: "Tiles cut from 9 posts by 9 redditors"
   byline as rendered: "headline by u/you · No. 2 · chosen by votes"
 
-GIF: gifski --fps 25 --quality 100 --repeat 0 · GIF89a · 960 x 720 · 210 frames (gifski merges identical frames) · 11.52 s · loop 0 (0 = forever)
-bytes: 4207593 (4.21 MB) · sha256 3e067a56eef0b2166df660e7593a9e8cc4b1b97b21ec745f39efd602af36d999
+GIF: gifski --fps 25 --quality 100 --motion-quality 100 --lossy-quality 100 --extra --width 960 --repeat 0 · GIF89a · 960 x 720 · 201 frames (gifski merges identical frames) · 11.48 s · loop 0 (0 = forever)
+bytes: 4351268 (4.35 MB) · sha256 77a0c59ada324974dc45cf732ebf4ccbd485f4e8645ffbddd9fca43e3276a459
