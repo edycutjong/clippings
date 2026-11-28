@@ -4,7 +4,7 @@
   <p><em>Make today's headline from words cut out of this subreddit's own posts. The best one titles tomorrow's post.</em></p>
   <img src="docs/broll.gif" alt="Clippings: tiles cut from a subreddit's posts, a headline filed with its scoop score, pairs voted, and the winner becoming tomorrow's post title" width="100%">
 
-  <p><sub>Local preview of the real Clippings webview and game code: sample subreddit, posts and players (written by us), scripted votes, simulated Reddit API and clock. Real time, one cut (the overnight close), then it loops; touch rings, pencil mark and captions added. <a href="evidence/broll-capture-2026-11-28.txt">How it was made</a></sub></p>
+  <p><sub>Local preview of the real Clippings webview and game code: sample subreddit, posts and players (written by us), scripted votes, simulated Reddit API and clock. Real time, one cut (the overnight close), then it loops; touch rings, pencil mark and captions added; some UI copy has changed since the capture. <a href="evidence/broll-capture-2026-11-28.txt">How it was made</a></sub></p>
 
   <br/>
 
@@ -31,7 +31,7 @@
 
 The loop above is one day of Clippings. The subreddit supplies the words, its members file and judge headlines, and the winner becomes a real post title in the sub's feed; no author writes the puzzle, and there is no AI in the product. A day has four steps:
 
-1. **Cut.** Tiles are words cut from the subreddit's own recent posts and comments. Each day also features one story, the sub's top recent post whose title passes the safety checks, and the composer links to it ("Headline this: “…” ↗"). A **SCOOP** counts the tiles in your line that nobody filed before you today.
+1. **Cut.** Tiles are words cut from the subreddit's own recent posts and comments. When the sub has a recent post whose title passes the safety checks, the highest-scoring one is the day's story and the composer links to it ("Headline this: “…” ↗"); otherwise it says "Headline anything". A **SCOOP** counts the tiles in your line that nobody filed before you today.
 2. **File.** Tap tiles onto the rail (2 to 8 tiles, it must fit the column) and file the headline: one line per person per edition. It is typeset as a ransom-note line and you get the scoop verdict at once.
 3. **Judge.** Vote on up to 6 pairs of other readers' headlines a day ("Which one runs?").
 4. **Close.** At the daily close (scheduled for 13:00 UTC) the top headline **becomes the title of the next daily post**, with a byline, and the front page credits its sources. Top means the best pair win rate, discounted when few pairs were judged (a Wilson lower bound, so 7 wins of 10 beats 1 of 1); ties go to the most pairs won, then scoop, then the earliest filing. With no votes, the highest scoop wins.
@@ -46,7 +46,7 @@ Any Clippings post opens today's edition; an older post shows a strip naming it 
 
 ### The Problem
 
-A small hobby subreddit usually has nobody to write a daily game of its own. Most daily games we looked at ship the same puzzle to every community, so a generic puzzle says nothing about the people playing it.
+A small hobby subreddit usually has nobody to write a daily game of its own. A daily puzzle written by its developer is the same in every community, so it says nothing about the people playing it.
 
 ### The Solution
 
