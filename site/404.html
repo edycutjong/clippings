@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spiked — Clippings</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Newsreader";src:url(/fonts/newsreader-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Pathway Gothic One";src:url(/fonts/pathway-gothic-one-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Courier Prime";src:url(/fonts/courier-prime-latin-400-normal.woff2) format("woff2");font-display:swap}
+:root{--bg:#EFEAE0;--paper-hi:#F8F5EE;--ink:#1C1A16;--muted:#5A5448;--before:#2E5E9E;--after:#C4122F;--rule:#2A2722}
+*{box-sizing:border-box}html{overflow-x:clip}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:500 19px/1.5 "Newsreader",Georgia,serif;padding:24px}
+main{max-width:560px;text-align:center}
+.np{width:min(360px,80vw);margin:0 auto 18px;display:block;color:var(--ink)}
+.rule{height:6px;border-top:3px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:34px}
+.stamp{display:inline-block;font:400 40px/1 "Pathway Gothic One","Arial Narrow",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--after);border:4px solid currentColor;border-radius:5px;padding:.28em .55em .2em;transform:rotate(-6deg);margin-bottom:28px}
+p{margin:0 0 22px}.data{font:400 14px/1.4 "Courier Prime",monospace;color:var(--muted)}
+a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border:2px solid var(--ink);background:var(--paper-hi);color:var(--ink);text-decoration:none;font:400 17px/1 "Pathway Gothic One","Arial Narrow",sans-serif;letter-spacing:.12em;text-transform:uppercase;box-shadow:3px 3px 0 var(--ink);transition:transform .16s ease,box-shadow .16s ease}
+a:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}a:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+a:focus-visible{outline:2px solid var(--before);outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <svg class="np" viewBox="0 0 564 100" role="img" aria-label="The Clippings"><use href="/nameplate.svg#np" width="564" height="100"/></svg>
+  <div class="rule"></div>
+  <div class="stamp">Spiked</div>
+  <p>The copy desk pulled this page before press time. It is not in today’s edition.</p>
+  <p class="data">404 · page not found</p>
+  <a href="/">Back to the front page</a>
+</main>
+</body>
+</html>

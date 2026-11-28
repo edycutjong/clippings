@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clippings: your subreddit wrote today's paper</title>
-<meta name="description" content="A daily Reddit game. Each day Clippings cuts up to 24 word tiles from your subreddit's own posts and comments. Readers paste a headline, the sub votes, and the winner titles tomorrow's post.">
+<meta name="description" content="A daily Reddit game cut from your subreddit's own posts: paste a headline from today's word tiles, the sub votes, the winner titles tomorrow's post.">
 <link rel="canonical" href="https://clippings.edycu.dev/">
 <meta name="theme-color" content="#EFEAE0">
+<meta name="author" content="Edy Cu">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Clippings">
@@ -21,8 +22,8 @@
 <meta name="twitter:title" content="Clippings: your subreddit wrote today's paper">
 <meta name="twitter:description" content="Cut a headline from words your subreddit already posted. The sub votes. The prize is the title of tomorrow's post.">
 <meta name="twitter:image" content="https://clippings.edycu.dev/og.png">
-<link rel="preload" href="/fonts/newsreader-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/pathway-gothic-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/courier-prime-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Newsreader";src:url(/fonts/newsreader-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Newsreader";src:url(/fonts/newsreader-latin-500-normal.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
@@ -344,8 +345,8 @@ footer p{max-width:none;margin:0 0 6px}
     </div>
   </div>
   <div class="pile">
-    <figure class="clip back"><img src="/shots/front3.webp" width="750" height="1024" alt="The Clippings front page for No. 3: yesterday's winning line SOURDOUGH ESCAPED TO THE OPERA, stamped FRONT PAGE, by u/you, won on votes, cut from 10 threads by 10 redditors" fetchpriority="high"><figcaption>No. 3 — yesterday’s winner above the fold</figcaption></figure>
-    <figure class="clip front"><img src="/shots/filed.webp" width="750" height="1024" alt="A filed headline SOURDOUGH ESCAPED TO THE OPERA with a red SCOOP · 3 stamp: you were first to use 3 of 3 community words today"><figcaption>No. 2 — your line, filed: SCOOP · 3</figcaption></figure>
+    <figure class="clip back"><img src="/shots/front3.webp" srcset="/shots/front3-375.webp 375w, /shots/front3.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" alt="The Clippings front page for No. 3: yesterday's winning line SOURDOUGH ESCAPED TO THE OPERA, stamped FRONT PAGE, by u/you, won on votes, cut from 10 threads by 10 redditors"><figcaption>No. 3 — yesterday’s winner above the fold</figcaption></figure>
+    <figure class="clip front"><img src="/shots/filed.webp" srcset="/shots/filed-375.webp 375w, /shots/filed.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" alt="A filed headline SOURDOUGH ESCAPED TO THE OPERA with a red SCOOP · 3 stamp: you were first to use 3 of 3 community words today"><figcaption>No. 2 — your line, filed: SCOOP · 3</figcaption></figure>
     <p class="note">Real screens of the shipped webview in a local preview: sample sub r/clippings_sample, sample players, scripted votes.</p>
   </div>
 </div></section>
@@ -362,11 +363,11 @@ footer p{max-width:none;margin:0 0 6px}
   <h2 class="rv">The sub supplies the words. You do the cutting.</h2>
   <p class="lede rv">A daily puzzle written by its developer is the same in every community. A small hobby sub has nobody to write one of its own, so Clippings cuts each edition out of what the members already posted.</p>
   <div class="steps">
-    <div class="step rv"><figure class="shot" style="--r:-1.6deg"><img src="/shots/front.webp" width="750" height="1024" loading="lazy" alt="The front page of No. 2: yesterday's winner MY FICUS DESERVES LASAGNA, today's top line, and today's cuttings with 21 new since yesterday"></figure><h3>Scissors first</h3><p>Each day the desk cuts up to 24 word tiles from the sub’s newest posts and comments, plus 13 glue tiles.</p></div>
-    <div class="step rv"><figure class="shot" style="--r:1.2deg"><img src="/shots/compose.webp" width="750" height="1024" loading="lazy" alt="The composer: SOURDOUGH ESCAPED TO THE set on the column with the blue meter at 24/36 col., the tile tray below"></figure><h3>Paste a line</h3><p>Tap 2 to 8 tiles into a headline. The blue-pencil meter counts the column: it fits, or it runs over.</p></div>
-    <div class="step rv"><figure class="shot" style="--r:-1deg"><img src="/shots/filed.webp" width="750" height="1024" loading="lazy" alt="Filed: SCOOP · 3 stamp, you were first to use 3 of 3 community words today"></figure><h3>Get stamped</h3><p>File it and a red SCOOP stamp lands at once: the tiles nobody filed before you today.</p></div>
-    <div class="step rv"><figure class="shot" style="--r:1.8deg"><img src="/shots/vote.webp" width="750" height="1024" loading="lazy" alt="Judging: WHICH ONE RUNS? NEIGHBOR SMELLS OF MUSTARD or THE SADDEST DOORSTOP, pair 1 of 3"></figure><h3>Take the desk</h3><p>Judge up to 6 pairs of other readers’ headlines a day and answer one question: which one runs?</p></div>
-    <div class="step rv"><figure class="shot" style="--r:-1.4deg"><img src="/shots/result.webp" width="750" height="1024" loading="lazy" alt="Your line: if it wins at the close, tomorrow's post in r/clippings_sample is titled SOURDOUGH ESCAPED TO THE OPERA, headline by u/you, Clippings No. 3. Rank #1 of 4 filed"></figure><h3>Tomorrow’s title</h3><p>At the daily close the winning headline becomes the title of the next daily post, with its author’s byline.</p></div>
+    <div class="step rv"><figure class="shot" style="--r:-1.6deg"><img src="/shots/front.webp" srcset="/shots/front-375.webp 375w, /shots/front.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" alt="The front page of No. 2: yesterday's winner MY FICUS DESERVES LASAGNA, today's top line, and today's cuttings with 21 new since yesterday"></figure><h3>Scissors first</h3><p>Each day the desk cuts up to 24 word tiles from the sub’s newest posts and comments, plus 13 glue tiles.</p></div>
+    <div class="step rv"><figure class="shot" style="--r:1.2deg"><img src="/shots/compose.webp" srcset="/shots/compose-375.webp 375w, /shots/compose.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" alt="The composer: SOURDOUGH ESCAPED TO THE set on the column with the blue meter at 24/36 col., the tile tray below"></figure><h3>Paste a line</h3><p>Tap 2 to 8 tiles into a headline. The blue-pencil meter counts the column: it fits, or it runs over.</p></div>
+    <div class="step rv"><figure class="shot" style="--r:-1deg"><img src="/shots/filed.webp" srcset="/shots/filed-375.webp 375w, /shots/filed.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" alt="Filed: SCOOP · 3 stamp, you were first to use 3 of 3 community words today"></figure><h3>Get stamped</h3><p>File it and a red SCOOP stamp lands at once: the tiles nobody filed before you today.</p></div>
+    <div class="step rv"><figure class="shot" style="--r:1.8deg"><img src="/shots/vote.webp" srcset="/shots/vote-375.webp 375w, /shots/vote.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" alt="Judging: WHICH ONE RUNS? NEIGHBOR SMELLS OF MUSTARD or THE SADDEST DOORSTOP, pair 1 of 3"></figure><h3>Take the desk</h3><p>Judge up to 6 pairs of other readers’ headlines a day and answer one question: which one runs?</p></div>
+    <div class="step rv"><figure class="shot" style="--r:-1.4deg"><img src="/shots/result.webp" srcset="/shots/result-375.webp 375w, /shots/result.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" alt="Your line: if it wins at the close, tomorrow's post in r/clippings_sample is titled SOURDOUGH ESCAPED TO THE OPERA, headline by u/you, Clippings No. 3. Rank #1 of 4 filed"></figure><h3>Tomorrow’s title</h3><p>At the daily close the winning headline becomes the title of the next daily post, with its author’s byline.</p></div>
   </div>
   <p class="disclose rv">Screens: the shipped webview over the real play and close code in a local preview (sample sub, sample players, scripted votes, simulated Reddit API and clock). Frames from the take logged in evidence/demo-video-2026-11-28.txt.</p>
 </div></section>
@@ -377,7 +378,7 @@ footer p{max-width:none;margin:0 0 6px}
   <p class="lede rv">Left: one take of the shipped webview in a local preview, cut once at the overnight close. Right: the loop probe the app ran on upgrade in our dev subreddit, against real Devvit Redis with Reddit writes stubbed.</p>
   <div class="pair">
     <figure class="reel rv">
-      <video muted loop playsinline preload="none" poster="/media/broll-poster.webp" width="960" height="720" aria-label="Recording: tiles cut from a post title, SOURDOUGH ESCAPED TO THE OPERA filed with SCOOP · 3, pairs judged, the overnight close, and the next front page with the line above the fold">
+      <video muted loop playsinline preload="none" data-poster="/media/broll-poster.webp" width="960" height="720" aria-label="Recording: tiles cut from a post title, SOURDOUGH ESCAPED TO THE OPERA filed with SCOOP · 3, pairs judged, the overnight close, and the next front page with the line above the fold">
         <source src="/media/broll.webm" type="video/webm">
         <source src="/media/broll.mp4" type="video/mp4">
       </video>
@@ -417,9 +418,9 @@ footer p{max-width:none;margin:0 0 6px}
   <h2 class="rv">The winning line becomes tomorrow’s post title.</h2>
   <p class="lede rv">At the close a scheduled job crowns the winner, posts the next edition titled with it, gives the author a byline and updates the Copy desk comment. It runs exactly once: a crash halfway resumes, and Reddit gets one post.</p>
   <div class="press">
-    <figure class="shot rv" style="--r:-1.5deg"><img src="/shots/result.webp" width="750" height="1024" loading="lazy" alt="Result card: if it wins at the close, tomorrow's post is titled SOURDOUGH ESCAPED TO THE OPERA, headline by u/you, Clippings No. 3"><figcaption>Before the close</figcaption></figure>
+    <figure class="shot rv" style="--r:-1.5deg"><img src="/shots/result.webp" srcset="/shots/result-375.webp 375w, /shots/result.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" alt="Result card: if it wins at the close, tomorrow's post is titled SOURDOUGH ESCAPED TO THE OPERA, headline by u/you, Clippings No. 3"><figcaption>Before the close</figcaption></figure>
     <svg class="arrow" viewBox="0 0 90 40" aria-hidden="true"><path d="M4 22c22-9 46-11 72-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M66 9l12 10-14 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <figure class="shot rv" style="--r:1.5deg"><img src="/shots/front3.webp" width="750" height="1024" loading="lazy" alt="No. 3 front page with SOURDOUGH ESCAPED TO THE OPERA above the fold, stamped FRONT PAGE"><figcaption>The next morning</figcaption></figure>
+    <figure class="shot rv" style="--r:1.5deg"><img src="/shots/front3.webp" srcset="/shots/front3-375.webp 375w, /shots/front3.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" alt="No. 3 front page with SOURDOUGH ESCAPED TO THE OPERA above the fold, stamped FRONT PAGE"><figcaption>The next morning</figcaption></figure>
     <div class="desk rv">
       <div class="lab">The post the close submitted (simulated Reddit API)</div>
       <p class="post">“SOURDOUGH ESCAPED TO THE OPERA” — headline by u/you · Clippings No. 3</p>
@@ -444,7 +445,7 @@ footer p{max-width:none;margin:0 0 6px}
 <section class="local" id="local"><div class="wrap">
   <h2 class="rv">It lives in the feed, not beside it.</h2>
   <div class="bento">
-    <div class="bx a rv"><span class="flair">Edition 6 · 34 filed</span><span class="data" style="font-size:12.5px;color:var(--muted)">format: EDITION n · n FILED (src/server/close/titles.ts)</span><p class="big">The post flair counts the day.</p><p>Every daily post carries its edition number and how many lines were filed, right in the feed.</p><img src="/shots/front.webp" width="750" height="1024" loading="lazy" alt="Front page credit line: today's tiles cut from 10 threads by 10 redditors"></div>
+    <div class="bx a rv"><span class="flair">Edition 6 · 34 filed</span><span class="data" style="font-size:12.5px;color:var(--muted)">format: EDITION n · n FILED (src/server/close/titles.ts)</span><p class="big">The post flair counts the day.</p><p>Every daily post carries its edition number and how many lines were filed, right in the feed.</p><img src="/shots/front.webp" srcset="/shots/front-375.webp 375w, /shots/front.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" alt="Front page credit line: today's tiles cut from 10 threads by 10 redditors"></div>
     <div class="bx b rv"><span class="flair u">Front-page byline ×2</span><p>A crowned author gets the user flair, counting from the second win, and never over a flair they chose.</p></div>
     <div class="bx c rv"><h3>The morgue</h3><ul class="morgue"><li><span>“SOURDOUGH ESCAPED TO THE OPERA”</span><span>No. 2 · u/you</span></li><li><span>“MY FICUS DESERVES LASAGNA”</span><span>No. 1 · u/panfry_pat</span></li></ul><p>Every past edition’s winner, byline and source counts. (Preview sample shown.)</p></div>
     <div class="bx d rv"><h3>Credit lines</h3><p>“Cut from 10 threads by 10 redditors.” Source authors are counted, never named.</p></div>
@@ -505,7 +506,7 @@ footer p{max-width:none;margin:0 0 6px}
 </main>
 
 <section class="final"><div class="wrap">
-  <p class="hed" aria-label="Tomorrow's title is in your comments.">
+  <p class="hed"><span class="sr">Tomorrow's title is in your comments.</span>
     <span class="tile s0" style="--r:-1.5deg" aria-hidden="true"><span class="paper">TOMORROW’S</span></span>
     <span class="tile s1" style="--r:1.2deg" aria-hidden="true"><span class="paper">TITLE</span></span>
     <span class="tile glue" style="--r:-1deg" aria-hidden="true"><span class="paper">is</span></span>
@@ -545,7 +546,8 @@ footer p{max-width:none;margin:0 0 6px}
   function play(tape){if(reduce)return;tape.classList.add('play');var ls=tape.querySelectorAll('.ln');
     ls.forEach(function(l,i){setTimeout(function(){l.classList.add('on')},180+i*230)})}
   var v=document.querySelector('.reel video');
-  if(v){var vo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){if(!reduce){v.preload='auto';v.play().catch(function(){})}}else{v.pause()}})},{threshold:.35});vo.observe(v);
+  if(v){var po=new IntersectionObserver(function(es){if(es[0].isIntersecting){v.poster=v.dataset.poster;po.disconnect()}},{rootMargin:'600px 0px'});po.observe(v);
+    var vo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){if(!reduce){v.preload='auto';v.play().catch(function(){})}}else{v.pause()}})},{threshold:.35});vo.observe(v);
     if(reduce){v.controls=true}}
 })();
 </script>

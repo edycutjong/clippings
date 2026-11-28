@@ -14,7 +14,9 @@
 <meta property="og:image" content="https://clippings.edycu.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#EFEAE0">
+<meta name="author" content="Edy Cu">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" as="image" imagesrcset="/shots/filed-375.webp 375w, /shots/filed.webp 750w" imagesizes="(max-width: 1200px) 200px, 560px" fetchpriority="high">
 <style>
 @font-face{font-family:"Newsreader";src:url(/fonts/newsreader-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Newsreader";src:url(/fonts/newsreader-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
@@ -152,7 +154,7 @@ body.presenter .notes{display:block;position:fixed;left:0;right:0;bottom:0;max-h
       </h1>
       <p class="deckline">…without meaning to.</p>
     </div>
-    <figure class="shot" style="--r:2.5deg"><img src="/shots/filed.webp" width="750" height="1024" alt="Filed headline SOURDOUGH ESCAPED TO THE OPERA with a red SCOOP · 3 stamp"><figcaption>Shipped webview · local preview · sample sub</figcaption></figure>
+    <figure class="shot" style="--r:2.5deg"><img src="/shots/filed.webp" srcset="/shots/filed-375.webp 375w, /shots/filed.webp 750w" sizes="(max-width: 1200px) 200px, 560px" width="750" height="1024" alt="Filed headline SOURDOUGH ESCAPED TO THE OPERA with a red SCOOP · 3 stamp"><figcaption>Shipped webview · local preview · sample sub</figcaption></figure>
   </div>
   <div class="foot"><span>A daily game built on Devvit Web</span><span>v1 · 2026-11-28</span></div>
   <aside class="notes">Clippings is a daily game for Reddit. Every edition is cut from the subreddit's own posts and comments; the sub votes; the winning headline titles tomorrow's post. The screen on the right is the shipped webview in a local preview.</aside>
@@ -169,10 +171,10 @@ body.presenter .notes{display:block;position:fixed;left:0;right:0;bottom:0;max-h
 <section class="slide" aria-label="3: the loop">
   <div class="top"><span>The paste-up · one edition</span><small>Page 3</small></div>
   <div class="row r4">
-    <div class="step"><figure class="shot" style="--r:-1.5deg"><img src="/shots/front.webp" width="750" height="1024" alt="Front page with today's cuttings"></figure><h3>Cut</h3><p>Up to 24 tiles from the sub’s own text, plus 13 glue tiles.</p></div>
-    <div class="step"><figure class="shot" style="--r:1.2deg"><img src="/shots/compose.webp" width="750" height="1024" alt="Composer with the column meter at 24/36 col."></figure><h3>File</h3><p>2 to 8 tiles that fit the 36-character column.</p></div>
-    <div class="step"><figure class="shot" style="--r:-1deg"><img src="/shots/vote.webp" width="750" height="1024" alt="Which one runs? pair vote"></figure><h3>Judge</h3><p>Up to 6 pairs a day: which one runs?</p></div>
-    <div class="step"><figure class="shot" style="--r:1.6deg"><img src="/shots/result.webp" width="750" height="1024" alt="Result: tomorrow's post title if it wins"></figure><h3>Close</h3><p>The winner titles tomorrow’s post, with a byline.</p></div>
+    <div class="step"><figure class="shot" style="--r:-1.5deg"><img loading="lazy" decoding="async" src="/shots/front.webp" srcset="/shots/front-375.webp 375w, /shots/front.webp 750w" sizes="(max-width: 1200px) 200px, 560px" width="750" height="1024" alt="Front page with today's cuttings"></figure><h3>Cut</h3><p>Up to 24 tiles from the sub’s own text, plus 13 glue tiles.</p></div>
+    <div class="step"><figure class="shot" style="--r:1.2deg"><img loading="lazy" decoding="async" src="/shots/compose.webp" srcset="/shots/compose-375.webp 375w, /shots/compose.webp 750w" sizes="(max-width: 1200px) 200px, 560px" width="750" height="1024" alt="Composer with the column meter at 24/36 col."></figure><h3>File</h3><p>2 to 8 tiles that fit the 36-character column.</p></div>
+    <div class="step"><figure class="shot" style="--r:-1deg"><img loading="lazy" decoding="async" src="/shots/vote.webp" srcset="/shots/vote-375.webp 375w, /shots/vote.webp 750w" sizes="(max-width: 1200px) 200px, 560px" width="750" height="1024" alt="Which one runs? pair vote"></figure><h3>Judge</h3><p>Up to 6 pairs a day: which one runs?</p></div>
+    <div class="step"><figure class="shot" style="--r:1.6deg"><img loading="lazy" decoding="async" src="/shots/result.webp" srcset="/shots/result-375.webp 375w, /shots/result.webp 750w" sizes="(max-width: 1200px) 200px, 560px" width="750" height="1024" alt="Result: tomorrow's post title if it wins"></figure><h3>Close</h3><p>The winner titles tomorrow’s post, with a byline.</p></div>
   </div>
   <div class="foot"><span>Screens: shipped webview, local preview, sample sub, scripted votes</span><span>Page 3 of 10</span></div>
   <aside class="notes">Tiles from the same post share a paper stock, so a headline reads as a collage. The column meter counts characters against 36 (COLUMN_MAX). Votes are pair comparisons, capped at 6 per edition (PAIR_CAP).</aside>
@@ -186,7 +188,7 @@ body.presenter .notes{display:block;position:fixed;left:0;right:0;bottom:0;max-h
       <p class="big">The tiles in your line nobody had filed before you today, from live Redis counts.</p>
       <p style="margin-top:44px;display:flex;gap:30px;flex-wrap:wrap"><span class="stamp" style="--sr:3deg;font-size:34px">First on the page · Scoop 2</span><span class="stamp ink" style="--sr:-3deg;font-size:34px">6th on the page</span></p>
     </div>
-    <figure class="shot" style="--r:1.5deg;width:560px;justify-self:center"><img src="/shots/filed.webp" width="750" height="1024" alt="SCOOP · 3: you were first to use 3 of 3 community words today"></figure>
+    <figure class="shot" style="--r:1.5deg;width:560px;justify-self:center"><img loading="lazy" decoding="async" src="/shots/filed.webp" srcset="/shots/filed-375.webp 375w, /shots/filed.webp 750w" sizes="(max-width: 1200px) 200px, 560px" width="750" height="1024" alt="SCOOP · 3: you were first to use 3 of 3 community words today"></figure>
   </div>
   <div class="foot"><span>Red ink only when you brought something new · black ink: filing order</span><span>Page 4 of 10</span></div>
   <aside class="notes">Instant scoop on filing: hIncrBy returns 1 for a tile nobody used today. The first filer with a scoop gets FIRST ON THE PAGE. No new words: black ink with the filing order. One line per person per edition (second filing returns 409).</aside>
@@ -195,8 +197,8 @@ body.presenter .notes{display:block;position:fixed;left:0;right:0;bottom:0;max-h
 <section class="slide" aria-label="5: press time">
   <div class="top"><span>Press time · the close</span><small>Page 5</small></div>
   <div class="row" style="grid-template-columns:420px 420px 1fr;align-items:center">
-    <figure class="shot" style="--r:-1.5deg"><img src="/shots/result.webp" width="750" height="1024" alt="Before the close"><figcaption>Before the close</figcaption></figure>
-    <figure class="shot" style="--r:1.5deg"><img src="/shots/front3.webp" width="750" height="1024" alt="The next morning: FRONT PAGE"><figcaption>The next morning</figcaption></figure>
+    <figure class="shot" style="--r:-1.5deg"><img loading="lazy" decoding="async" src="/shots/result.webp" srcset="/shots/result-375.webp 375w, /shots/result.webp 750w" sizes="(max-width: 1200px) 200px, 560px" width="750" height="1024" alt="Before the close"><figcaption>Before the close</figcaption></figure>
+    <figure class="shot" style="--r:1.5deg"><img loading="lazy" decoding="async" src="/shots/front3.webp" srcset="/shots/front3-375.webp 375w, /shots/front3.webp 750w" sizes="(max-width: 1200px) 200px, 560px" width="750" height="1024" alt="The next morning: FRONT PAGE"><figcaption>The next morning</figcaption></figure>
     <div>
       <div class="lab">Post the close submitted (simulated Reddit API)</div>
       <p style="font:600 italic 40px/1.2 var(--font-body);margin:12px 0 34px">“SOURDOUGH ESCAPED TO THE OPERA” — headline by u/you · Clippings No. 3</p>
@@ -266,7 +268,7 @@ body.presenter .notes{display:block;position:fixed;left:0;right:0;bottom:0;max-h
   <div class="top"><span>Bring scissors</span><small>Page 10</small></div>
   <div class="row" style="grid-template-columns:1fr 380px;align-items:center;gap:90px">
     <div>
-      <p class="hed" style="font-size:88px;line-height:1;margin:0" aria-label="Tomorrow's title is in your comments">
+      <p class="hed" style="font-size:88px;line-height:1;margin:0"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Tomorrow's title is in your comments.</span>
         <span class="tile s0" style="--r:-1.5deg"><span class="paper">TOMORROW’S</span></span>
         <span class="tile s1" style="--r:1.2deg"><span class="paper">TITLE</span></span>
         <span class="tile glue" style="--r:-1deg"><span class="paper">is</span></span>
