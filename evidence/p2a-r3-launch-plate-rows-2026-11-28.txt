@@ -1,0 +1,24 @@
+# P2a round 3 — in-post launch plate vs the app's front page, row tops/bottoms in CSS px at 320×512
+# 2026-11-28 07:43 WIB · LOCAL PREVIEW (scripts/preview-server.ts: real play code over fakes + the fixture sub, ?as=newbie) · build/dist from this commit
+# app = after body.ready; plate = #launch shown again by removing body.ready (same page, same bundle CSS)
+app   .mast       0-63 "The ClippingsNo. 1 · Fri, No"
+app   .poststrip  -
+app   .kicker     72-87 "Above the foldcloses 12h 16m" | 178-193 "Today’s top line3 filed" | 245-260 "Today’s story · “My sourdoug"
+app   .fold       92-169 "No. 1: cut a headline from t"
+app   .teaser     265-359 "LANDLORDLASAGNASOUPTOFFEE"
+app   .stampbtn   367-411 "Cut today’s headline"
+app   .credit     451-473 "Tiles cut from 9 posts by 9 "
+app   .foot       477-506 "Tap a cutting to start a hea"
+app   .hint       -
+app   .filedrow   -
+plate .lp-mast    0-63 "DAILY EDITIONSETTING TODAY’S"
+plate .lp-strip   -
+plate .lp-kick    72-87 "Above the foldcloses 13:00 U" | 178-193 "Today’s top line" | 245-260 "Today’s cuttings"
+plate .lp-fold    92-169
+plate .lp-top     198-236
+plate .lp-blank   200-234 | 265-309 | 315-359
+plate .lp-cta     367-411
+plate .lp-credit  451-473 "Tiles cut from this sub’s ow"
+plate .lp-foot    477-506 "Tap a cutting to start a hea"
+console errors: 0
+index.html bytes: 23628 · gzip: 8590
