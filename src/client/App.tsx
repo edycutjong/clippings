@@ -374,7 +374,7 @@ function Front(p: {
           )}
         </div>
       )}
-      <p className="credit">{view.credit}</p>
+      <p className="credit">No. {ed.n} · {view.credit}</p>
       <footer className="foot">
         <button className="link" onClick={p.onMorgue}>Past front pages</button>
         <button className="link" onClick={p.onHow}>How it works</button>

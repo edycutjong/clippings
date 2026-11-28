@@ -542,7 +542,7 @@ export function How({ onBack }: { onBack: () => void }) {
       <ol className="howlist">
         <li><b>Today’s tiles are cut from this subreddit.</b> Every day at 13:00 UTC the press cuts up to 24 words from the sub’s own recent posts and comments, after a blocklist.</li>
         <li><b>Set one headline.</b> Tap tiles into the column, add glue words, file it. The meter (24/36 col.) is how wide your line may run. One line per person per edition.</li>
-        <li><b>Scoop.</b> Each community tile nobody filed before you today scores 1. The small ×3 marks show what’s already been used.</li>
+        <li><b>Scoop.</b> Each community tile nobody filed before you today scores 1, and scoop decides the close when votes don’t. The small ×3 marks show what’s already been used.</li>
         <li><b>Judge.</b> Pick which of two lines runs. The top line at the close becomes the title of tomorrow’s post, with a byline.</li>
         <li><b>House tiles</b> fill thin days and don’t score.</li>
       </ol>
