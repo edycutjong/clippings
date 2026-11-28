@@ -27,6 +27,8 @@
 
 ## 📸 See it in Action
 
+### How to play
+
 The loop above is one day of Clippings:
 
 1. **Cut.** Tiles are words cut from the subreddit's own recent posts and comments. A **SCOOP** counts the cut tiles nobody filed before you today.
@@ -44,7 +46,7 @@ Every Clippings post opens today's edition. An older post in the feed opens toda
 
 ### The Problem
 
-Many small subreddits may have no daily reason to open them. The daily games we looked at are authored by their developers and are the same in every community. A small hobby sub often cannot staff a content pipeline, and a generic puzzle says nothing about the community it runs in.
+A small hobby subreddit usually has nobody to write a daily game of its own. The daily games we looked at are written by their developers and are the same in every community, so a generic puzzle says nothing about the people playing it.
 
 ### The Solution
 
