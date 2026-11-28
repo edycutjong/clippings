@@ -1,0 +1,11 @@
+P5b test run — 2026-11-28 15:29 WIB · build/ HEAD 011f587 · command: npx vitest run
+ ✓ src/server/state/tx.test.ts (4 tests) 4ms
+ ✓ src/server/telemetry.test.ts (5 tests) 14ms
+ ✓ src/server/play/snip.test.ts (4 tests) 3ms
+ ✓ src/server/probe.test.ts (1 test) 51ms
+ ✓ src/server/tiles/tiles.test.ts (29 tests) 90ms
+ ✓ src/server/play/play.test.ts (42 tests) 347ms
+ ✓ src/server/close/close.test.ts (33 tests) 410ms
+ Test Files  7 passed (7)
+      Tests  118 passed (118)
+   Duration  1.20s (transform 871ms, setup 0ms, collect 2.64s, tests 920ms, environment 1ms, prepare 530ms)

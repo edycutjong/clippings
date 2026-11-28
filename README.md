@@ -4,7 +4,7 @@
   <p><em>Make today's headline from words cut out of this subreddit's own posts. The best one titles tomorrow's post.</em></p>
   <img src="docs/broll.gif" alt="Clippings: tiles cut from a subreddit's posts, a headline filed with its scoop score, pairs voted, and the winner becoming tomorrow's post title" width="100%">
 
-  <p><sub>Recorded from the real Clippings webview and game code in a local preview: sample subreddit, posts and players (written by us), scripted votes, simulated Reddit API and clock. Real time; one cut (the overnight close), then it loops. Touch rings, pencil mark and captions are added. How it was made: <a href="evidence/broll-capture-2026-11-28.txt">evidence/broll-capture-2026-11-28.txt</a></sub></p>
+  <p><sub>Local preview of the real Clippings webview and game code: sample subreddit, posts and players (written by us), scripted votes, simulated Reddit API and clock. Real time, one cut (the overnight close), then it loops; touch rings, pencil mark and captions added. <a href="evidence/broll-capture-2026-11-28.txt">How it was made</a></sub></p>
 
   <br/>
 
@@ -29,14 +29,14 @@
 
 ### How to play
 
-The loop above is one day of Clippings:
+The loop above is one day of Clippings. The subreddit supplies the words, its members file and judge headlines, and the winner becomes a real post title in the sub's feed; no author writes the puzzle, and there is no AI in the product. A day has four steps:
 
 1. **Cut.** Tiles are words cut from the subreddit's own recent posts and comments. Each day also features one story, the sub's top recent post whose title passes the safety checks, and the composer links to it ("Headline this: “…” ↗"). A **SCOOP** counts the tiles in your line that nobody filed before you today.
 2. **File.** Tap tiles onto the rail (2 to 8 tiles, it must fit the column) and file the headline: one line per person per edition. It is typeset as a ransom-note line and you get the scoop verdict at once.
 3. **Judge.** Vote on up to 6 pairs of other readers' headlines a day ("Which one runs?").
-4. **Close.** At the daily close (scheduled for 13:00 UTC) the top headline **becomes the title of the next daily post**, with a byline, and the front page credits its sources. Top means the best pair win rate, discounted when few pairs were judged (a Wilson lower bound, so 7 wins of 10 beats 1 of 1), then the most pairs won, then scoop, then the earliest filing, so on a day with no votes the highest scoop wins.
+4. **Close.** At the daily close (scheduled for 13:00 UTC) the top headline **becomes the title of the next daily post**, with a byline, and the front page credits its sources. Top means the best pair win rate, discounted when few pairs were judged (a Wilson lower bound, so 7 wins of 10 beats 1 of 1); ties go to the most pairs won, then scoop, then the earliest filing. With no votes, the highest scoop wins.
 
-Every Clippings post opens today's edition. An older post in the feed opens today's paper too, under a strip that names it, for example "No. 4 ran as “…” · today's paper is No. 6" (the install post reads "No. 1's post · today's paper is No. 6").
+Any Clippings post opens today's edition; an older post shows a strip naming it ("No. 4 ran as “…” · today's paper is No. 6", or "No. 1's post · today's paper is No. 6" for the install post).
 
 <div align="center">
   <img src="docs/assets/readme-hero.png" alt="Clippings poster: the cut-paper masthead, a filed headline and tomorrow's post title" width="100%">
@@ -46,13 +46,13 @@ Every Clippings post opens today's edition. An older post in the feed opens toda
 
 ### The Problem
 
-A small hobby subreddit usually has nobody to write a daily game of its own. The daily games we looked at are written by their developers and are the same in every community, so a generic puzzle says nothing about the people playing it.
+A small hobby subreddit usually has nobody to write a daily game of its own. Most daily games we looked at ship the same puzzle to every community, so a generic puzzle says nothing about the people playing it.
 
 ### The Solution
 
 Clippings makes the subreddit itself the raw material. The members supply the words, the members vote on the winner, and the winner lands in the feed as a real post title. There is no author to staff, and no AI in the product: the daily content is the community's own text.
 
-- **Community-sourced tiles with credit lines.** The front page says how many posts and redditors the tiles were cut from, from real counts. Usernames are never stored with tiles.
+- **Community-sourced tiles with credit lines.** The front page says how many threads (a post and its comments) and redditors the tiles were cut from, from real counts. Usernames are never stored with tiles.
 - **A word blocklist before any tile is cut.** An obscenity dataset (with l33t variants), harm and violence verbs, a HARD tier that is never cut, a SOFT tier that is cut but never shown as a teaser, and the mods' own extra words. Harm combinations such as `YOU` plus a SOFT death word are refused at filing.
 - **Thin days do not break the game.** The source widens to 7 days, then to up to 3 source subreddits the mods name (one that cannot be read is skipped), then tops up with plainly labelled **HOUSE** tiles, which never count toward the scoop.
 
@@ -117,9 +117,9 @@ Clippings only works on Devvit Web: it needs the Reddit API to read the host sub
 ### Honest limits (9)
 
 1. **The demo subreddit is a developer playtest sub.** Edition 1 was posted by the install trigger. The first **scheduled** close (`0 13 * * *`, written as UTC in the code) has not been observed live yet, so the platform's timezone for the cron is unconfirmed.
-2. **No outside players yet.** The loop was proven on real Devvit Redis by a scripted live probe and in local previews, not by a crowd. No phone run of the in-post card is logged.
+2. **No outside players yet.** The loop was proven on real Devvit Redis by a scripted live probe and in local previews, not by a crowd. The probe stubs Reddit writes, so no winner-titled post exists on Reddit yet. No phone run of the in-post card is logged.
 3. **The GIF is a simulation.** Sample sub, sample players, scripted votes, simulated Reddit API and clock (see the caption under it). The real server code runs; the platform does not.
-4. **Thin source subs can miss the tile floor.** The demo sub's own text measured 1 item and 3 usable words against a floor of 10 and 30, so its first edition used HOUSE tiles. The ladder (7 days, source subs, HOUSE) exists for exactly this and is tested, but a real thin sub is still a weaker game.
+4. **Thin source subs can miss the tile floor.** The demo sub's own text measured 1 item and 3 usable words (after the per-post cap) against a floor of 10 and 30, so its first edition used HOUSE tiles. The ladder (7 days, source subs, HOUSE) exists for exactly this and is tested, but a real thin sub is still a weaker game.
 5. **A Reddit timeout after a share reply was accepted can duplicate the reply on retry.** The port has no reply lookup.
 6. **Journeys receipts have not been observed.**
 7. **The server bundle is large** (word lists for the blocklist and tile filter are bundled into it). It started fine on every logged dev-sub upgrade (v0.0.11 to v0.0.24), but there is no cold-start benchmark.
