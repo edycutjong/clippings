@@ -18,7 +18,7 @@
   ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
   ![React API](https://img.shields.io/badge/React_19_API_(Preact_compat)-20232a?style=flat&logo=react)
   ![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat&logo=vite&logoColor=white)
-  ![Vitest](https://img.shields.io/badge/Vitest-117_tests-6E9F18?style=flat&logo=vitest&logoColor=white)
+  ![Vitest](https://img.shields.io/badge/Vitest-118_tests-6E9F18?style=flat&logo=vitest&logoColor=white)
   [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
 </div>
@@ -90,7 +90,7 @@ Clippings only works on Devvit Web: it needs the Reddit API to read the host sub
 
 | Metric | Value |
 |---|---|
-| Tests | **117** across 7 files (`npm test`) |
+| Tests | **118** across 7 files (`npm test`) |
 | Type check | `npm run typecheck` runs `tsc --noEmit` on the server and client configs |
 | Live checks on the dev subreddit | loop probe 13/13 on six logged dev-sub upgrades (v0.0.11 to v0.0.18), logs in [`evidence/`](evidence/) |
 
@@ -135,7 +135,7 @@ Bugs found in review rounds during the build became regression tests (epoch on f
 
 ```bash
 npm install
-npm run ci                  # typecheck + 117 tests + build
+npm run ci                  # typecheck + 118 tests + build
 npx devvit login
 npx devvit upload           # uploads the app; never publish it for judging
 npx devvit playtest <your_test_subreddit>
@@ -146,7 +146,7 @@ The app installs into the subreddit, opens **No. 1** on install, and closes each
 ## 🧪 Testing & CI
 
 ```bash
-npm test                    # vitest: 117 tests, 7 files
+npm test                    # vitest: 118 tests, 7 files
 npm run typecheck           # server + client tsconfigs
 npm run build               # vite build -> dist/client, dist/server
 npm run tile-report -- <dump.json>   # usable-tile report for a dump of a sub's posts and comments (see scripts/tile-report.ts)
