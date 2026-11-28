@@ -30,9 +30,11 @@
 The loop above is one day of Clippings:
 
 1. **Cut.** Tiles are words cut from the subreddit's own recent posts and comments. A **SCOOP** counts the cut tiles nobody filed before you today.
-2. **File.** Tap tiles onto the rail (2 to 8 tiles, it must fit the column) and file the headline. It is typeset as a ransom-note line and you get the scoop verdict at once.
+2. **File.** Tap tiles onto the rail (2 to 8 tiles, it must fit the column) and file the headline: one line per person per edition. It is typeset as a ransom-note line and you get the scoop verdict at once.
 3. **Judge.** Vote on pairs of other readers' headlines ("Which one runs?").
-4. **Close.** At the daily close the top headline **becomes the title of the next daily post**, with a byline, and the front page credits its sources.
+4. **Close.** At the daily close (13:00 UTC) the top headline **becomes the title of the next daily post**, with a byline, and the front page credits its sources. Top means votes first (Wilson lower bound, then vote wins), then scoop, then the earliest filing, so on a day with no votes the highest scoop wins.
+
+Every Clippings post opens today's edition. An older post in the feed opens today's paper too, under a strip that names it ("No. 4 ran as “…” · today's paper is No. 6").
 
 <div align="center">
   <img src="docs/assets/readme-hero.png" alt="Clippings poster: the cut-paper masthead, a filed headline and tomorrow's post title" width="100%">
@@ -46,7 +48,7 @@ Many small subreddits may have no daily reason to open them. The daily games we 
 
 ### The Solution
 
-Clippings makes the subreddit itself the raw material. The members supply the words, the members pick the winner, and the winner lands in the feed as a real post title. There is no author to staff, and no AI in the product: the daily content is the community's own text.
+Clippings makes the subreddit itself the raw material. The members supply the words, the members vote on the winner, and the winner lands in the feed as a real post title. There is no author to staff, and no AI in the product: the daily content is the community's own text.
 
 - **Community-sourced tiles with credit lines.** The front page says how many posts and redditors the tiles were cut from, from real counts. Usernames are never stored with tiles.
 - **A word blocklist before any tile is cut.** An obscenity dataset (with l33t variants), harm and violence verbs, a HARD tier that is never cut, a SOFT tier that is cut but never shown as a teaser, and the mods' own extra words. Harm combinations such as `YOU` plus a SOFT death word are refused at filing.
@@ -175,7 +177,8 @@ devvit.json  permissions, scheduler, triggers, menu, settings
 
 - [x] Community-sourced tiles with credit lines, blocklist, HOUSE top-up
 - [x] Filing with instant scoop score, pair voting, winner titles tomorrow's post
-- [x] Streaks, flair, Copy desk, mod menu, Journeys
+- [x] Streaks, flair, Copy desk, mod menu
+- [x] Journeys events wired (Devvit drops them until an app passes review, so no receipt is observable while the app stays unpublished)
 - [ ] Observe the first scheduled close on the platform
 - [ ] A public judged subreddit with real players
 - [ ] Phone playtest of the inline card
