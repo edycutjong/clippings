@@ -43,11 +43,30 @@ export function Scrap({ p, size = "sm", className = "" }: { p: Part; size?: "sm"
 export function CutLine({ parts, one, size = "sm", label }: { parts: Part[]; one?: boolean; size?: "sm" | "md"; label: string }) {
   return (
     <div className={`cutline ${one ? "one" : ""}`} role="img" aria-label={`headline: ${label}`}>
-      {parts.map((p) => (
-        <Scrap key={p.key} p={p} size={size} />
-      ))}
+      {bindPunct(parts, (p) => p.text).map((g) =>
+        g.length === 1 ? (
+          <Scrap key={g[0]!.key} p={g[0]!} size={size} />
+        ) : (
+          <span key={g[0]!.key} className="bind">
+            {g.map((p) => (
+              <Scrap key={p.key} p={p} size={size} />
+            ))}
+          </span>
+        ),
+      )}
     </div>
   );
+}
+
+/** "!" and "?" are glued to the tile before them, so a wrapped line never strands the punctuation on a row of its own. */
+export function bindPunct<T>(items: T[], text: (t: T) => string): T[][] {
+  const out: T[][] = [];
+  for (const it of items) {
+    const tx = text(it);
+    if ((tx === "!" || tx === "?") && out.length) out[out.length - 1]!.push(it);
+    else out.push([it]);
+  }
+  return out;
 }
 
 export function TileButton({
@@ -62,7 +81,7 @@ export function TileButton({
   count?: number;
   used?: boolean;
   size?: "sm" | "md";
-  onTap: () => void;
+  onTap: (el: HTMLElement) => void;
   pasted?: boolean;
 }) {
   const cls = t.glue ? "glue" : `s${t.stock ?? 0}`;
@@ -74,17 +93,18 @@ export function TileButton({
       style={{ ["--r" as string]: tilt(t.id) }}
       aria-label={label}
       aria-disabled={used || undefined}
-      onClick={used ? undefined : onTap}
+      onClick={used ? undefined : (e) => onTap(e.currentTarget)}
     >
       <span className="paper">{t.text}</span>
-      {count && !t.house && !t.glue ? <span className="count">×{count}</span> : null}
+      {count && !used && !t.house && !t.glue ? <span className="count">×{count}</span> : null}
     </button>
   );
 }
 
-/** The only component allowed to use --after. */
-export function Stamp({ children, on }: { children: ReactNode; on: boolean }) {
-  return <span className={`stamp ${on ? "on" : "set"}`}>{children}</span>;
+/** The only component allowed to use --after. Red is earned (a scoop, the winner's FRONT PAGE); a line that scored nothing
+ *  is still stamped, in press-black ink (`ink`), so the colour never congratulates a non-achievement. */
+export function Stamp({ children, on, ink, className = "" }: { children: ReactNode; on: boolean; ink?: boolean; className?: string }) {
+  return <span className={`stamp ${on ? "on" : "set"} ${ink ? "ink" : ""} ${className}`}>{children}</span>;
 }
 
 export function countdown(ms: number): string {

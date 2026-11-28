@@ -1,16 +1,19 @@
 // One route, card states, not pages: front → compose → filed (stamp) → vote → result; the morgue in expanded mode.
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent } from "react";
 import { getWebViewMode, navigateTo, requestExpandedMode, showLoginPrompt } from "@devvit/web/client";
-import type { ArchiveRow, EditionView, FiledLine, PairView, Tile } from "../shared/types.ts";
+import type { ArchiveRow, EditionView, FiledLine, PairSide, PairView, Tile } from "../shared/types.ts";
+import { onThePage, winnerTitle } from "../shared/titles.ts";
 import { api } from "./api.ts";
 import { appReady, journeyEnd, journeyProgress, journeyStart } from "./journey.ts";
-import { CutLine, Scrap, Stamp, TileButton, countdown, dateLabel, lineText, partsFromText, partsFromTiles } from "./pieces.tsx";
+import { CutLine, Scrap, Stamp, TileButton, bindPunct, countdown, dateLabel, lineText, partsFromText, partsFromTiles } from "./pieces.tsx";
 
 type Screen = "front" | "compose" | "vote" | "result" | "morgue" | "how";
 const QUICK_GLUE = ["THE", "OF", "TO", "IS", "MY", "!"];
 const MAX_TILES = 8;
-const PAGE_H = 147;
+/** tray page sizes, largest first: the measured page area takes the first that fits (all 24 in the expanded view) */
+const PER_PAGE = [24, 12, 10, 8, 6, 4, 3, 2];
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 
 function webMode(): "inline" | "expanded" {
   try {
@@ -264,7 +267,8 @@ function Front(p: {
   const ed = view.edition!;
   const byId = useMemo(() => new Map(view.tiles.map((t) => [t.id, t])), [view.tiles]);
   const ref = useRef<HTMLDivElement>(null);
-  const [teaserN, setTeaserN] = useState(4);
+  const teaserRef = useRef<HTMLDivElement>(null);
+  const [teaserN, setTeaserN] = useState(6);
   const [showTop, setShowTop] = useState(true);
   const firstVisit = useMemo(() => !seenThisSession && !store.get("clip:seen"), []);
   useEffect(() => {
@@ -274,14 +278,16 @@ function Front(p: {
   const [snipping, setSnipping] = useState(() => firstVisit && !filed && !reducedMotion());
   const endSnip = useCallback(() => setSnipping(false), []);
 
-  // the measured card decides (teaser ladder): 4 teasers → 2 → collapse the top-line row. Never clip, never scroll.
+  // the measured card decides (teaser ladder): 6 teasers → … → 2 → collapse the top-line row. Never clip, never scroll,
+  // and never strand one tile alone on a second row
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (el.scrollHeight > el.clientHeight + 1) {
-      if (teaserN > 2) setTeaserN(2);
-      else if (showTop) setShowTop(false);
-    }
+    const kids = teaserRef.current ? (Array.from(teaserRef.current.children) as HTMLElement[]) : [];
+    const orphan = kids.length > 2 && kids[kids.length - 1]!.offsetTop > kids[kids.length - 2]!.offsetTop + 4;
+    const over = el.scrollHeight > el.clientHeight + 1;
+    if ((over || orphan) && teaserN > 2) setTeaserN(teaserN - 1);
+    else if (over && showTop) setShowTop(false);
   }, [teaserN, showTop, view, filed]);
 
   const teasers = view.teaser.map((id) => byId.get(id)).filter((t): t is Tile => !!t);
@@ -289,10 +295,9 @@ function Front(p: {
   const y = view.yesterday;
   const top = view.top[0];
   const pairsLeft = view.me?.pairsLeft ?? 0;
-  const story = ed.story;
 
   return (
-    <div className="state front" ref={ref}>
+    <div className={`state front ${p.justFiled ? "jolt" : ""}`} ref={ref}>
       <header className="mast">
         <Nameplate />
         <div className="dbl" />
@@ -314,11 +319,12 @@ function Front(p: {
         {snipping && <SnipIntro text={view.snip.text} real={view.snip.real} sub={view.sub} onDone={endSnip} />}
         {y ? (
           <>
-            <CutLine parts={partsFromText(y.text, `y${y.n}`)} label={y.text} />
-            <p className="byline">
-              headline by <b>u/{y.user}</b> · No. {y.n} · {y.chosenBy === "votes" ? "chosen by votes" : "chosen by scoop — no votes cast"}
+            <CutLine parts={partsFromText(y.text, `y${y.n}`)} label={y.text} size="md" />
+            <p className="byline winby">
+              <Stamp on={false} className="fp">FRONT PAGE</Stamp>
+              <span>by <b>u/{y.user}</b> · {y.chosenBy === "votes" ? "won on votes" : "won on scoop"}</span>
             </p>
-            <p className="byline">cut from {y.srcPosts} posts by {y.srcAuthors} redditors</p>
+            <p className="byline">No. {y.n} · cut from {y.srcPosts} posts by {y.srcAuthors} redditors</p>
           </>
         ) : (
           <p className="waiting">No. {ed.n}: cut a headline from this sub’s own words. Today’s best line becomes the title of tomorrow’s post.</p>
@@ -345,10 +351,10 @@ function Front(p: {
       {!filed && (
         <>
           <div className="kicker">
-            <span className="story">{story ? <>Today’s story · “{story.title}”</> : "Today’s cuttings"}</span>
-            <small>{ed.newWords} new words</small>
+            <span className="story">Today’s cuttings</span>
+            <small>{y ? `${ed.newWords} new since yesterday` : `${view.tiles.filter((t) => !t.glue).length} words, all new`}</small>
           </div>
-          <div className="teaser" aria-label="Today's tiles — tap one to start">
+          <div className="teaser" ref={teaserRef} aria-label="Today's tiles — tap one to start">
             {fresh.slice(0, teaserN).map((t) => (
               <TileButton key={t.id} t={t} count={view.use[t.id]} onTap={() => p.onTeaser(t.id)} />
             ))}
@@ -358,7 +364,7 @@ function Front(p: {
       )}
       {filed && (
         <div className="filedrow">
-          <Stamp on={p.justFiled}>{stampText(filed)}</Stamp>
+          <Stamp on={p.justFiled} ink={filed.scoop <= 0}>{stampText(filed)}</Stamp>
           <p className="stampnote">{stampNote(filed, view)}</p>
           {pairsLeft > 0 ? (
             <button className="stampbtn wide" onClick={p.onJudge}>Judge today’s headlines</button>
@@ -369,11 +375,7 @@ function Front(p: {
       )}
       <p className="credit">{view.credit}</p>
       <footer className="foot">
-        {firstVisit && !filed ? (
-          <span className="hintline">Tap a cutting to start a headline</span>
-        ) : (
-          <button className="link" onClick={p.onMorgue}>Past front pages</button>
-        )}
+        <button className="link" onClick={p.onMorgue}>Past front pages</button>
         <button className="link" onClick={p.onHow}>How it works</button>
       </footer>
     </div>
@@ -381,7 +383,7 @@ function Front(p: {
 }
 
 function stampText(f: FiledLine): string {
-  if (f.scoop <= 0) return `ON THE PAGE · No. ${f.order}`;
+  if (f.scoop <= 0) return onThePage(f.order);
   return f.order === 1 ? `FIRST ON THE PAGE · SCOOP ${f.scoop}` : `SCOOP · ${f.scoop}`;
 }
 function stampNote(f: FiledLine, view: EditionView): string {
@@ -408,30 +410,61 @@ function Composer(p: {
   const byId = useMemo(() => new Map(view.tiles.map((t) => [t.id, t])), [view.tiles]);
   const cut = view.tiles.filter((t) => !t.glue);
   const glue = view.tiles.filter((t) => t.glue);
-  const [perPage, setPerPage] = useState(8);
+  const [perPage, setPerPage] = useState(PER_PAGE[0]!);
   const [tab, setTab] = useState(0);
   const [swapAt, setSwapAt] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [lastAdded, setLastAdded] = useState<number | null>(null);
   const pageRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const railRef = useRef<HTMLOListElement>(null);
+  const flyFrom = useRef<DOMRect | null>(null);
   const [short, setShort] = useState(false);
   const pages = Math.max(1, Math.ceil(cut.length / perPage));
-  const tabs = [...Array.from({ length: pages }, (_, i) => ["I", "II", "III", "IV", "V"][i] ?? String(i + 1)), "Type"];
+  const tabs = [...Array.from({ length: pages }, (_, i) => ROMAN[i] ?? String(i + 1)), "Type"];
   const isCase = tab === pages;
   const pageTiles = isCase ? glue : cut.slice(tab * perPage, tab * perPage + perPage);
 
-  // the worst-case page (8 long words in the widest stocks) must fit the fixed 147 px area, else 6 per page
+  // the page area takes whatever height the card has left; the tray shows the largest page size whose tiles fit it
+  // (all 24 on one page in the expanded view, 10–12 on a phone card), never clipped and never scrolled
   useLayoutEffect(() => {
     const el = pageRef.current;
-    if (el && !isCase && perPage === 8 && el.scrollHeight > PAGE_H + 1) setPerPage(6);
-    // a card shorter than the measured composer: two tray rows (4 per page), consent line folds into the meter row
-    const root = rootRef.current;
-    if (root && !short && root.scrollHeight > root.clientHeight + 1) {
-      setShort(true);
-      setPerPage(4);
+    // (+3 px: a tilted tile's corner may poke past the box without anything being hidden)
+    if (el && !isCase && el.scrollHeight > el.clientHeight + 3) {
+      const next = PER_PAGE.find((n) => n < perPage);
+      if (next) setPerPage(next);
     }
+    // a card too short for even two tray rows: the consent line goes (it is repeated on the result card's disclosure)
+    const root = rootRef.current;
+    if (root && !short && (root.scrollHeight > root.clientHeight + 1 || (el && el.clientHeight < 90))) setShort(true);
   }, [tab, perPage, isCase, short, placed.length]);
+
+  // a tapped tile travels from where it was tapped to its slot in the column (FLIP, 260 ms); off under reduced motion
+  useLayoutEffect(() => {
+    const from = flyFrom.current;
+    flyFrom.current = null;
+    if (!from || lastAdded === null || reducedMotion()) return;
+    const el = railRef.current?.querySelectorAll<HTMLElement>("button.tile")[lastAdded];
+    if (!el || typeof el.animate !== "function") return;
+    const to = el.getBoundingClientRect();
+    const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+    const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+    const k = Math.min(1.5, Math.max(1, from.height / Math.max(1, to.height)));
+    const r = getComputedStyle(el).getPropertyValue("--r").trim() || "0deg";
+    el.style.zIndex = "6";
+    const anim = el.animate(
+      [
+        { transform: `translate(${dx}px, ${dy}px) rotate(${r}) scale(${k})`, filter: "drop-shadow(0 7px 7px rgba(28,26,22,.3))" },
+        { transform: `translate(${dx * 0.06}px, ${dy * 0.06}px) rotate(${r}) scale(1.07)`, filter: "drop-shadow(0 3px 3px rgba(28,26,22,.22))", offset: 0.72 },
+        { transform: `rotate(${r}) scale(1, 0.94)`, filter: "drop-shadow(0 0 0 rgba(28,26,22,0))", offset: 0.88 },
+        { transform: `rotate(${r})`, filter: "drop-shadow(0 0 0 rgba(28,26,22,0))" },
+      ],
+      { duration: 280, easing: "cubic-bezier(.2,.8,.2,1)" },
+    );
+    const done = () => (el.style.zIndex = "");
+    anim.onfinish = done;
+    anim.oncancel = done;
+  }, [placed, lastAdded]);
 
   const texts = placed.map((id) => byId.get(id)?.text ?? "");
   const width = lineText(texts).length;
@@ -440,10 +473,11 @@ function Composer(p: {
   const hasCut = placed.some((id) => !byId.get(id)?.glue);
   const canFile = placed.length >= 2 && hasCut && !over && !busy;
 
-  const tapTray = (id: string) => {
+  const tapTray = (id: string, el?: HTMLElement) => {
     p.setNote(null);
     const t = byId.get(id);
     if (!t || (!t.glue && placed.includes(id))) return;
+    if (placed.length < MAX_TILES || swapAt !== null) flyFrom.current = el?.getBoundingClientRect() ?? null;
     if (swapAt !== null && swapAt <= placed.length) {
       const next = [...placed];
       next.splice(swapAt, 0, id);
@@ -523,17 +557,17 @@ function Composer(p: {
           "Headline anything"
         )}
       </p>
-      <ol className={`rail ${placed.length ? "" : "empty"} ${over ? "tight" : ""}`} aria-label={`headline: ${lineText(texts) || "empty"}`}>
-        {placed.map((id, i) => {
-          const t = byId.get(id);
-          if (!t) return null;
-          return (
-            <li key={`${id}-${i}`}>
-              {swapAt === i && <span className="caret" aria-hidden="true" />}
-              <TileButton t={t} size="sm" onTap={() => tapPlaced(i)} pasted={lastAdded === i} />
-            </li>
-          );
-        })}
+      <ol ref={railRef} className={`rail ${placed.length ? "" : "blank"} ${over ? "tight" : ""}`} aria-label={`headline: ${lineText(texts) || "empty"}`}>
+        {bindPunct(placed.map((id, i) => ({ id, i, t: byId.get(id) })).filter((x): x is { id: string; i: number; t: Tile } => !!x.t), (x) => x.t.text).map((g) => (
+          <li key={`${g[0]!.id}-${g[0]!.i}`}>
+            {g.map(({ id, i, t }) => (
+              <Fragment key={`${id}-${i}`}>
+                {swapAt === i && <span className="caret" aria-hidden="true" />}
+                <TileButton t={t} size="sm" onTap={() => tapPlaced(i)} pasted={lastAdded === i} />
+              </Fragment>
+            ))}
+          </li>
+        ))}
         {swapAt !== null && swapAt >= placed.length && placed.length > 0 && <li><span className="caret" aria-hidden="true" /></li>}
       </ol>
       <div className="meterrow">
@@ -548,12 +582,12 @@ function Composer(p: {
       </div>
       <div className="pagearea" ref={pageRef} role="tabpanel">
         {pageTiles.map((t) => (
-          <TileButton key={t.id} t={t} count={view.use[t.id]} used={!t.glue && placed.includes(t.id)} onTap={() => tapTray(t.id)} />
+          <TileButton key={t.id} t={t} count={view.use[t.id]} used={!t.glue && placed.includes(t.id)} onTap={(el) => tapTray(t.id, el)} />
         ))}
       </div>
       <div className="quick" aria-label="Quick glue">
         {quick.map((t) => (
-          <TileButton key={t.id} t={t} size="sm" onTap={() => tapTray(t.id)} />
+          <TileButton key={t.id} t={t} size="sm" onTap={(el) => tapTray(t.id, el)} />
         ))}
       </div>
     </div>
@@ -561,6 +595,15 @@ function Composer(p: {
 }
 
 // ------------------------------------------------------------------ vote
+/** The copy editor's blue-pencil check, drawn as a stroke (one hand-drawn mark, not a font glyph). */
+function PencilTick({ big }: { big?: boolean }) {
+  return (
+    <svg className={`tick ${big ? "big" : ""}`} viewBox="0 0 30 24" aria-hidden="true">
+      <path d="M3 13.5c2.4 1.6 4.6 4 6.4 6.8C13 13.6 19.2 7 27 2.6" />
+    </svg>
+  );
+}
+
 function Vote({ view, onDone }: { view: EditionView; onDone: (moved: boolean) => void }) {
   const [pairs, setPairs] = useState<PairView[] | null>(null);
   const [i, setI] = useState(0);
@@ -573,6 +616,10 @@ function Vote({ view, onDone }: { view: EditionView; onDone: (moved: boolean) =>
 
   const [judged, setJudged] = useState(0);
   const votedOn = useRef(new Set<string>());
+  // this round's picks, for the recap ("proofs read") at the round's end
+  const [picks, setPicks] = useState<{ a: PairSide; b: PairSide; winner: string }[]>([]);
+  const endRef = useRef<HTMLDivElement>(null);
+  const [endTight, setEndTight] = useState(0);
   // a ref, not state: two taps in one frame both read `picked === null`, so the guard must be synchronous
   const inFlight = useRef(false);
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -585,6 +632,8 @@ function Vote({ view, onDone }: { view: EditionView; onDone: (moved: boolean) =>
   const fetchRound = useCallback(async () => {
     setPairs(null); // no stale pair stays clickable while the next round loads (QA r3)
     setRoundDone(false);
+    setPicks([]);
+    setEndTight(0);
     setI(0);
     setErr(null);
     const r = await api.pairs(3);
@@ -599,17 +648,55 @@ function Vote({ view, onDone }: { view: EditionView; onDone: (moved: boolean) =>
     if (!r.body.pairs.length) done.current(false);
   }, []);
   useEffect(() => void fetchRound(), [fetchRound]);
+  // the recap never clips: first the passed-over lines go, then only the last two picks stay
+  useLayoutEffect(() => {
+    const el = endRef.current;
+    if (el && endTight < 2 && el.scrollHeight > el.clientHeight + 1) setEndTight(endTight + 1);
+  }, [endTight, roundDone, picks.length, moved]);
 
-  if (!pairs) return <div className="state vote"><p className="empty">Fetching the proofs…</p></div>;
+  const strip = (label: string) => (
+    <div className="strip">
+      <Nameplate small />
+      <span className="meta">No. {view.edition!.n} · {label}</span>
+    </div>
+  );
+  const byIdV = new Map(view.tiles.map((t) => [t.id, t]));
+  const partsOf = (s: PairSide) => (s.tiles ? partsFromTiles(s.tiles, byIdV) : partsFromText(s.text, s.id));
+  if (!pairs) return <div className="state vote">{strip("judging")}<p className="empty">Fetching the proofs…</p></div>;
   const pair = pairs[i];
   if (roundDone || !pair) {
+    const shown = endTight >= 2 ? picks.slice(-2) : picks;
     return (
-      <div className="state vote">
-        <div className="kicker"><span>{err && judged === 0 ? "The desk is closed to you" : "Round filed"}</span><small>{judged} judged</small></div>
+      <div className={`state vote roundend tight${endTight}`} ref={endRef}>
+        {strip("judging")}
+        <div className="kicker"><span>{err && judged === 0 ? "The desk is closed to you" : "Proofs read"}</span><small>{judged} judged</small></div>
         {err && <p className="consent">{err}</p>}
+        {shown.length > 0 && (
+          <ol className="recap" aria-label="Your picks this round">
+            {shown.map((pk, j) => {
+              const won = pk.winner === pk.a.id ? pk.a : pk.winner === pk.b.id ? pk.b : null;
+              const lost = won === pk.a ? pk.b : won === pk.b ? pk.a : null;
+              return (
+                <li key={`${pk.a.id}-${pk.b.id}`} style={{ animationDelay: `${j * 50}ms` }}>
+                  {won ? (
+                    <>
+                      <div className="recapline">
+                        <PencilTick />
+                        <CutLine parts={partsOf(won)} one label={won.text} />
+                      </div>
+                      {lost && <p className="passed">over <s>{lost.text}</s></p>}
+                    </>
+                  ) : (
+                    <p className="passed">skipped <s>{pk.a.text}</s> / <s>{pk.b.text}</s></p>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        )}
         {moved && <p className="pencil big">your votes moved a new line to the top</p>}
         <div className="voteend">
-          {left > 0 && !err && <button className="stampbtn wide" onClick={() => void fetchRound()}>Judge 3 more</button>}
+          {left > 0 && !err && <button className="stampbtn wide ghost" onClick={() => void fetchRound()}>Judge 3 more</button>}
           <button className="stampbtn wide" onClick={() => onDone(moved)}>See your result</button>
         </div>
       </div>
@@ -629,6 +716,7 @@ function Vote({ view, onDone }: { view: EditionView; onDone: (moved: boolean) =>
     const r = await api.vote(pair.a.id, pair.b.id, winner);
     if (r.status === 200) {
       setErr(null);
+      setPicks((x) => [...x, { a: pair.a, b: pair.b, winner }]);
       if (winner !== "skip") {
         if (judged === 0) journeyProgress(0.9, "judged");
         setJudged((j) => j + 1);
@@ -646,29 +734,27 @@ function Vote({ view, onDone }: { view: EditionView; onDone: (moved: boolean) =>
       setRoundDone(true);
       return;
     }
-    advanceTimer.current = setTimeout(advance, winner === "skip" ? 0 : 260);
+    advanceTimer.current = setTimeout(advance, winner === "skip" ? 0 : 340);
   };
-  const byId = new Map(view.tiles.map((t) => [t.id, t]));
-  const side = (s: { id: string; text: string; tiles?: string[] }) => (
+  const side = (s: PairSide) => (
     <button
       key={s.id}
       className={`proof ${picked === s.id ? "won" : picked && picked !== "skip" ? "lost" : ""}`}
       onClick={() => void choose(s.id)}
       aria-label={`Run this: ${s.text}`}
     >
-      <CutLine parts={s.tiles ? partsFromTiles(s.tiles, byId) : partsFromText(s.text, s.id)} label={s.text} size="md" />
-      {picked === s.id && <span className="tick" aria-hidden="true">✓</span>}
+      <CutLine parts={partsOf(s)} label={s.text} size="md" />
+      {picked === s.id && <PencilTick big />}
     </button>
   );
   return (
     <div className="state vote">
-      <div className="strip">
-        <Nameplate small />
-        <span className="meta">No. {view.edition!.n} · judging</span>
-      </div>
+      {strip("judging")}
       <div className="kicker">
         <span>Which one runs?</span>
-        <small className="dots" aria-label={`pair ${i + 1} of ${pairs.length}`}>{pairs.map((_, j) => (j < i ? "●" : j === i ? "◉" : "○")).join(" ")}</small>
+        <small className="dots" role="img" aria-label={`pair ${i + 1} of ${pairs.length}`}>
+          {pairs.map((_, j) => <i key={j} className={j < i ? "done" : j === i ? "now" : ""} />)}
+        </small>
       </div>
       {pair.finalists && <p className="finalists">Yesterday’s finalists · for fun — no effect on any rank</p>}
       <div className="pair">
@@ -677,9 +763,12 @@ function Vote({ view, onDone }: { view: EditionView; onDone: (moved: boolean) =>
         {side(pair.b)}
       </div>
       {err && <p className="consent">{err}</p>}
-      <button className="link skip" disabled={!!picked} onClick={() => void choose("skip")}>
-        Skip this pair
-      </button>
+      <div className="votefoot">
+        <span className="disclosure">the top line at the close titles tomorrow’s post</span>
+        <button className="link skip" disabled={!!picked} onClick={() => void choose("skip")}>
+          Skip this pair
+        </button>
+      </div>
     </div>
   );
 }
@@ -692,15 +781,15 @@ function Result(p: { view: EditionView; filed: FiledLine; closesIn: string; onMo
   const rootRef = useRef<HTMLDivElement>(null);
   const [tight, setTight] = useState(0);
   useEffect(() => journeyEnd(), []); // the result card is the End of the journey
-  // shorter cards: drop the footer credit, then the "judged" row and the fold padding — never clip the actions
+  // shorter cards shed, in order: the "judged" row, the streak row, the preview's caption — never the actions or the title
   useLayoutEffect(() => {
     const el = rootRef.current;
-    if (el && tight < 2 && el.scrollHeight > el.clientHeight + 1) setTight(tight + 1);
+    if (el && tight < 3 && el.scrollHeight > el.clientHeight + 1) setTight(tight + 1);
   }, [tight, shareState]);
   const streak = view.me?.streak ?? filed.streak;
   const rankText =
     filed.shown === 0
-      ? "Not judged yet — the next readers see your line first"
+      ? "Not judged yet · shown next"
       : filed.rank
         ? `#${filed.rank} of ${view.filedCount} filed`
         : "Off the page today";
@@ -722,8 +811,12 @@ function Result(p: { view: EditionView; filed: FiledLine; closesIn: string; onMo
       <div className="kicker"><span>Your line</span><small>{p.closesIn}</small></div>
       <section className="fold">
         <CutLine parts={partsFromTiles(filed.tiles, byId)} label={filed.text} size="md" />
+        <Stamp on={false} ink={filed.scoop <= 0} className="onfold">{stampText(filed)}</Stamp>
       </section>
-      <div className="resultstamp"><Stamp on={false}>{stampText(filed)}</Stamp></div>
+      <section className="nextpost" aria-label="If this line wins">
+        <p className="npcap">If it wins at the close, tomorrow’s post in r/{view.sub} is titled</p>
+        <p className="nptitle">{winnerTitle(filed.text, view.user?.name ?? "you", view.edition!.n + 1)}</p>
+      </section>
       <dl className="facts">
         <div><dt>Streak</dt><dd>{streak > 1 ? `Filed ${streak} days running` : "First day on the desk"}</dd></div>
         <div><dt>Rank</dt><dd>{rankText}</dd></div>
@@ -731,15 +824,14 @@ function Result(p: { view: EditionView; filed: FiledLine; closesIn: string; onMo
       </dl>
       <div className={`actions ${(view.me?.pairsLeft ?? 0) > 0 ? "row" : ""}`}>
         <button className="stampbtn wide" disabled={shareState === "busy" || shareState === "done"} onClick={() => void share()}>
-          {shareState === "done" ? "Posted to the thread ✓" : shareState === "busy" ? "Posting…" : "Post to the thread"}
+          {shareState === "done" ? "Shared in the comments" : shareState === "busy" ? "Sharing…" : "Share as a comment"}
         </button>
         {shareState !== "idle" && shareState !== "busy" && shareState !== "done" && <p className="consent">{shareState}</p>}
         {(view.me?.pairsLeft ?? 0) > 0 && <button className="stampbtn wide ghost" onClick={p.onJudge}>Judge more</button>}
       </div>
-      <p className="credit">The winner titles tomorrow’s post · {view.paused ? "the presses are paused by the mods" : `next close ${p.closesIn.replace("closes ", "in ")}`}</p>
       <footer className="foot">
         <button className="link" onClick={p.onMorgue}>Past front pages</button>
-        <span className="hintline">shares post as a labelled app reply</span>
+        <span className="disclosure">shares post as a labelled app reply</span>
       </footer>
     </div>
   );
@@ -800,15 +892,26 @@ function Morgue({ onFront }: { onFront: () => void }) {
 }
 
 function How({ onBack }: { onBack: () => void }) {
+  // the example line is the first thing to go on a card too short for it (never clip the rules themselves)
+  const ref = useRef<HTMLDivElement>(null);
+  const [fig, setFig] = useState(true);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (el && fig && el.scrollHeight > el.clientHeight + 1) setFig(false);
+  }, [fig]);
   return (
-    <div className="state how">
+    <div className="state how" ref={ref}>
       <div className="strip">
         <button className="back" onClick={onBack} aria-label="Back">‹</button>
         <Nameplate small />
         <span className="meta">How it works</span>
       </div>
+      {fig && <figure className="howfig">
+        <CutLine parts={partsFromText("THE TOASTER JOINED A UNION !", "how")} label="THE TOASTER JOINED A UNION!" size="md" />
+        <figcaption>an example line: cut words, glue words, one column</figcaption>
+      </figure>}
       <ol className="howlist">
-        <li><b>Today’s tiles are cut from this subreddit.</b> Every day at 13:00 UTC the press cuts 24 words from the sub’s own recent posts and comments, after a blocklist.</li>
+        <li><b>Today’s tiles are cut from this subreddit.</b> Every day at 13:00 UTC the press cuts up to 24 words from the sub’s own recent posts and comments, after a blocklist.</li>
         <li><b>Set one headline.</b> Tap tiles into the column, add glue words, file it. The meter (24/36 col.) is how wide your line may run. One line per person per edition.</li>
         <li><b>Scoop.</b> Each community tile nobody filed before you today scores 1. The small ×3 marks show what’s already been used.</li>
         <li><b>Judge.</b> Pick which of two lines runs. The top line at the close becomes the title of tomorrow’s post, with a byline.</li>
