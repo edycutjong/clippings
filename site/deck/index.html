@@ -69,7 +69,7 @@ figure{margin:0}
 .cover{display:grid;grid-template-columns:1.3fr .7fr;gap:80px;align-items:center;flex:1}
 .np{width:620px;color:var(--ink);display:block}
 .cover .hed{font-size:104px;line-height:1;margin-top:40px;position:relative}
-.cover .stamp{position:absolute;right:20px;bottom:-40px}
+.cover .stamp{position:relative;top:.08em;margin-left:.3em;vertical-align:middle;font-size:40px}
 .cover .deckline{font:600 italic 54px/1.1 var(--font-body);margin:70px 0 0}
 /* grids */
 .row{display:grid;gap:48px;margin-top:54px;flex:1;align-items:start}
@@ -91,12 +91,12 @@ figure{margin:0}
 .house{font:400 22px/1 var(--font-head);letter-spacing:.12em;background:var(--ink);color:var(--paper-hi);padding:5px 9px 4px;margin-right:6px;vertical-align:4px}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:54px;border-top:3px solid currentColor}
 .num{padding:34px 34px 0 0}
-.num+.num{border-left:1px solid #5a554b;padding-left:34px}
+.num+.num{border-left:1px solid var(--rule-soft);padding-left:34px}
 .num b{display:block;font:700 120px/1 var(--font-data);letter-spacing:-.04em}
-.num span{display:block;font-size:28px;line-height:1.3;margin-top:14px;color:#e4ddcf}
-.num code{display:block;font:400 19px/1.3 var(--font-data);color:#bdb5a6;margin-top:12px}
-.tape{margin-top:46px;border:1px solid #4a463e;background:#0f0e0b;padding:22px 26px;font:400 22px/1.55 var(--font-data);color:#d8d1c2}
-.tape .ok{color:#9fd39a}
+.num span{display:block;font-size:28px;line-height:1.3;margin-top:14px;color:var(--ink)}
+.num code{display:block;font:400 19px/1.3 var(--font-data);color:var(--muted);margin-top:12px}
+.tape{margin-top:46px;border:1px solid var(--rule-soft);background:var(--paper-hi) var(--grain);padding:22px 26px;font:400 22px/1.55 var(--font-data);color:var(--ink);transform:rotate(.4deg);box-shadow:3px 14px 30px -18px rgba(28,26,22,.6)}
+.tape .ok{font-weight:700}
 .corr{list-style:none;margin:40px 0 0;padding:0;counter-reset:c}
 .corr li{counter-increment:c;display:grid;grid-template-columns:60px 1fr;font:400 29px/1.5 var(--font-data);padding:22px 0;border-bottom:1px dashed rgba(28,26,22,.4)}
 .corr li::before{content:counter(c) ".";font-weight:700}
@@ -116,13 +116,20 @@ figure{margin:0}
 .sl8 .num b{font-size:160px}.sl8 .num span{font-size:34px}.sl8 .num code{font-size:22px}.sl8 .tape{font-size:30px;margin-top:70px;padding:30px 34px}
 .sl9 .corr{margin-top:70px}.sl9 .corr li{font-size:40px;padding:36px 0;grid-template-columns:80px 1fr}
 .ui{transition:opacity .3s ease}.ui.idle{opacity:0}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:40px}
+.row.mid{display:grid;align-content:center}
+.sl4 .stamp.big{margin-bottom:34px}
+.cut{background:var(--paper-hi);padding:30px 34px;transform:rotate(-1deg);box-shadow:3px 14px 30px -18px rgba(28,26,22,.6)}
+.cut .title{font:500 40px/1.25 var(--font-body);border-bottom:3px dashed var(--before);padding-bottom:20px}
+.cut .tiles{font-size:64px;margin-top:30px}
+.sl6 .desk{font:400 26px/1.5 var(--font-data);background:var(--paper-hi);border:1px solid var(--rule-soft);padding:24px 28px;margin:0}
 /* chrome */
-.ui{position:fixed;right:18px;bottom:14px;display:flex;gap:8px;align-items:center;font:400 14px/1 var(--font-data);color:var(--ink);z-index:5}
+.ui{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;display:flex;gap:8px;align-items:center;font:400 14px/1 var(--font-data);color:var(--ink);z-index:5}
 .ui button{min-width:44px;min-height:44px;border:2px solid var(--ink);background:var(--paper-hi);font:700 18px/1 var(--font-data);cursor:pointer;border-radius:2px;transition:transform .12s ease,background-color .12s ease}
 .ui button:hover{background:#fff;transform:translateY(-1px)}
 .ui button:active{transform:translateY(1px)}
 .ui .ct{background:var(--paper-hi);padding:14px 10px;border:1px solid var(--rule-soft)}
-.bar{position:fixed;left:0;top:0;height:4px;background:var(--after);transition:width .25s ease;z-index:5}
+.bar{position:fixed;left:0;top:0;height:4px;background:var(--ink);transition:width .25s ease;z-index:5}
 .notes{display:none}
 body.presenter .notes{display:block;position:fixed;left:0;right:0;bottom:0;max-height:32vh;overflow:auto;background:var(--ink);color:var(--paper-hi);font:400 16px/1.5 var(--font-data);padding:14px 18px 70px;z-index:4}
 .slide .notes{position:static}
@@ -161,15 +168,20 @@ body.presenter .notes{display:block;position:fixed;left:0;right:0;bottom:0;max-h
 </section>
 
 <section class="slide sl2" aria-label="2: problem">
-  <div class="top"><span>The problem</span><small>Page 2</small></div>
-  <h2>A daily puzzle written by its developer is the same in every community.</h2>
-  <p class="big">A small hobby sub has nobody to write a daily one of its own. Its members already write every day: posts and comments.</p>
+  <div class="top"><span>The problem</span><small>Clippings</small></div>
+  <div class="row r2 mid" style="grid-template-columns:1.1fr .9fr;align-items:center;gap:90px;margin-top:0">
+    <div><h2 style="margin-top:0">A daily puzzle written by its developer is the same in every community.</h2>
+    <p class="big">A small hobby sub has nobody to write a daily one of its own. Its members already write every day: posts and comments.</p></div>
+    <figure class="cut"><div class="lab">A post title in the preview’s sample sub</div><p class="title">“My sourdough starter has achieved sentience”</p>
+      <div class="tiles" aria-label="cut into tiles: SOURDOUGH, STARTER, ACHIEVED"><span class="tile s4" style="--r:-2deg"><span class="paper">SOURDOUGH</span></span> <span class="tile s4" style="--r:1.5deg"><span class="paper">STARTER</span></span> <span class="tile s4" style="--r:-1deg"><span class="paper">ACHIEVED</span></span></div>
+      <div class="lab" style="margin-top:22px">Tiles cut from one post share one paper stock.</div></figure>
+  </div>
   <div class="foot"><span>Goal: a new front page every morning without a moderator writing a word</span><span>Page 2 of 10</span></div>
   <aside class="notes">The test we set ourselves: a moderator of a hobby sub should get a new front page every morning without writing a word. No author to staff, no AI in the product.</aside>
 </section>
 
 <section class="slide" aria-label="3: the loop">
-  <div class="top"><span>The paste-up · one edition</span><small>Page 3</small></div>
+  <div class="top"><span>The paste-up · one edition</span><small>Clippings</small></div>
   <div class="row r4">
     <div class="step"><figure class="shot" style="--r:-1.5deg"><img loading="lazy" decoding="async" src="/shots/front.webp" srcset="/shots/front-375.webp 375w, /shots/front.webp 750w" sizes="(max-width: 1200px) 200px, 560px" width="750" height="1024" alt="Front page with today's cuttings"></figure><h3>Cut</h3><p>Up to 24 tiles from the sub’s own text, plus 13 glue tiles.</p></div>
     <div class="step"><figure class="shot" style="--r:1.2deg"><img loading="lazy" decoding="async" src="/shots/compose.webp" srcset="/shots/compose-375.webp 375w, /shots/compose.webp 750w" sizes="(max-width: 1200px) 200px, 560px" width="750" height="1024" alt="Composer with the column meter at 24/36 col."></figure><h3>File</h3><p>2 to 8 tiles that fit the 36-character column.</p></div>
@@ -181,28 +193,28 @@ body.presenter .notes{display:block;position:fixed;left:0;right:0;bottom:0;max-h
 </section>
 
 <section class="slide" aria-label="4: the stamp">
-  <div class="top"><span>Stamped · scored on filing</span><small>Page 4</small></div>
+  <div class="top"><span>Stamped · scored on filing</span><small>Clippings</small></div>
   <div class="row r2" style="align-items:center">
     <div>
-      <span class="stamp" style="--sr:-6deg;font-size:96px;border-width:7px">Scoop · 3</span>
+      <span class="stamp big" style="--sr:-6deg;font-size:96px;border-width:7px">Scoop · 3</span>
       <p class="big">The tiles in your line nobody had filed before you today, from live Redis counts.</p>
       <p style="margin-top:44px;display:flex;gap:30px;flex-wrap:wrap"><span class="stamp" style="--sr:3deg;font-size:34px">First on the page · Scoop 2</span><span class="stamp ink" style="--sr:-3deg;font-size:34px">6th on the page</span></p>
     </div>
     <figure class="shot" style="--r:1.5deg;width:560px;justify-self:center"><img loading="lazy" decoding="async" src="/shots/filed.webp" srcset="/shots/filed-375.webp 375w, /shots/filed.webp 750w" sizes="(max-width: 1200px) 200px, 560px" width="750" height="1024" alt="SCOOP · 3: you were first to use 3 of 3 community words today"></figure>
   </div>
   <div class="foot"><span>Red ink only when you brought something new · black ink: filing order</span><span>Page 4 of 10</span></div>
-  <aside class="notes">Instant scoop on filing: hIncrBy returns 1 for a tile nobody used today. The first filer with a scoop gets FIRST ON THE PAGE. No new words: black ink with the filing order. One line per person per edition (second filing returns 409).</aside>
+  <aside class="notes">Instant scoop on filing: hIncrBy returns 1 for a tile nobody used today. The day’s very first filing, when it scores, gets FIRST ON THE PAGE · SCOOP n. No new words: black ink with the filing order. One line per person per edition (second filing returns 409).</aside>
 </section>
 
 <section class="slide" aria-label="5: press time">
-  <div class="top"><span>Press time · the close</span><small>Page 5</small></div>
+  <div class="top"><span>Press time · the close</span><small>Clippings</small></div>
   <div class="row" style="grid-template-columns:420px 420px 1fr;align-items:center">
     <figure class="shot" style="--r:-1.5deg"><img loading="lazy" decoding="async" src="/shots/result.webp" srcset="/shots/result-375.webp 375w, /shots/result.webp 750w" sizes="(max-width: 1200px) 200px, 560px" width="750" height="1024" alt="Before the close"><figcaption>Before the close</figcaption></figure>
     <figure class="shot" style="--r:1.5deg"><img loading="lazy" decoding="async" src="/shots/front3.webp" srcset="/shots/front3-375.webp 375w, /shots/front3.webp 750w" sizes="(max-width: 1200px) 200px, 560px" width="750" height="1024" alt="The next morning: FRONT PAGE"><figcaption>The next morning</figcaption></figure>
     <div>
       <div class="lab">Post the close submitted (simulated Reddit API)</div>
       <p style="font:600 italic 40px/1.2 var(--font-body);margin:12px 0 34px">“SOURDOUGH ESCAPED TO THE OPERA” — headline by u/you · Clippings No. 3</p>
-      <p style="font-size:32px;line-height:1.3;margin:0">Runs exactly once: a crash halfway resumes, and Reddit gets one post.</p>
+      <p style="font-size:32px;line-height:1.3;margin:0">Idempotent: a crash halfway resumes, and Reddit gets one post.</p>
     </div>
   </div>
   <div class="foot"><span>Local preview · verbatim from evidence/demo-video-2026-11-28.txt</span><span>Page 5 of 10</span></div>
@@ -210,62 +222,64 @@ body.presenter .notes{display:block;position:fixed;left:0;right:0;bottom:0;max-h
 </section>
 
 <section class="slide sl6" aria-label="6: Reddit-y">
-  <div class="top"><span>Local edition · Reddit-y through the mechanic</span><small>Page 6</small></div>
-  <div class="row r3">
-    <div class="card"><span class="flair" style="align-self:flex-start">Edition 6 · 34 filed</span><p>The post flair counts the day, in the feed.</p></div>
-    <div class="card"><span class="flair u" style="align-self:flex-start">Front-page byline ×2</span><p>Winner’s user flair, never over one they chose.</p></div>
-    <div class="card"><h3>Copy desk</h3><p>Share posts your line as a labelled reply under one stickied app comment.</p></div>
-    <div class="card"><h3>Credit lines</h3><p>“Cut from 10 threads by 10 redditors.” Counted, never named.</p></div>
-    <div class="card"><h3>The morgue</h3><p>Every past winner, byline and source counts.</p></div>
-    <div class="card"><h3>Streaks</h3><p>“Filed 3 days running.”</p></div>
+  <div class="top"><span>Local edition · Reddit-y through the mechanic</span><small>Clippings</small></div>
+  <div class="row mid" style="grid-template-columns:440px 1fr;gap:80px;align-items:center;margin-top:30px">
+    <figure class="shot" style="--r:-1.5deg"><img src="/shots/front.webp" srcset="/shots/front-375.webp 375w, /shots/front.webp 750w" sizes="(max-width: 1200px) 200px, 440px" loading="lazy" decoding="async" width="750" height="1024" alt="Front page with the credit line Cut from 9 threads by 10 redditors"><figcaption>Credit line: counted, never named</figcaption></figure>
+    <div style="display:flex;flex-direction:column;gap:28px">
+      <div style="display:flex;gap:18px;flex-wrap:wrap"><span class="flair">Edition 2 · 4 filed</span><span class="flair u">Front-page byline ×2</span></div>
+      <div class="lab">Post flair (as the preview’s No. 2 would read) · the winner’s user flair</div>
+      <p class="desk">Copy desk — Clippings app. No. 2 closed: 1. “SOURDOUGH ESCAPED TO THE OPERA” (winner, by u/you) …</p>
+      <div class="lab">The stickied app comment shares land under (simulated Reddit API) · also: the morgue, streaks</div>
+    </div>
   </div>
-  <div class="foot"><span>Flair format EDITION n · n FILED · src/server/close/titles.ts</span><span>Page 6 of 10</span></div>
+  <div class="foot"><span>Flair format EDITION n · n FILED · src/server/close/titles.ts · local preview</span><span>Page 6 of 10</span></div>
   <aside class="notes">Reddit is the content source and the stage: tiles come from the sub, the winner returns to the feed as a post title, flair and the Copy desk comment carry the game inside Reddit's own surfaces.</aside>
 </section>
 
 <section class="slide sl7" aria-label="7: safety">
-  <div class="top"><span>Blue pencil · the blocklist runs before the scissors</span><small>Page 7</small></div>
-  <div class="flow">
+  <div class="top"><span>Blue pencil · the blocklist runs before the scissors</span><small>Clippings</small></div>
+  <div class="mid"><div class="flow">
     <div class="gate in"><b>Words</b><span>newest posts + comments</span></div>
-    <div class="gate"><b>Profanity</b><span>dataset + l33t</span></div>
-    <div class="gate"><b>Harm</b><span>violence list</span></div>
     <div class="gate"><b>Your mods</b><span>their own words</span></div>
-    <div class="gate"><b>Dictionary</b><span>check</span></div>
+    <div class="gate"><b>Hard tier</b><span>put-downs, identity terms</span></div>
+    <div class="gate"><b>Harm</b><span>violence verbs</span></div>
+    <div class="gate"><b>Profanity</b><span>dataset + l33t</span></div>
+    <div class="gate"><b>Dictionary</b><span>length + dictionary</span></div>
     <div class="gate out"><b>Tiles</b><span>worst never cut</span></div>
   </div>
   <div class="row r2" style="margin-top:56px">
     <p style="font-size:32px;line-height:1.35;margin:0">Filed lines re-checked for combinations like YOU + a death word. A risky winner is held back; the next line is crowned.</p>
     <ol class="rungs"><li>Today’s text</li><li>7 days</li><li>Up to 3 source subs</li><li><span><span class="house">HOUSE</span> top-up to 16, never scored</span></li></ol>
-  </div>
+  </div></div>
   <div class="foot"><span>Thin days widen one rung at a time</span><span>Page 7 of 10</span></div>
   <aside class="notes">Skips NSFW, spoiler, removed, spam and app-authored items; strips links and usernames; source authors counted, never stored by name in tile data. Mods can spike a headline from the mod menu.</aside>
 </section>
 
-<section class="slide dark sl8" aria-label="8: proof">
-  <div class="top"><span>On the wire · proof</span><small>Page 8</small></div>
-  <div class="nums">
+<section class="slide sl8" aria-label="8: proof">
+  <div class="top"><span>On the wire · proof</span><small>Clippings</small></div>
+  <div class="mid"><div class="nums">
     <div class="num"><b>118</b><span>tests across 7 files</span><code>npm test</code></div>
     <div class="num"><b>13/13</b><span>loop probe on real Devvit Redis</span><code>clippings-press 0.0.24, dev sub</code></div>
     <div class="num"><b>0.397</b><span>beats 0.207: 7 of 10 over 1 of 1</span><code>wilson(), src/server/play/rank.ts</code></div>
   </div>
-  <div class="tape">LOOP-PROBE second-filing-409 <span class="ok">ok</span> 409<br>LOOP-PROBE close-crowns <span class="ok">ok</span> {…,"chosenBy":"votes"}<br>LOOP-PROBE done 13/13 <span class="ok">ok</span> in 3479 ms</div>
+  <div class="tape">LOOP-PROBE second-filing-409 <span class="ok">ok</span> 409<br>LOOP-PROBE close-crowns <span class="ok">ok</span> {…,"chosenBy":"votes"}<br>LOOP-PROBE done 13/13 <span class="ok">ok</span> in 3479 ms …</div></div>
   <div class="foot"><span>evidence/p4-live-upgrade-v0.0.24-2026-11-28.txt · Reddit writes stubbed</span><span>Page 8 of 10</span></div>
   <aside class="notes">The probe ran on upgrade in our dev subreddit against real Devvit Redis; Reddit writes were stubbed. Bugs found in review became regression tests: epoch on filing, share desk lock, the close mutex, the watched vote re-score.</aside>
 </section>
 
 <section class="slide manila sl9" aria-label="9: corrections">
-  <div class="top"><span>Corrections · what is not proven yet</span><small>Page 9</small></div>
-  <ol class="corr">
+  <div class="top"><span>Corrections · what is not proven yet</span><small>Clippings</small></div>
+  <div class="mid"><ol class="corr">
     <li><span>No outside players yet. The loop was proven on real Devvit Redis by a scripted live probe and in local previews, not by a crowd.</span></li>
     <li><span>The first scheduled close has not been observed live yet.</span></li>
     <li><span>The GIF is a simulation: sample sub, sample players, scripted votes.</span></li>
-  </ol>
-  <div class="foot"><span>Quoted from the README’s honest limits</span><span>Page 9 of 10</span></div>
+  </ol></div>
+  <div class="foot"><span>Condensed from the README’s honest limits</span><span>Page 9 of 10</span></div>
   <aside class="notes">We state the limits before a judge finds them. The probe stubs Reddit writes, so no winner-titled post exists on Reddit yet.</aside>
 </section>
 
 <section class="slide" aria-label="10: try it">
-  <div class="top"><span>Bring scissors</span><small>Page 10</small></div>
+  <div class="top"><span>Bring scissors</span><small>Clippings</small></div>
   <div class="row" style="grid-template-columns:1fr 380px;align-items:center;gap:90px">
     <div>
       <p class="hed" style="font-size:88px;line-height:1;margin:0"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Tomorrow's title is in your comments.</span>
@@ -275,6 +289,7 @@ body.presenter .notes{display:block;position:fixed;left:0;right:0;bottom:0;max-h
         <span class="tile glue" style="--r:1.6deg"><span class="paper">in</span></span>
         <span class="tile s3" style="--r:-2deg"><span class="paper">your</span></span>
         <span class="tile s2" style="--r:1deg"><span class="paper">COMMENTS</span></span>
+        <span class="stamp" style="--sr:-7deg;font-size:40px;margin-left:.3em;vertical-align:middle">Front page</span>
       </p>
       <p class="links" style="margin-top:50px">clippings.edycu.dev<br><a href="https://redditgameofday2026.devpost.com/">redditgameofday2026.devpost.com</a><br><a href="https://developers.reddit.com/apps/clippings-press">developers.reddit.com/apps/clippings-press</a></p>
     </div>
