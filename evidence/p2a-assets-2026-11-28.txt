@@ -6,25 +6,28 @@ Devvit app icon (devvit.json marketingAssets.icon = docs/devvit-icon.png)
   cap: devvit.json schema, node_modules/@devvit/shared-types/schemas/config-file.v1.json → marketingAssets.icon:
        "This should be a square PNG image, 1024x1024 pixels, at most 500 KB."
   full-bleed square (no rounded corners, no bezel); farthest mark pixel from the centre r = 247.5 px of 256 (measured by
-  rasterising the source SVG in Chromium and scanning for ink/red/white-scrap pixels; script kept in the asset kitchen)
+  rasterising the source SVG in Chromium and scanning for ink/red/white-scrap pixels; the probe lives in the private asset
+  pipeline, not in this repo — treat it as a recorded measurement)
   upload, captured CLI output (`npx devvit upload`, never published):
-    Automatically bumped app version to: 0.0.21
+    Automatically bumped app version to: 0.0.22
     ✨ Visit https://developers.reddit.com/apps/clippings-press to view your app!
+    (raw lines archived in evidence/p2a-devvit-upload-2026-11-28.log)
 
 In-post launch plate (src/client/index.html #launch, mirrors the front page's .card/.mast geometry; faded by body.ready,
 set in App.tsx once the first paper OR the jam message renders)
-  local preview (scripts/preview-server.ts, fixture sub), Playwright 320x512 @2x, /api/* delayed 1500 ms on purpose:
+  local preview (scripts/preview-server.ts, fixture sub), Playwright 320x512 @2x, /api/* delayed 1500 ms on purpose
+  (probe script in the private asset pipeline; an independent QA re-run measured the plate nameplate box = the app's h1 box, dy 0 / dh 0):
     {"plateVisibleMs":77,"readyMs":1617,"launchVisibility":"hidden","overflowX":0,"reducedMotionAnim":"none","consoleErrors":[]}
-  built dist/client/index.html: 21,542 bytes raw, 8,078 bytes gzip (`npm run build`, then `wc -c` / `gzip -c | wc -c`)
+  built dist/client/index.html: 21,545 bytes raw, 8,079 bytes gzip (`npm run build`, then `wc -c` / `gzip -c | wc -c`)
 
 Media suite (docs/assets, 11 files, Playwright @2x export + lossless oxipng)
   og-image.png 2400x1260 · devto-cover.png 2000x840 · youtube-thumbnail.png 2560x1440 · devpost-thumbnail.png 2400x1600
   devpost-gallery.png 2400x1600 · readme-hero.png 2560x1280 · icon-512.png 1024x1024 · icon-1024.png 2048x2048 (2x of 1024)
   icon.svg · icon-animated.svg (6 s loop) · readme-hero-animated.svg (8 s loop, no script, no external refs)
-  frame QA: 17 frames captured and judged; 9/9 harness asserts PASS (poster usable, poster->beat change, seam pair identical,
+  frame QA (run locally in the private asset pipeline): 17 frames captured and judged; 9/9 harness asserts PASS (poster usable, poster->beat change, seam pair identical,
   plate opaque on white, icon visible at 16 px light + dark, accent appears)
 
-Example headline in the art: MY FICUS IS AFRAID OF GRAVY (labelled "example" on every still that shows a filed line)
+Example headline in the art: MY FICUS IS AFRAID OF GRAVY (labelled "EXAMPLE LINE/EDITION" on every asset that shows a filed line, incl. the animated hero header)
   columnWidth("MY FICUS IS AFRAID OF GRAVY") = 27 (src/server/play/rank.ts:20; COLUMN_MAX = 36) -> meter 27/36 col.
   prefix widths after each tile: MY 2 · MY FICUS 8 · +IS 11 · +AFRAID 18 · +OF 21 · +GRAVY 27
   three cut tiles (FICUS, AFRAID, GRAVY) + three glue tiles (MY, IS, OF in src/server/tiles/glue.ts) -> SCOOP · 3 at most
