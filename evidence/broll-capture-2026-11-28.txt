@@ -1,50 +1,69 @@
 README b-roll GIF (docs/broll.gif) — 2026-11-28 (measured, not estimated)
 
-WHAT IT SHOWS: the real Clippings webview bundle (dist/client, `npm run build` with HEAD 8af715d at capture; src/client unchanged since 3b02eee, the
+WHAT IT SHOWS: the real Clippings webview bundle (dist/client, `npm run build` with HEAD fbe7b76 at capture; src/client unchanged since 3b02eee, the
 client uploaded as clippings-press 0.0.23) answering /api/* with the REAL play + close code (src/server/play/play.ts,
 src/server/close/dailyClose.ts) over the in-memory fakes (src/server/__tests__/fakes.ts) and the test fixture sub
 (src/server/tiles/__fixtures__/sample.ts: posts written by us; sample players). LOCAL PREVIEW, not the Reddit runtime: same
 shape as scripts/preview-server.ts, plus a scripted day-1 close and a second close after the player votes. Not live Reddit data.
 
-dist/client sha256[:16] at capture: index.html 72d2f3e175d2b899, default.js 713f9e8b97e78571, default.css 974e23caeacfd9e9; rebuilt now from HEAD 8af715d with `npm run build`: identical
+dist/client sha256[:16] at capture: index.html 72d2f3e175d2b899, default.js 713f9e8b97e78571, default.css 974e23caeacfd9e9; rebuilt now from HEAD fbe7b76 with `npm run build`: identical
 The capture driver (scripted server, Playwright recorder, compositor) is kitchen tooling and is NOT in this repo; its scripted
 inputs, verbatim from the driver:
-  day 1 sample lines filed (player, line): [["panfry_pat", "MY FICUS DESERVES LASAGNA"], ["kettle_kate", "THE KETTLE IS A TOFFEE VOLCANO"], ["sourdough_sam", "WHY IS GRANDMA A BRICK ?"]]
-  day 2 sample lines filed (player, line): [["kettle_kate", "NEIGHBOR IS A CRUMPET QUEEN"], ["whisk_wren", "THE PORCH COLLAPSED !"], ["sourdough_sam", "A VINEGAR ROMANCE"]]
+  day 1 sample lines filed (player, line): [["panfry_pat", "MY FICUS DESERVES LASAGNA"], ["kettle_kate", "THE KETTLE IS A TOFFEE VOLCANO"], ["sourdough_sam", "THE LANDLORD BURPED !"]]
+  day 2 sample lines filed (player, line): [["kettle_kate", "NEIGHBOR SMELLS OF MUSTARD"], ["whisk_wren", "THE SQUIRRELS LAUNCHED A POTLUCK !"], ["sourdough_sam", "THE SADDEST DOORSTOP"]]
   day 1 votes: ["whisk_wren", "basil_bea", "gravy_gus", "ladle_lou"], each voting for panfry_pat's line whenever it is in a pair the real issuePairs deals them (else side a)
   before the day-2 close: ["basil_bea", "gravy_gus", "ladle_lou", "sourdough_sam", "kettle_kate", "panfry_pat"] vote the same way for the player's line (u/you)
 
 CAPTURE: headless Chromium (Playwright), 375 x 512 CSS px viewport (the inline post card), touch input, recorded at 2x:
 CDP Page.captureScreenshot (clip scale 2 -> 750 x 1024) in a loop alongside the taps, wall-clock timestamp per frame.
-take: 355 frames over 12.32 s = 28.8 fps; frames used in the GIF: 252, largest gap between used frames 59 ms
+take: 367 frames over 12.63 s = 29.1 fps; frames used in the GIF: 265, largest gap between used frames 42 ms
+next day (after the cut): 85 take frames from 9.78 s to the end of the take (12.63 s); the edit needs 2.86 s from 9.78 s, so the last 0.01 s
+show the take's final frame (the page is static there). Every hold in the GIF is a stretch where the page did not change;
+gifski merges identical frames, nothing is stretched. These capture statistics come from the kitchen driver's log: not reproducible
+from this repo alone.
 console errors during the take: 0
-taps (real touch events on the app's own controls): teaser SOURDOUGH, tab II, tray ESCAPED, quick TO, quick THE, tab I, tray OPERA, file, judge, proof a, proof b
+taps (real touch events on the app's own controls): teaser SOURDOUGH, tab II, tray ESCAPED, quick TO, quick THE, tab III, tray OPERA, file, judge, proof a, proof b
 
 EDIT (960 x 720 canvas; card 500 x 683 = the 375 x 512 card at 1.333x, Lanczos from the 2x frames):
-real time throughout (no speed change). Output 11.48 s: 8.044 s of the take played straight (frame 0 = the SnipIntro's cut post title ->
+real time throughout (no speed change). Output 11.72 s: 8.391 s of the take played straight (frame 0 = the SnipIntro's cut post title ->
 vote), one cut (the overnight close: a page slide into the next day's real load, launch plate then front page, which holds),
 then the loop: for the last 0.47 s the day-2 page slides back in from the left playing the 0.47 s of real tile-cutting that comes
 right before frame 0 in the take, so frame N-1 -> frame 0 is continuous. Overlays drawn
 on top of the captured pixels, never
 inside them: touch markers where each tap landed (shown from 0.10 s before the tap event: the press), a red pencil double
 underline under the winner's byline "headline by u/you", and the caption column (step rule, captions, the kicker "At the daily
-close", the post title quoted verbatim from the close below, and a footnote saying all of this).
+close", the post title quoted verbatim from the close below, and a short disclosure footnote; all verbatim under CAPTIONS).
+
+CAPTIONS (verbatim, burned into the GIF's right column, in order):
+  Words cut from this sub’s posts
+  Tap tiles into a headline
+  Instant scoop for fresh words
+  Judge which line runs
+  At the daily close
+  Winner titles tomorrow’s post
+  Tomorrow’s post title: “SOURDOUGH ESCAPED TO THE OPERA” — headline by u/you · Clippings No. 3
+  footnote (every frame): Real Clippings webview and game code in a local preview · sample sub, posts and players · votes scripted · Reddit API simulated · overlays added
+  the quote's dash is U+2014 (EM DASH), asserted equal to the close's title string; Newsreader 500 at 16 px draws it 10.9 px wide
+  (en dash 8.2 px, letter M 16.0 px), so it looks shorter than 1 em.
+SAMPLE SUB: r/clippings_sample is a name made up for the local preview (all posts written by us); any real subreddit of that name is unrelated.
 
 ON-SCREEN NUMBERS -> where each comes from (GET /api/edition as the player, same route the webview reads):
 day 2 front page: No. 2 · Sat, Nov 28 (openedAt 2026-11-28 13:00:01 UTC) · closes 2026-11-29 13:00:00 UTC · 3 filed · 21 new words · today's story "My sourdough starter has achieved sentience"
   page clock started at 2026-11-28 19:00:01 UTC (server clock; 18 h before the close -> the card reads "closes 17h 59m")
-  above the fold: "MY FICUS DESERVES LASAGNA" · headline by u/panfry_pat · No. 1 · chosen by votes · cut from 9 posts by 9 redditors
-  credit line: "Tiles cut from 9 posts by 10 redditors" · top line "NEIGHBOR IS A CRUMPET QUEEN" · column max 36
+  above the fold: "MY FICUS DESERVES LASAGNA" · headline by u/panfry_pat · No. 1 · chosen by votes · cut from 9 posts by 10 redditors
+  credit line: "Tiles cut from 10 posts by 10 redditors" · top line "NEIGHBOR SMELLS OF MUSTARD" · column max 36
 composer header: "No. 2 · 17h 59m" (same countdown) · meter 9/36 col. (SOURDOUGH) -> 17/36 col. (+ESCAPED) -> 20/36 col. (+TO) -> 24/36 col. (+THE) -> 30/36 col. (+OPERA)
 composer tray tabs: I II III IV TYPE (the 24-tile tray paged by the composer: src/client/App.tsx tabs, src/server/tiles/cut.ts TRAY_SIZE)
 judge screen: header "No. 2 · judging" · kicker "WHICH ONE RUNS?" · pair dots "◉ ○ ○" (3 pairs dealt) -> after the first pick "● ◉ ○"; the player picks on pairs 1 and 2
 filed: "SOURDOUGH ESCAPED TO THE OPERA" · scoop 3 · order 4 -> stamp "SCOOP · 3" · note "you were first to use 3 of 3 community words today" · 4 filed
 close (real runClose, source cron): rolled 2 -> 3 · winner "SOURDOUGH ESCAPED TO THE OPERA" by u/you · chosen by votes · sample votes cast 30
 tomorrow's post (FakeReddit.submitCustomPost, title from the close): t3_new3 "“SOURDOUGH ESCAPED TO THE OPERA” — headline by u/you · Clippings No. 3"
-day 3 front page: No. 3 · Sun, Nov 29 (openedAt 2026-11-29 13:00:01 UTC) · closes 23h 59m (closesAt 2026-11-30 13:00:00 UTC) · 0 filed · 21 new words
-  above the fold: "SOURDOUGH ESCAPED TO THE OPERA" · headline by u/you · No. 2 · chosen by votes · cut from 9 posts by 10 redditors
-  credit line: "Tiles cut from 9 posts by 9 redditors"
+day 3 tray: cut at the close from the sample posts dated inside day 2 (added to the simulated Reddit just before that close):
+  today's story "The toaster has joined a union" · 24 new words · credit "Tiles cut from 6 posts by 9 redditors"
+day 3 front page: No. 3 · Sun, Nov 29 (openedAt 2026-11-29 13:00:01 UTC) · closes 23h 59m (closesAt 2026-11-30 13:00:00 UTC) · 0 filed · 24 new words
+  above the fold: "SOURDOUGH ESCAPED TO THE OPERA" · headline by u/you · No. 2 · chosen by votes · cut from 10 posts by 10 redditors
+  credit line: "Tiles cut from 6 posts by 9 redditors"
   byline as rendered: "headline by u/you · No. 2 · chosen by votes"
 
-GIF: gifski --fps 25 --quality 100 --motion-quality 100 --lossy-quality 100 --extra --width 960 --repeat 0 · GIF89a · 960 x 720 · 201 frames (gifski merges identical frames) · 11.48 s · loop 0 (0 = forever)
-bytes: 4351268 (4.35 MB) · sha256 77a0c59ada324974dc45cf732ebf4ccbd485f4e8645ffbddd9fca43e3276a459
+GIF: gifski --fps 25 --quality 100 --motion-quality 100 --lossy-quality 100 --extra --width 960 --repeat 0 · GIF89a · 960 x 720 · 201 frames (gifski merges identical frames) · 11.72 s · loop 0 (0 = forever)
+bytes: 4364884 (4.36 MB) · sha256 b1a21383760057449ef46ae62b55f03686a19857464fe23653050009b9d7e945
