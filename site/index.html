@@ -26,7 +26,6 @@
 <link rel="preload" href="/fonts/courier-prime-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Newsreader";src:url(/fonts/newsreader-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"Newsreader";src:url(/fonts/newsreader-latin-500-normal.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
 @font-face{font-family:"Newsreader";src:url(/fonts/newsreader-latin-600-italic.woff2) format("woff2");font-weight:600;font-style:italic;font-display:swap}
 @font-face{font-family:"Courier Prime";src:url(/fonts/courier-prime-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Courier Prime";src:url(/fonts/courier-prime-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
@@ -54,7 +53,7 @@ img,video,svg{display:block;max-width:100%}
 .kick::after{content:"";flex:1;height:1px;background:var(--rule)}
 .kick small{font:400 13px/1 var(--font-data);letter-spacing:0;text-transform:none;color:var(--muted);order:2}
 .data{font-family:var(--font-data)}
-h2{font:500 clamp(30px,4.2vw,50px)/1.06 var(--font-body);letter-spacing:-.015em;margin:14px 0 14px;max-width:20ch}
+h2{font:400 clamp(30px,4.2vw,50px)/1.06 var(--font-body);letter-spacing:-.015em;margin:14px 0 14px;max-width:20ch}
 h3{font:400 23px/1.1 var(--font-head);letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px}
 p{margin:0 0 14px;max-width:66ch}
 .lede{font-size:20px;color:var(--ink);max-width:58ch}
@@ -82,15 +81,16 @@ section{padding:84px 0}
 .s2 .paper{background-color:var(--stock-glossy);background-image:linear-gradient(160deg,#fff 0%,var(--stock-glossy) 60%,#f1efe9 100%);font-family:"Abril Fatface",serif}
 .s3 .paper{background-color:var(--stock-salmon);font-family:var(--font-body);font-style:italic;font-weight:600}
 .s4 .paper{background-color:var(--stock-manila);font-family:var(--font-data);font-weight:700}
-.glue .paper{background:var(--stock-type);font-family:var(--font-body);font-weight:500;font-variant:small-caps;text-transform:lowercase;clip-path:none;border:1px solid var(--rule-soft)}
+.glue .paper{background:var(--stock-type);font-family:var(--font-body);font-weight:400;font-variant:small-caps;text-transform:lowercase;clip-path:none;border:1px solid var(--rule-soft)}
 
 /* ── hero ───────────────────────────────────────── */
 .hero{padding:24px 0 64px;overflow-x:clip}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:56px;align-items:start}
 .fold{position:relative;padding:6px 0 0}
-.hed{margin:18px 0 0;font-size:clamp(30px,4.6vw,62px);line-height:1;position:relative;max-width:12.5em}
+.hed{margin:18px 0 0;font-size:clamp(24px,7.6vw,62px);line-height:1;position:relative;max-width:12.5em}
 .hed .tile{animation:paste .62s cubic-bezier(.2,.9,.3,1.12) backwards;animation-delay:calc(var(--i)*95ms + 180ms)}
 @keyframes paste{from{opacity:0;transform:translate(var(--fx,0),var(--fy,-40px)) rotate(var(--fr,8deg)) scale(1.14)}}
+.hl{display:block;white-space:nowrap}
 .column{display:block;position:relative;border-top:1px solid var(--rule);border-bottom:1px dashed var(--before);padding:16px 0 12px;margin-top:6px}
 .meter{position:absolute;right:0;bottom:-30px;font:700 15px/1 var(--font-data);color:var(--before)}
 .stamp{display:inline-block;font:400 clamp(20px,2.6vw,30px)/1 var(--font-head);letter-spacing:.12em;text-transform:uppercase;color:var(--after);border:3px solid currentColor;border-radius:4px;padding:.28em .5em .22em;transform:rotate(var(--sr,-7deg));mix-blend-mode:multiply;background:transparent}
@@ -133,7 +133,7 @@ section{padding:84px 0}
 .step .shot{position:relative;background:var(--paper-hi);padding:7px;box-shadow:2px 8px 18px -12px rgba(28,26,22,.6);transform:rotate(var(--r));transition:transform .25s cubic-bezier(.2,.8,.3,1)}
 .step:hover .shot{transform:rotate(0) translateY(-5px)}
 .step .shot::after{content:counter(s);position:absolute;left:-12px;top:-14px;width:38px;height:38px;border:2px solid var(--before);border-radius:50% 46% 52% 48%;display:grid;place-items:center;font:700 18px/1 var(--font-data);color:var(--before);background:var(--bg);transform:rotate(-8deg)}
-.step img{width:100%;height:auto}
+.step img{width:100%;height:auto;aspect-ratio:750/1024;background:var(--stock-broadsheet)}
 .step h3{margin-top:22px}
 .step p{font-size:16.5px;line-height:1.45}
 .disclose{font:400 13.5px/1.5 var(--font-data);color:var(--muted);margin-top:26px;max-width:none}
@@ -190,7 +190,7 @@ section{padding:84px 0}
 .bx p{font-size:16px;margin:0}
 .bx.a{grid-column:span 3;grid-row:span 2}.bx.b{grid-column:span 3}.bx.c{grid-column:span 3}.bx.d{grid-column:span 2}.bx.e{grid-column:span 2}.bx.f{grid-column:span 2}
 .flair{align-self:flex-start;font:400 15px/1 var(--font-head);letter-spacing:.08em;text-transform:uppercase;padding:7px 12px 6px;border-radius:999px;background:var(--ink);color:var(--paper-hi)}
-.flair.u{background:var(--stock-salmon);color:var(--ink);text-transform:none;letter-spacing:.02em;font-family:var(--font-body);font-weight:500;font-size:15px}
+.flair.u{background:var(--stock-salmon);color:var(--ink);text-transform:none;letter-spacing:.02em;font-family:var(--font-body);font-weight:400;font-size:15px}
 .bx.a .big{font:700 clamp(28px,3.4vw,40px)/1.05 var(--font-data);letter-spacing:-.02em}
 .bx.a img{width:62%;height:auto;margin-top:auto;align-self:flex-end;transform:rotate(1.5deg);box-shadow:2px 8px 18px -12px rgba(28,26,22,.6);border:6px solid var(--paper-hi)}
 .morgue{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
@@ -228,7 +228,7 @@ section{padding:84px 0}
 .letters{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:48px}
 details{border-bottom:1px solid var(--rule-soft)}
 details:first-of-type{border-top:2px solid var(--rule)}
-summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:18px 2px;font:500 20px/1.3 var(--font-body);transition:color .16s ease}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:18px 2px;font:400 20px/1.3 var(--font-body);transition:color .16s ease}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"+";font:400 26px/1 var(--font-data);color:var(--before);transition:transform .2s ease}
 details[open] summary::after{transform:rotate(45deg)}
@@ -328,12 +328,9 @@ footer p{max-width:none;margin:0 0 6px}
     <div class="kick">A daily game for Reddit <small>closes once a day</small></div>
     <h1 class="hed"><span class="sr">Your subreddit wrote today's paper without meaning to.</span>
       <span class="column" aria-hidden="true">
-        <span class="tile s4" style="--r:-2deg;--i:0;--fx:-60px;--fy:-50px;--fr:-14deg"><span class="paper">YOUR</span></span>
-        <span class="tile s0" style="--r:1.4deg;--i:1;--fx:40px;--fy:-70px;--fr:10deg"><span class="paper">SUBREDDIT</span></span>
-        <span class="tile s1" style="--r:-1.6deg;--i:2;--fx:-30px;--fy:60px;--fr:-9deg"><span class="paper">WROTE</span></span>
-        <span class="tile s3" style="--r:2.2deg;--i:3;--fx:50px;--fy:50px;--fr:12deg"><span class="paper">TODAY’S</span></span>
-        <span class="tile s2" style="--r:-1deg;--i:4;--fx:70px;--fy:-40px;--fr:-11deg"><span class="paper">PAPER</span></span>
-        <span class="stamp" style="--sr:-8deg">Front page</span>
+        <span class="hl"><span class="tile s4" style="--r:-2deg;--i:0;--fx:-60px;--fy:-50px;--fr:-14deg"><span class="paper">YOUR</span></span> <span class="tile s0" style="--r:1.4deg;--i:1;--fx:40px;--fy:-70px;--fr:10deg"><span class="paper">SUBREDDIT</span></span></span>
+        <span class="hl"><span class="tile s1" style="--r:-1.6deg;--i:2;--fx:-30px;--fy:60px;--fr:-9deg"><span class="paper">WROTE</span></span> <span class="tile s3" style="--r:2.2deg;--i:3;--fx:50px;--fy:50px;--fr:12deg"><span class="paper">TODAY’S</span></span></span>
+        <span class="hl"><span class="tile s2" style="--r:-1deg;--i:4;--fx:70px;--fy:-40px;--fr:-11deg"><span class="paper">PAPER</span></span> <span class="stamp" style="--sr:-8deg">Front page</span></span>
         <span class="meter"><span data-count="34">34</span>/36 col.</span>
       </span>
     </h1>
@@ -346,7 +343,7 @@ footer p{max-width:none;margin:0 0 6px}
     </div>
   </div>
   <div class="pile">
-    <figure class="clip front"><img src="/shots/filed.webp" srcset="/shots/filed-375.webp 375w, /shots/filed.webp 750w" sizes="(max-width: 980px) 80vw, 390px" width="750" height="1024" alt="A filed headline SOURDOUGH ESCAPED TO THE OPERA with a red SCOOP · 3 stamp: you were first to use 3 of 3 community words today"><figcaption>No. 2 — your line, filed and stamped: SCOOP · 3</figcaption></figure>
+    <figure class="clip front"><img src="/shots/filed.webp" srcset="/shots/filed-375.webp 375w, /shots/filed-600.webp 600w, /shots/filed.webp 750w" sizes="(max-width: 980px) min(80vw, 360px), 390px" width="750" height="1024" alt="A filed headline SOURDOUGH ESCAPED TO THE OPERA with a red SCOOP · 3 stamp: you were first to use 3 of 3 community words today"><figcaption>No. 2 — your line, filed and stamped: SCOOP · 3</figcaption></figure>
     <p class="note">Real screens of the shipped webview in a local preview: sample sub r/clippings_sample, sample players, scripted votes.</p>
   </div>
 </div></section>
@@ -363,11 +360,11 @@ footer p{max-width:none;margin:0 0 6px}
   <h2 class="rv">The sub supplies the words. You do the cutting.</h2>
   <p class="lede rv">A daily puzzle written by its developer is the same in every community. A small hobby sub has nobody to write one of its own, so Clippings cuts each edition out of what the members already posted.</p>
   <div class="steps">
-    <div class="step rv"><figure class="shot" style="--r:-1.6deg"><img src="/shots/front.webp" srcset="/shots/front-375.webp 375w, /shots/front.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" alt="The front page of No. 2: yesterday's winner MY FICUS DESERVES LASAGNA, today's top line, and today's cuttings with 21 new since yesterday"></figure><h3>Scissors first</h3><p>Each day the desk cuts up to 24 word tiles from the sub’s newest posts and comments, plus 13 glue tiles.</p></div>
-    <div class="step rv"><figure class="shot" style="--r:1.2deg"><img src="/shots/compose.webp" srcset="/shots/compose-375.webp 375w, /shots/compose.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" alt="The composer: SOURDOUGH ESCAPED TO THE set on the column with the blue meter at 24/36 col., the tile tray below"></figure><h3>Paste a line</h3><p>Tap 2 to 8 tiles into a headline. The blue-pencil meter counts the column: it fits, or it runs over.</p></div>
-    <div class="step rv"><figure class="shot" style="--r:-1deg"><img src="/shots/filed.webp" srcset="/shots/filed-375.webp 375w, /shots/filed.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" alt="Filed: SCOOP · 3 stamp, you were first to use 3 of 3 community words today"></figure><h3>Get stamped</h3><p>File it and a red SCOOP stamp lands at once: the tiles nobody filed before you today.</p></div>
-    <div class="step rv"><figure class="shot" style="--r:1.8deg"><img src="/shots/vote.webp" srcset="/shots/vote-375.webp 375w, /shots/vote.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" alt="Judging: WHICH ONE RUNS? NEIGHBOR SMELLS OF MUSTARD or THE SADDEST DOORSTOP, pair 1 of 3"></figure><h3>Take the desk</h3><p>Judge up to 6 pairs of other readers’ headlines a day and answer one question: which one runs?</p></div>
-    <div class="step rv"><figure class="shot" style="--r:-1.4deg"><img src="/shots/result.webp" srcset="/shots/result-375.webp 375w, /shots/result.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" alt="Your line: if it wins at the close, tomorrow's post in r/clippings_sample is titled SOURDOUGH ESCAPED TO THE OPERA, headline by u/you, Clippings No. 3. Rank #1 of 4 filed"></figure><h3>Tomorrow’s title</h3><p>At the daily close the winning headline becomes the title of the next daily post, with its author’s byline.</p></div>
+    <div class="step rv"><figure class="shot" style="--r:-1.6deg"><img class="gate-img" data-src="/shots/front.webp" data-srcset="/shots/front-375.webp 375w, /shots/front.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" fetchpriority="low" alt="The front page of No. 2: yesterday's winner MY FICUS DESERVES LASAGNA, today's top line, and today's cuttings with 21 new since yesterday"><noscript><img src="/shots/front.webp" srcset="/shots/front-375.webp 375w, /shots/front.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" fetchpriority="low" alt="The front page of No. 2: yesterday's winner MY FICUS DESERVES LASAGNA, today's top line, and today's cuttings with 21 new since yesterday"></noscript></figure><h3>Scissors first</h3><p>Each day the desk cuts up to 24 word tiles from the sub’s newest posts and comments, plus 13 glue tiles.</p></div>
+    <div class="step rv"><figure class="shot" style="--r:1.2deg"><img class="gate-img" data-src="/shots/compose.webp" data-srcset="/shots/compose-375.webp 375w, /shots/compose.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" fetchpriority="low" alt="The composer: SOURDOUGH ESCAPED TO THE set on the column with the blue meter at 24/36 col., the tile tray below"><noscript><img src="/shots/compose.webp" srcset="/shots/compose-375.webp 375w, /shots/compose.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" fetchpriority="low" alt="The composer: SOURDOUGH ESCAPED TO THE set on the column with the blue meter at 24/36 col., the tile tray below"></noscript></figure><h3>Paste a line</h3><p>Tap 2 to 8 tiles into a headline. The blue-pencil meter counts the column: it fits, or it runs over.</p></div>
+    <div class="step rv"><figure class="shot" style="--r:-1deg"><img class="gate-img" data-src="/shots/filed.webp" data-srcset="/shots/filed-375.webp 375w, /shots/filed.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" fetchpriority="low" alt="Filed: SCOOP · 3 stamp, you were first to use 3 of 3 community words today"><noscript><img src="/shots/filed.webp" srcset="/shots/filed-375.webp 375w, /shots/filed.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" fetchpriority="low" alt="Filed: SCOOP · 3 stamp, you were first to use 3 of 3 community words today"></noscript></figure><h3>Get stamped</h3><p>File it and a red SCOOP stamp lands at once: the tiles nobody filed before you today.</p></div>
+    <div class="step rv"><figure class="shot" style="--r:1.8deg"><img class="gate-img" data-src="/shots/vote.webp" data-srcset="/shots/vote-375.webp 375w, /shots/vote.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" fetchpriority="low" alt="Judging: WHICH ONE RUNS? NEIGHBOR SMELLS OF MUSTARD or THE SADDEST DOORSTOP, pair 1 of 3"><noscript><img src="/shots/vote.webp" srcset="/shots/vote-375.webp 375w, /shots/vote.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" fetchpriority="low" alt="Judging: WHICH ONE RUNS? NEIGHBOR SMELLS OF MUSTARD or THE SADDEST DOORSTOP, pair 1 of 3"></noscript></figure><h3>Take the desk</h3><p>Judge up to 6 pairs of other readers’ headlines a day and answer one question: which one runs?</p></div>
+    <div class="step rv"><figure class="shot" style="--r:-1.4deg"><img class="gate-img" data-src="/shots/result.webp" data-srcset="/shots/result-375.webp 375w, /shots/result.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" fetchpriority="low" alt="Your line: if it wins at the close, tomorrow's post in r/clippings_sample is titled SOURDOUGH ESCAPED TO THE OPERA, headline by u/you, Clippings No. 3. Rank #1 of 4 filed"><noscript><img src="/shots/result.webp" srcset="/shots/result-375.webp 375w, /shots/result.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" fetchpriority="low" alt="Your line: if it wins at the close, tomorrow's post in r/clippings_sample is titled SOURDOUGH ESCAPED TO THE OPERA, headline by u/you, Clippings No. 3. Rank #1 of 4 filed"></noscript></figure><h3>Tomorrow’s title</h3><p>At the daily close the winning headline becomes the title of the next daily post, with its author’s byline.</p></div>
   </div>
   <p class="disclose rv">Screens: the shipped webview over the real play and close code in a local preview (sample sub, sample players, scripted votes, simulated Reddit API and clock). Frames from the take described in evidence/demo-video-2026-11-28.txt.</p>
 </div></section>
@@ -418,9 +415,9 @@ footer p{max-width:none;margin:0 0 6px}
   <h2 class="rv">The winning line becomes tomorrow’s post title.</h2>
   <p class="lede rv">At the close a scheduled job crowns the winner, posts the next edition titled with it, gives the author a byline and updates the Copy desk comment. The close is idempotent: a crash halfway resumes, and Reddit gets one post.</p>
   <div class="press">
-    <figure class="shot rv" style="--r:-1.5deg"><img src="/shots/result.webp" srcset="/shots/result-375.webp 375w, /shots/result.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" alt="Result card: if it wins at the close, tomorrow's post is titled SOURDOUGH ESCAPED TO THE OPERA, headline by u/you, Clippings No. 3"><figcaption>Before the close</figcaption></figure>
+    <figure class="shot rv" style="--r:-1.5deg"><img src="/shots/result.webp" srcset="/shots/result-375.webp 375w, /shots/result.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" fetchpriority="low" alt="Result card: if it wins at the close, tomorrow's post is titled SOURDOUGH ESCAPED TO THE OPERA, headline by u/you, Clippings No. 3"><figcaption>Before the close</figcaption></figure>
     <svg class="arrow" viewBox="0 0 90 40" aria-hidden="true"><path d="M4 22c22-9 46-11 72-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M66 9l12 10-14 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <figure class="shot rv" style="--r:1.5deg"><img src="/shots/front3.webp" srcset="/shots/front3-375.webp 375w, /shots/front3.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" alt="No. 3 front page with SOURDOUGH ESCAPED TO THE OPERA above the fold, stamped FRONT PAGE"><figcaption>The next morning</figcaption></figure>
+    <figure class="shot rv" style="--r:1.5deg"><img src="/shots/front3.webp" srcset="/shots/front3-375.webp 375w, /shots/front3.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" fetchpriority="low" alt="No. 3 front page with SOURDOUGH ESCAPED TO THE OPERA above the fold, stamped FRONT PAGE"><figcaption>The next morning</figcaption></figure>
     <div class="desk rv">
       <div class="lab">The post the close submitted (simulated Reddit API)</div>
       <p class="post">“SOURDOUGH ESCAPED TO THE OPERA” — headline by u/you · Clippings No. 3</p>
@@ -445,7 +442,7 @@ footer p{max-width:none;margin:0 0 6px}
 <section class="local" id="local"><div class="wrap">
   <h2 class="rv">It lives in the feed, not beside it.</h2>
   <div class="bento">
-    <div class="bx a rv"><span class="flair">Edition 2 · 4 filed</span><span class="data" style="font-size:12.5px;color:var(--muted)">as the preview’s No. 2 would read · format EDITION n · n FILED (src/server/close/titles.ts)</span><p class="big">The post flair counts the day.</p><p>Every daily post carries its edition number and how many lines were filed, right in the feed.</p><img src="/shots/front.webp" srcset="/shots/front-375.webp 375w, /shots/front.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" alt="Front page credit line: today's tiles cut from 10 threads by 10 redditors"></div>
+    <div class="bx a rv"><span class="flair">Edition 2 · 4 filed</span><span class="data" style="font-size:12.5px;color:var(--muted)">as the preview’s No. 2 would read · format EDITION n · n FILED (src/server/close/titles.ts)</span><p class="big">The post flair counts the day.</p><p>Every daily post carries its edition number and how many lines were filed, right in the feed.</p><img src="/shots/front.webp" srcset="/shots/front-375.webp 375w, /shots/front.webp 750w" sizes="(max-width: 640px) 46vw, (max-width: 980px) 45vw, 300px" width="750" height="1024" loading="lazy" fetchpriority="low" alt="Front page credit line: today's tiles cut from 10 threads by 10 redditors"></div>
     <div class="bx b rv"><span class="flair u">Front-page byline ×2</span><p>A crowned author gets the user flair “Front-page byline”, with ×N added from the second win, and never over a flair they chose.</p></div>
     <div class="bx c rv"><h3>The morgue</h3><ul class="morgue"><li><span>“SOURDOUGH ESCAPED TO THE OPERA”</span><span>No. 2 · u/you</span></li><li><span>“MY FICUS DESERVES LASAGNA”</span><span>No. 1 · u/panfry_pat</span></li></ul><p>Every past edition’s winner, byline and source counts. (Preview sample shown.)</p></div>
     <div class="bx d rv"><h3>Credit lines</h3><p>“Cut from 10 threads by 10 redditors.” Source authors are counted, never named.</p></div>
@@ -544,6 +541,8 @@ footer p{max-width:none;margin:0 0 6px}
   var m=document.querySelector('.meter [data-count]');if(m&&!reduce){setTimeout(function(){count(m)},250)}
   function play(tape){if(reduce)return;tape.classList.add('play');var ls=tape.querySelectorAll('.ln');
     ls.forEach(function(l,i){setTimeout(function(){l.classList.add('on')},180+i*230)})}
+  var gi=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var i=e.target;if(i.dataset.srcset)i.srcset=i.dataset.srcset;i.src=i.dataset.src;gi.unobserve(i)})},{rootMargin:'400px 900px'});
+  document.querySelectorAll('img.gate-img').forEach(function(i){gi.observe(i)});
   var v=document.querySelector('.reel video');
   if(v){var po=new IntersectionObserver(function(es){if(es[0].isIntersecting){v.poster=v.dataset.poster;po.disconnect()}},{rootMargin:'600px 0px'});po.observe(v);
     var vo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){if(!reduce){v.preload='auto';v.play().catch(function(){})}}else{v.pause()}})},{threshold:.35});vo.observe(v);
