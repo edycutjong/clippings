@@ -240,6 +240,8 @@ export function Vote({ view, onDone }: { view: EditionView; onDone: (moved: bool
   const [roundDone, setRoundDone] = useState(false);
   const [left, setLeft] = useState(view.me?.pairsLeft ?? 0);
   const startTop = useRef(view.top[0]?.id ?? null);
+  // the line THIS player's vote put on top, while it is still there (cleared the moment the board moves off it)
+  const movedTo = useRef<string | null>(null);
 
   const [judged, setJudged] = useState(0);
   const votedOn = useRef(new Set<string>());
@@ -349,10 +351,13 @@ export function Vote({ view, onDone }: { view: EditionView; onDone: (moved: bool
         setJudged((j) => j + 1);
         votedOn.current.add(pair.a.id).add(pair.b.id);
       }
-      // claim "your votes moved…" only when the new #1 is a line THIS player voted on (never their own) and it changed
+      // claim "your votes moved…" only while the #1 is a line THIS player's vote put there (never their own, never the
+      // round's starting #1). The server compares against the board just before THIS vote, so others' votes never count
+      // as yours; and a later vote (yours or anyone's) that moves the board off that line withdraws the claim.
       const top = r.body.topId;
-      // the server compares against the board just before THIS vote, so others' votes never count as yours
-      if (r.body.topChanged && top === winner && top !== ownId && top !== startTop.current) setMoved(true);
+      if (r.body.topChanged && top === winner && top !== ownId && top !== startTop.current) movedTo.current = top;
+      else if (top !== movedTo.current) movedTo.current = null;
+      setMoved(movedTo.current !== null);
     } else if (r.body.code !== "voted") {
       // any failure ends the round on the screen that always has "See your result" — never a pair that can't be judged
       setErr(r.body.error ?? "That vote didn't land");
