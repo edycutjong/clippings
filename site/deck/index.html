@@ -159,27 +159,27 @@ body.presenter .notes{display:block;position:fixed;left:0;right:0;bottom:0;max-h
 </section>
 
 <section class="slide sl2" aria-label="2: problem">
-  <div class="top"><span>The problem</span><small>02</small></div>
+  <div class="top"><span>The problem</span><small>Page 2</small></div>
   <h2>A daily puzzle written by its developer is the same in every community.</h2>
   <p class="big">A small hobby sub has nobody to write a daily one of its own. Its members already write every day: posts and comments.</p>
-  <div class="foot"><span>Goal: a new front page every morning without a moderator writing a word</span><span>02 / 10</span></div>
+  <div class="foot"><span>Goal: a new front page every morning without a moderator writing a word</span><span>Page 2 of 10</span></div>
   <aside class="notes">The test we set ourselves: a moderator of a hobby sub should get a new front page every morning without writing a word. No author to staff, no AI in the product.</aside>
 </section>
 
 <section class="slide" aria-label="3: the loop">
-  <div class="top"><span>The paste-up · one edition</span><small>03</small></div>
+  <div class="top"><span>The paste-up · one edition</span><small>Page 3</small></div>
   <div class="row r4">
     <div class="step"><figure class="shot" style="--r:-1.5deg"><img src="/shots/front.webp" width="750" height="1024" alt="Front page with today's cuttings"></figure><h3>Cut</h3><p>Up to 24 tiles from the sub’s own text, plus 13 glue tiles.</p></div>
     <div class="step"><figure class="shot" style="--r:1.2deg"><img src="/shots/compose.webp" width="750" height="1024" alt="Composer with the column meter at 24/36 col."></figure><h3>File</h3><p>2 to 8 tiles that fit the 36-character column.</p></div>
     <div class="step"><figure class="shot" style="--r:-1deg"><img src="/shots/vote.webp" width="750" height="1024" alt="Which one runs? pair vote"></figure><h3>Judge</h3><p>Up to 6 pairs a day: which one runs?</p></div>
     <div class="step"><figure class="shot" style="--r:1.6deg"><img src="/shots/result.webp" width="750" height="1024" alt="Result: tomorrow's post title if it wins"></figure><h3>Close</h3><p>The winner titles tomorrow’s post, with a byline.</p></div>
   </div>
-  <div class="foot"><span>Screens: shipped webview, local preview, sample sub, scripted votes</span><span>03 / 10</span></div>
+  <div class="foot"><span>Screens: shipped webview, local preview, sample sub, scripted votes</span><span>Page 3 of 10</span></div>
   <aside class="notes">Tiles from the same post share a paper stock, so a headline reads as a collage. The column meter counts characters against 36 (COLUMN_MAX). Votes are pair comparisons, capped at 6 per edition (PAIR_CAP).</aside>
 </section>
 
 <section class="slide" aria-label="4: the stamp">
-  <div class="top"><span>Stamped · scored on filing</span><small>04</small></div>
+  <div class="top"><span>Stamped · scored on filing</span><small>Page 4</small></div>
   <div class="row r2" style="align-items:center">
     <div>
       <span class="stamp" style="--sr:-6deg;font-size:96px;border-width:7px">Scoop · 3</span>
@@ -188,12 +188,12 @@ body.presenter .notes{display:block;position:fixed;left:0;right:0;bottom:0;max-h
     </div>
     <figure class="shot" style="--r:1.5deg;width:560px;justify-self:center"><img src="/shots/filed.webp" width="750" height="1024" alt="SCOOP · 3: you were first to use 3 of 3 community words today"></figure>
   </div>
-  <div class="foot"><span>Red ink only when you brought something new · black ink: filing order</span><span>04 / 10</span></div>
+  <div class="foot"><span>Red ink only when you brought something new · black ink: filing order</span><span>Page 4 of 10</span></div>
   <aside class="notes">Instant scoop on filing: hIncrBy returns 1 for a tile nobody used today. The first filer with a scoop gets FIRST ON THE PAGE. No new words: black ink with the filing order. One line per person per edition (second filing returns 409).</aside>
 </section>
 
 <section class="slide" aria-label="5: press time">
-  <div class="top"><span>Press time · the close</span><small>05</small></div>
+  <div class="top"><span>Press time · the close</span><small>Page 5</small></div>
   <div class="row" style="grid-template-columns:420px 420px 1fr;align-items:center">
     <figure class="shot" style="--r:-1.5deg"><img src="/shots/result.webp" width="750" height="1024" alt="Before the close"><figcaption>Before the close</figcaption></figure>
     <figure class="shot" style="--r:1.5deg"><img src="/shots/front3.webp" width="750" height="1024" alt="The next morning: FRONT PAGE"><figcaption>The next morning</figcaption></figure>
@@ -203,12 +203,12 @@ body.presenter .notes{display:block;position:fixed;left:0;right:0;bottom:0;max-h
       <p style="font-size:32px;line-height:1.3;margin:0">Runs exactly once: a crash halfway resumes, and Reddit gets one post.</p>
     </div>
   </div>
-  <div class="foot"><span>Local preview · verbatim from evidence/demo-video-2026-11-28.txt</span><span>05 / 10</span></div>
+  <div class="foot"><span>Local preview · verbatim from evidence/demo-video-2026-11-28.txt</span><span>Page 5 of 10</span></div>
   <aside class="notes">Daily close at 13:00 UTC as configured (first scheduled close not yet observed live). Winner: Wilson lower bound on pair win rate, z = 1.96, so 7 of 10 (0.397) beats 1 of 1 (0.207); ties go to pairs won, scoop, earliest filing. Owner-token mutex; reconcile adopts an accepted post instead of posting twice.</aside>
 </section>
 
 <section class="slide sl6" aria-label="6: Reddit-y">
-  <div class="top"><span>Local edition · Reddit-y through the mechanic</span><small>06</small></div>
+  <div class="top"><span>Local edition · Reddit-y through the mechanic</span><small>Page 6</small></div>
   <div class="row r3">
     <div class="card"><span class="flair" style="align-self:flex-start">Edition 6 · 34 filed</span><p>The post flair counts the day, in the feed.</p></div>
     <div class="card"><span class="flair u" style="align-self:flex-start">Front-page byline ×2</span><p>Winner’s user flair, never over one they chose.</p></div>
@@ -217,12 +217,12 @@ body.presenter .notes{display:block;position:fixed;left:0;right:0;bottom:0;max-h
     <div class="card"><h3>The morgue</h3><p>Every past winner, byline and source counts.</p></div>
     <div class="card"><h3>Streaks</h3><p>“Filed 3 days running.”</p></div>
   </div>
-  <div class="foot"><span>Flair format EDITION n · n FILED · src/server/close/titles.ts</span><span>06 / 10</span></div>
+  <div class="foot"><span>Flair format EDITION n · n FILED · src/server/close/titles.ts</span><span>Page 6 of 10</span></div>
   <aside class="notes">Reddit is the content source and the stage: tiles come from the sub, the winner returns to the feed as a post title, flair and the Copy desk comment carry the game inside Reddit's own surfaces.</aside>
 </section>
 
 <section class="slide sl7" aria-label="7: safety">
-  <div class="top"><span>Blue pencil · the blocklist runs before the scissors</span><small>07</small></div>
+  <div class="top"><span>Blue pencil · the blocklist runs before the scissors</span><small>Page 7</small></div>
   <div class="flow">
     <div class="gate in"><b>Words</b><span>newest posts + comments</span></div>
     <div class="gate"><b>Profanity</b><span>dataset + l33t</span></div>
@@ -235,35 +235,35 @@ body.presenter .notes{display:block;position:fixed;left:0;right:0;bottom:0;max-h
     <p style="font-size:32px;line-height:1.35;margin:0">Filed lines re-checked for combinations like YOU + a death word. A risky winner is held back; the next line is crowned.</p>
     <ol class="rungs"><li>Today’s text</li><li>7 days</li><li>Up to 3 source subs</li><li><span><span class="house">HOUSE</span> top-up to 16, never scored</span></li></ol>
   </div>
-  <div class="foot"><span>Thin days widen one rung at a time</span><span>07 / 10</span></div>
+  <div class="foot"><span>Thin days widen one rung at a time</span><span>Page 7 of 10</span></div>
   <aside class="notes">Skips NSFW, spoiler, removed, spam and app-authored items; strips links and usernames; source authors counted, never stored by name in tile data. Mods can spike a headline from the mod menu.</aside>
 </section>
 
 <section class="slide dark sl8" aria-label="8: proof">
-  <div class="top"><span>On the wire · proof</span><small>08</small></div>
+  <div class="top"><span>On the wire · proof</span><small>Page 8</small></div>
   <div class="nums">
     <div class="num"><b>118</b><span>tests across 7 files</span><code>npm test</code></div>
     <div class="num"><b>13/13</b><span>loop probe on real Devvit Redis</span><code>clippings-press 0.0.24, dev sub</code></div>
     <div class="num"><b>0.397</b><span>beats 0.207: 7 of 10 over 1 of 1</span><code>wilson(), src/server/play/rank.ts</code></div>
   </div>
   <div class="tape">LOOP-PROBE second-filing-409 <span class="ok">ok</span> 409<br>LOOP-PROBE close-crowns <span class="ok">ok</span> {…,"chosenBy":"votes"}<br>LOOP-PROBE done 13/13 <span class="ok">ok</span> in 3479 ms</div>
-  <div class="foot"><span>evidence/p4-live-upgrade-v0.0.24-2026-11-28.txt · Reddit writes stubbed</span><span>08 / 10</span></div>
+  <div class="foot"><span>evidence/p4-live-upgrade-v0.0.24-2026-11-28.txt · Reddit writes stubbed</span><span>Page 8 of 10</span></div>
   <aside class="notes">The probe ran on upgrade in our dev subreddit against real Devvit Redis; Reddit writes were stubbed. Bugs found in review became regression tests: epoch on filing, share desk lock, the close mutex, the watched vote re-score.</aside>
 </section>
 
 <section class="slide manila sl9" aria-label="9: corrections">
-  <div class="top"><span>Corrections · what is not proven yet</span><small>09</small></div>
+  <div class="top"><span>Corrections · what is not proven yet</span><small>Page 9</small></div>
   <ol class="corr">
     <li><span>No outside players yet. The loop was proven on real Devvit Redis by a scripted live probe and in local previews, not by a crowd.</span></li>
     <li><span>The first scheduled close has not been observed live yet.</span></li>
     <li><span>The GIF is a simulation: sample sub, sample players, scripted votes.</span></li>
   </ol>
-  <div class="foot"><span>Quoted from the README’s honest limits</span><span>09 / 10</span></div>
+  <div class="foot"><span>Quoted from the README’s honest limits</span><span>Page 9 of 10</span></div>
   <aside class="notes">We state the limits before a judge finds them. The probe stubs Reddit writes, so no winner-titled post exists on Reddit yet.</aside>
 </section>
 
 <section class="slide" aria-label="10: try it">
-  <div class="top"><span>Bring scissors</span><small>10</small></div>
+  <div class="top"><span>Bring scissors</span><small>Page 10</small></div>
   <div class="row" style="grid-template-columns:1fr 380px;align-items:center;gap:90px">
     <div>
       <p class="hed" style="font-size:88px;line-height:1;margin:0" aria-label="Tomorrow's title is in your comments">
@@ -278,7 +278,7 @@ body.presenter .notes{display:block;position:fixed;left:0;right:0;bottom:0;max-h
     </div>
     <div class="qr" role="img" aria-label="QR code for https://clippings.edycu.dev/"><svg viewBox="0 0 29 29" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1C1A16" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM11 0h1v1h-1zM13 0h1v1h-1zM16 0h1v1h-1zM19 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM16 1h1v1h-1zM17 1h1v1h-1zM18 1h1v1h-1zM19 1h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM13 2h1v1h-1zM14 2h1v1h-1zM16 2h1v1h-1zM19 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM19 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM14 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM13 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM13 7h1v1h-1zM14 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM19 8h1v1h-1zM24 8h1v1h-1zM27 8h1v1h-1zM0 9h1v1h-1zM5 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM25 9h1v1h-1zM28 9h1v1h-1zM3 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM1 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM12 11h1v1h-1zM15 11h1v1h-1zM17 11h1v1h-1zM19 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM27 11h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM20 12h1v1h-1zM21 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM25 12h1v1h-1zM27 12h1v1h-1zM28 12h1v1h-1zM1 13h1v1h-1zM3 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM20 13h1v1h-1zM21 13h1v1h-1zM22 13h1v1h-1zM25 13h1v1h-1zM28 13h1v1h-1zM2 14h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM2 15h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM0 16h1v1h-1zM1 16h1v1h-1zM2 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM11 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM17 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM22 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM1 17h1v1h-1zM4 17h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM12 17h1v1h-1zM14 17h1v1h-1zM15 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM0 18h1v1h-1zM3 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM13 18h1v1h-1zM17 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM24 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM1 19h1v1h-1zM2 19h1v1h-1zM3 19h1v1h-1zM4 19h1v1h-1zM8 19h1v1h-1zM12 19h1v1h-1zM15 19h1v1h-1zM17 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM0 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM13 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM11 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM27 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM18 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM27 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM9 25h1v1h-1zM11 25h1v1h-1zM14 25h1v1h-1zM15 25h1v1h-1zM20 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM26 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM14 26h1v1h-1zM17 26h1v1h-1zM20 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM15 27h1v1h-1zM20 27h1v1h-1zM24 27h1v1h-1zM27 27h1v1h-1zM0 28h1v1h-1zM1 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM16 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM24 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1z"/></svg></div>
   </div>
-  <div class="foot"><span>MIT · Devvit Web · fonts SIL OFL</span><span>10 / 10</span></div>
+  <div class="foot"><span>MIT · Devvit Web · fonts SIL OFL</span><span>Page 10 of 10</span></div>
   <aside class="notes">Thank you. The landing page has the real screens, the probe excerpt and the honest limits.</aside>
 </section>
 
