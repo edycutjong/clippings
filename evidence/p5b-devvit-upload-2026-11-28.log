@@ -1,0 +1,16 @@
+Running build command: "vite build"... done
+Automatically bumped app version to: 0.0.25
+Building... done
+›   Warning: This app was built with Node.js 22.22.0, which is outdated. We
+›   recommend Node.js 24. See
+›   https://docs.npmjs.com/downloading-and-installing-node-js-and-npm for how
+›   to upgrade.
+Uploading... ⣟
+Uploading new WebView assets, 5 remaining (283.13KB)... ⣷
+Uploading new WebView assets, 4 remaining (241.73KB)...
+Uploading new WebView assets, 3 remaining (220.22KB)...
+Uploading new WebView assets, 2 remaining (204.9KB)... ⣾
+Uploading new WebView assets, 1 remaining (153.32KB)... ⣟
+Uploading new WebView assets, 0 remaining (0B)... 5 new WebView assets uploaded.
+Finishing upload... done
+✨ Visit https://developers.reddit.com/apps/clippings-press to view your app!
