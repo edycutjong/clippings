@@ -92,18 +92,18 @@ Clippings only works on Devvit Web: it needs the Reddit API to read the host sub
 |---|---|
 | Tests | **118** across 7 files (`npm test`) |
 | Type check | `npm run typecheck` runs `tsc --noEmit` on the server and client configs |
-| Live checks on the dev subreddit | loop probe 13/13 on six logged dev-sub upgrades (v0.0.11 to v0.0.18), logs in [`evidence/`](evidence/) |
+| Live checks on the dev subreddit | loop probe 13/13 on seven logged dev-sub upgrades (v0.0.11 to v0.0.24), logs in [`evidence/`](evidence/) |
 
 ### Attacks defeated
 
 | Control | Why it is load-bearing | Test |
 |---|---|---|
-| Harm combinations refused at filing | `YOU` plus a SOFT death word would turn a player's headline into an attack on another user | `src/server/play/play.test.ts:138`, `src/server/tiles/tiles.test.ts:72` |
+| Harm combinations refused at filing | `YOU` plus a SOFT death word would turn a player's headline into an attack on another user | `src/server/play/play.test.ts:142`, `src/server/tiles/tiles.test.ts:72` |
 | HARD and SOFT bands never overlap | a word cannot be both unfit to cut and safe to show | `src/server/tiles/tiles.test.ts:66` |
-| Filing is one transaction | a failure inside it writes nothing, and a retry files normally | `src/server/play/play.test.ts:156`, `:168` |
-| One filing per player per edition | a second filing returns the stored line (409), so counts cannot be inflated | `src/server/play/play.test.ts:115` |
-| Tray from another edition cannot file | tile ids repeat daily, so a stale tab must not file into today | `src/server/play/play.test.ts:103` |
-| Votes only on dealt pairs, capped at 6 per edition | no vote stuffing by forging a pair id | `src/server/play/play.test.ts:276`, `:282` |
+| Filing is one transaction | a failure inside it writes nothing, and a retry files normally | `src/server/play/play.test.ts:160`, `:172` |
+| One filing per player per edition | a second filing returns the stored line (409), so counts cannot be inflated | `src/server/play/play.test.ts:119` |
+| Tray from another edition cannot file | tile ids repeat daily, so a stale tab must not file into today | `src/server/play/play.test.ts:107` |
+| Votes only on dealt pairs, capped at 6 per edition | no vote stuffing by forging a pair id | `src/server/play/play.test.ts:300`, `:306` |
 | Close runs exactly once | a crash mid-close resumes at every stage with one post, once-counted win | `src/server/close/close.test.ts:248` |
 | Publish retried after Reddit accepted the post | reconcile adopts the existing post instead of posting twice | `src/server/close/close.test.ts:127` |
 | Mutex released by its owner's token only | a deferred run never deletes a successor's lock | `src/server/close/close.test.ts:182` |
@@ -118,7 +118,7 @@ Clippings only works on Devvit Web: it needs the Reddit API to read the host sub
 4. **Thin source subs can miss the tile floor.** The demo sub's own text measured 1 item and 3 usable words against a floor of 10 and 30, so its first edition used HOUSE tiles. The ladder (7 days, source subs, HOUSE) exists for exactly this and is tested, but a real thin sub is still a weaker game.
 5. **A Reddit timeout after a share reply was accepted can duplicate the reply on retry.** The port has no reply lookup.
 6. **Journeys receipts have not been observed.**
-7. **The server bundle is large** (word lists for the blocklist and tile filter are bundled into it). It started fine on every logged dev-sub upgrade (v0.0.11 to v0.0.18), but there is no cold-start benchmark.
+7. **The server bundle is large** (word lists for the blocklist and tile filter are bundled into it). It started fine on every logged dev-sub upgrade (v0.0.11 to v0.0.24), but there is no cold-start benchmark.
 8. **Whether Devvit gates `/internal/*` from webview fetches is not established** by the documentation we have; the internal routes assume it does.
 9. **No client unit harness.** Reload timing and double taps were walked headless instead of tested.
 

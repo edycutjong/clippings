@@ -35,3 +35,13 @@ It also feeds the developer-satisfaction survey.
    install run enqueued it and the upgrade run read it back.
 9. **`onAppUpgrade` is a headless test hook.** `devvit upload` and then `devvit install <sub>` upgrades the install and fires
    `onAppUpgrade`. We use it to log the tray report on every upgrade. On playtest subs only (named `*_dev` by our convention, not a platform flag), it also re-runs the spike and a thin-day ladder simulation, without anyone opening a mod menu.
+
+## 2026-11-28 — platform limits met while building (P5)
+
+10. **Journeys events are dropped until an app passes review.** The hackathon asks entrants not to publish, so an unpublished
+    game has no Journeys data to show. What we do: the events are wired, fire and forget, and never throw into the game.
+11. **User actions run as the app account for unapproved apps** (Devvit docs, "Differences during playtesting"). A player's
+    "share" therefore posts from the app; we label the reply as app-authored.
+12. **We could not drive an in-feed post headlessly.** Our automated browser could not open the post, so the webview was
+    verified in a local preview over the real game code plus a live loop probe on the dev sub's Redis.
+
