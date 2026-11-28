@@ -1,6 +1,6 @@
 Demo video (assets, uploaded to YouTube by the human) — 2026-11-28 (measured, not estimated)
 
-WHAT IT SHOWS: the real Clippings webview bundle (dist/client, `npm run build` from HEAD 84f4b61; dist/client sha256[:16]
+WHAT IT SHOWS: the real Clippings webview bundle (dist/client, `npm run build` from HEAD a83dbe5; dist/client sha256[:16]
 index.html 465930b9a1ae20dc) answering /api/* with the REAL play + close code (src/server/play/play.ts,
 src/server/close/dailyClose.ts) over the in-memory fakes (src/server/__tests__/fakes.ts) and the test fixture sub
 (src/server/tiles/__fixtures__/sample.ts: posts written by us; sample players). LOCAL PREVIEW, not the Reddit runtime: the same
@@ -40,7 +40,7 @@ EDIT (1920 x 1080, 30 fps, the 750 x 1024 frames at 1:1 on a newsprint canvas): 
   0.00-35.46 s = take 0.36-35.82 s played straight (from the SnipIntro cut, after the launch plate);
   ONE cut, 35.46-38.76 s: the overnight close. The last day-2 frame (take 35.82 s) holds and dims for
     1.2 s, then the first painted next-day frame (take 36.39 s) slides in and holds; the clock was moved forward to the close (said on screen);
-  38.76 s-end = take 36.39 s onward, played straight; the end card fades in at 44.53 s (the take ends at 43.80 s; anything later sits under the end card).
+  38.76 s-end = take 36.39 s onward, played straight; the end card fades in at 44.53 s (video time); take frames after take time 42.17 s sit under it (the take is 43.80 s long).
   Added on top: touch rings at each tap, a pencil underline under the winner's byline, captions, the end card, and slow camera
   pushes over the holds (max 1.04x, top-anchored; at that scale only the card's own side padding leaves the frame).
   Footage disclosure chip on every frame: LOCAL PREVIEW · SAMPLE SUB · SCRIPTED VOTES
