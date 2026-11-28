@@ -69,7 +69,7 @@ figure{margin:0}
 .cover{display:grid;grid-template-columns:1.3fr .7fr;gap:80px;align-items:center;flex:1}
 .np{width:620px;color:var(--ink);display:block}
 .cover .hed{font-size:104px;line-height:1;margin-top:40px;position:relative}
-.cover .stamp{position:relative;top:.08em;margin-left:.3em;vertical-align:middle;font-size:40px}
+.cover .stamp{position:relative;top:.14em;margin-left:-.35em;z-index:1;background:rgba(248,245,238,.55);vertical-align:middle;font-size:40px}
 .cover .deckline{font:600 italic 54px/1.1 var(--font-body);margin:70px 0 0}
 /* grids */
 .row{display:grid;gap:48px;margin-top:54px;flex:1;align-items:start}
@@ -84,7 +84,7 @@ figure{margin:0}
 .gate+.gate{border-left:0}
 .gate b{display:block;font:400 34px/1 var(--font-head);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
 .gate span{font-size:24px;line-height:1.3}
-.gate.in{background:var(--ink);color:var(--paper-hi)}.gate.out{background:var(--before);color:var(--paper-hi)}
+.gate.in{background:var(--ink);color:var(--paper-hi)}.gate.out{background:var(--paper-hi);box-shadow:inset 0 -6px 0 var(--before)}
 .rungs{list-style:none;margin:0;padding:0;counter-reset:r}
 .rungs li{counter-increment:r;display:grid;grid-template-columns:70px 1fr;padding:18px 0;border-bottom:1px solid var(--rule-soft);font-size:30px}
 .rungs li::before{content:counter(r);font:700 34px/1 var(--font-data);color:var(--before)}
@@ -111,14 +111,14 @@ figure{margin:0}
 .links a{color:var(--before)}
 /* fill the stage (deck frames showed empty bottoms) */
 .sl2 h2{font-size:112px;margin-top:80px}.sl2 p.big{font-size:46px}
-.sl6 .row{grid-auto-rows:1fr;align-items:stretch;margin-bottom:60px;gap:36px}.sl6 .card{padding:40px 40px;justify-content:center;gap:26px}.sl6 .card p{font-size:36px}.sl6 .card h3{font-size:44px}.sl6 .flair{font-size:38px}
+.sl6 .row{gap:80px}.sl6 .card{padding:40px 40px;justify-content:center;gap:26px}.sl6 .card p{font-size:36px}.sl6 .card h3{font-size:44px}.sl6 .flair{font-size:38px}
 .sl7 .flow{margin-top:70px}.sl7 .gate{padding:44px 30px}.sl7 .gate b{font-size:46px}.sl7 .gate span{font-size:30px}.sl7 .row{margin-top:80px}.sl7 .row>p{font-size:40px!important}.sl7 .rungs li{font-size:38px;padding:22px 0}
 .sl8 .num b{font-size:160px}.sl8 .num span{font-size:34px}.sl8 .num code{font-size:22px}.sl8 .tape{font-size:30px;margin-top:70px;padding:30px 34px}
 .sl9 .corr{margin-top:70px}.sl9 .corr li{font-size:40px;padding:36px 0;grid-template-columns:80px 1fr}
 .ui{transition:opacity .3s ease}.ui.idle{opacity:0}
 .mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:40px}
 .row.mid{display:grid;align-content:center}
-.sl4 .stamp.big{margin-bottom:34px}
+.sl4 .stamp.big{margin-bottom:56px}
 .cut{background:var(--paper-hi);padding:30px 34px;transform:rotate(-1deg);box-shadow:3px 14px 30px -18px rgba(28,26,22,.6)}
 .cut .title{font:500 40px/1.25 var(--font-body);border-bottom:3px dashed var(--before);padding-bottom:20px}
 .cut .tiles{font-size:64px;margin-top:30px}
@@ -157,7 +157,7 @@ body.presenter .notes{display:block;position:fixed;left:0;right:0;bottom:0;max-h
         <span class="tile s1" style="--r:-1.6deg"><span class="paper">WROTE</span></span>
         <span class="tile s3" style="--r:2.2deg"><span class="paper">TODAY’S</span></span>
         <span class="tile s2" style="--r:-1deg"><span class="paper">PAPER</span></span>
-        <span class="stamp" style="--sr:-8deg">Front page</span>
+        <span class="stamp ink" style="--sr:-8deg">1st on the page</span>
       </h1>
       <p class="deckline">…without meaning to.</p>
     </div>
@@ -182,7 +182,7 @@ body.presenter .notes{display:block;position:fixed;left:0;right:0;bottom:0;max-h
 
 <section class="slide" aria-label="3: the loop">
   <div class="top"><span>The paste-up · one edition</span><small>Clippings</small></div>
-  <div class="row r4">
+  <div class="row r4" style="grid-template-columns:1fr 1.3fr 1fr 1fr">
     <div class="step"><figure class="shot" style="--r:-1.5deg"><img loading="lazy" decoding="async" src="/shots/front.webp" srcset="/shots/front-375.webp 375w, /shots/front.webp 750w" sizes="(max-width: 1200px) 200px, 560px" width="750" height="1024" alt="Front page with today's cuttings"></figure><h3>Cut</h3><p>Up to 24 tiles from the sub’s own text, plus 13 glue tiles.</p></div>
     <div class="step"><figure class="shot" style="--r:1.2deg"><img loading="lazy" decoding="async" src="/shots/compose.webp" srcset="/shots/compose-375.webp 375w, /shots/compose.webp 750w" sizes="(max-width: 1200px) 200px, 560px" width="750" height="1024" alt="Composer with the column meter at 24/36 col."></figure><h3>File</h3><p>2 to 8 tiles that fit the 36-character column.</p></div>
     <div class="step"><figure class="shot" style="--r:-1deg"><img loading="lazy" decoding="async" src="/shots/vote.webp" srcset="/shots/vote-375.webp 375w, /shots/vote.webp 750w" sizes="(max-width: 1200px) 200px, 560px" width="750" height="1024" alt="Which one runs? pair vote"></figure><h3>Judge</h3><p>Up to 6 pairs a day: which one runs?</p></div>
@@ -223,10 +223,11 @@ body.presenter .notes{display:block;position:fixed;left:0;right:0;bottom:0;max-h
 
 <section class="slide sl6" aria-label="6: Reddit-y">
   <div class="top"><span>Local edition · Reddit-y through the mechanic</span><small>Clippings</small></div>
-  <div class="row mid" style="grid-template-columns:440px 1fr;gap:80px;align-items:center;margin-top:30px">
-    <figure class="shot" style="--r:-1.5deg"><img src="/shots/front.webp" srcset="/shots/front-375.webp 375w, /shots/front.webp 750w" sizes="(max-width: 1200px) 200px, 440px" loading="lazy" decoding="async" width="750" height="1024" alt="Front page with the credit line Cut from 9 threads by 10 redditors"><figcaption>Credit line: counted, never named</figcaption></figure>
+  <h2 class="s" style="margin-top:34px">It lives in the feed, not beside it.</h2>
+  <div class="row mid" style="grid-template-columns:400px 1fr;gap:80px;align-items:center;margin-top:10px">
+    <figure class="shot" style="--r:-1.5deg"><img src="/shots/front.webp" srcset="/shots/front-375.webp 375w, /shots/front.webp 750w" sizes="(max-width: 1200px) 200px, 440px" loading="lazy" decoding="async" width="750" height="1024" alt="Front page with the credit line Today's tiles: cut from 10 threads by 10 redditors"><figcaption>Credit line: counted, never named</figcaption></figure>
     <div style="display:flex;flex-direction:column;gap:28px">
-      <div style="display:flex;gap:18px;flex-wrap:wrap"><span class="flair">Edition 2 · 4 filed</span><span class="flair u">Front-page byline ×2</span></div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap"><span class="flair" style="font-size:40px">Edition 2 · 4 filed</span><span class="flair u" style="font-size:40px">Front-page byline ×2</span></div>
       <div class="lab">Post flair (as the preview’s No. 2 would read) · the winner’s user flair</div>
       <p class="desk">Copy desk — Clippings app. No. 2 closed: 1. “SOURDOUGH ESCAPED TO THE OPERA” (winner, by u/you) …</p>
       <div class="lab">The stickied app comment shares land under (simulated Reddit API) · also: the morgue, streaks</div>
@@ -257,7 +258,7 @@ body.presenter .notes{display:block;position:fixed;left:0;right:0;bottom:0;max-h
 
 <section class="slide sl8" aria-label="8: proof">
   <div class="top"><span>On the wire · proof</span><small>Clippings</small></div>
-  <div class="mid"><div class="nums">
+  <div class="mid"><h2 class="s" style="margin:0 0 10px">The loop, run on real Devvit Redis.</h2><div class="nums">
     <div class="num"><b>118</b><span>tests across 7 files</span><code>npm test</code></div>
     <div class="num"><b>13/13</b><span>loop probe on real Devvit Redis</span><code>clippings-press 0.0.24, dev sub</code></div>
     <div class="num"><b>0.397</b><span>beats 0.207: 7 of 10 over 1 of 1</span><code>wilson(), src/server/play/rank.ts</code></div>
@@ -289,7 +290,7 @@ body.presenter .notes{display:block;position:fixed;left:0;right:0;bottom:0;max-h
         <span class="tile glue" style="--r:1.6deg"><span class="paper">in</span></span>
         <span class="tile s3" style="--r:-2deg"><span class="paper">your</span></span>
         <span class="tile s2" style="--r:1deg"><span class="paper">COMMENTS</span></span>
-        <span class="stamp" style="--sr:-7deg;font-size:40px;margin-left:.3em;vertical-align:middle">Front page</span>
+        <span class="stamp ink" style="--sr:-7deg;font-size:40px;margin-left:-.2em;vertical-align:middle;background:rgba(248,245,238,.6)">Filed</span>
       </p>
       <p class="links" style="margin-top:50px">clippings.edycu.dev<br><a href="https://redditgameofday2026.devpost.com/">redditgameofday2026.devpost.com</a><br><a href="https://developers.reddit.com/apps/clippings-press">developers.reddit.com/apps/clippings-press</a></p>
     </div>
@@ -300,7 +301,7 @@ body.presenter .notes{display:block;position:fixed;left:0;right:0;bottom:0;max-h
 </section>
 
 </main>
-<div class="ui" aria-label="Deck controls"><button id="prev" aria-label="Previous slide">←</button><span class="ct" id="ct" aria-live="polite">1 / 10</span><button id="next" aria-label="Next slide">→</button><button id="pres" aria-label="Toggle speaker notes">N</button></div>
+<div class="ui" aria-label="Deck controls"><button id="prev" aria-label="Previous slide">←</button><span class="ct" id="ct" aria-live="polite">1 / 10</span><button id="next" aria-label="Next slide">→</button><button id="pres" aria-label="Toggle speaker notes" title="Speaker notes (N)">N</button></div>
 <script>
 (function(){
   var st=document.getElementById('stage'),sl=[].slice.call(document.querySelectorAll('.slide')),i=0;
