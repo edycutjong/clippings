@@ -1,12 +1,12 @@
 README b-roll GIF (docs/broll.gif) — 2026-11-28 (measured, not estimated)
 
-WHAT IT SHOWS: the real Clippings webview bundle (dist/client, `npm run build` with HEAD c9c8c74 at capture; src/client unchanged since 3b02eee, the
-client uploaded as clippings-press 0.0.23: evidence/p2a-r3-devvit-upload-2026-11-28.log line 34) answering /api/* with the REAL play + close code (src/server/play/play.ts,
+WHAT IT SHOWS: the real Clippings webview bundle (dist/client, `npm run build` with HEAD 0e84655 at capture; the same source was
+uploaded as clippings-press 0.0.24: evidence/p4-devvit-upload-2026-11-28.log line 3) answering /api/* with the REAL play + close code (src/server/play/play.ts,
 src/server/close/dailyClose.ts) over the in-memory fakes (src/server/__tests__/fakes.ts) and the test fixture sub
 (src/server/tiles/__fixtures__/sample.ts: posts written by us; sample players). LOCAL PREVIEW, not the Reddit runtime: same
 shape as scripts/preview-server.ts, plus a scripted day-1 close and a second close after the player votes. Not live Reddit data.
 
-dist/client sha256[:16] at capture: index.html 72d2f3e175d2b899, default.js 713f9e8b97e78571, default.css 974e23caeacfd9e9; rebuilt now from HEAD c9c8c74 with `npm run build`: identical
+dist/client sha256[:16] at capture: index.html 465930b9a1ae20dc, default.js 2ca6756a8fbd2c5c, default.css e838399f1d765742; rebuilt now from HEAD 0e84655 with `npm run build`: identical
 The capture driver (scripted server, Playwright recorder, compositor) is kitchen tooling and is NOT in this repo; its scripted
 inputs, verbatim from the driver:
   day 1 sample lines filed (player, line): [["panfry_pat", "MY FICUS DESERVES LASAGNA"], ["kettle_kate", "THE KETTLE IS A TOFFEE VOLCANO"], ["sourdough_sam", "THE LANDLORD BURPED !"]]
@@ -16,16 +16,16 @@ inputs, verbatim from the driver:
 
 CAPTURE: headless Chromium (Playwright), 375 x 512 CSS px viewport (the inline post card), touch input, recorded at 2x:
 CDP Page.captureScreenshot (clip scale 2 -> 750 x 1024) in a loop alongside the taps, wall-clock timestamp per frame.
-take: 367 frames over 12.63 s = 29.1 fps; frames used in the GIF: 265, largest gap between used frames 42 ms
-next day (after the cut): 85 take frames from 9.78 s to the end of the take (12.63 s); the edit needs 2.86 s from 9.78 s, so the last 0.01 s
+take: 249 frames over 12.74 s = 19.5 fps; frames used in the GIF: 179, largest gap between used frames 70 ms
+next day (after the cut): 57 take frames from 9.90 s to the end of the take (12.74 s); the edit needs 2.84 s from 9.90 s, so the last 0.00 s
 show the take's final frame (the page is static there). Every hold in the GIF is a stretch where the page did not change;
 gifski merges identical frames, nothing is stretched. These capture statistics come from the kitchen driver's log: not reproducible
 from this repo alone.
 console errors during the take: 0
-taps (real touch events on the app's own controls): teaser SOURDOUGH, tab II, tray ESCAPED, quick TO, quick THE, tab III, tray OPERA, file, judge, proof a, proof b
+taps (real touch events on the app's own controls): teaser SOURDOUGH, tray ESCAPED, quick TO, quick THE, tab II, tray OPERA, file, judge, proof a, proof b
 
 EDIT (960 x 720 canvas; card 500 x 683 = the 375 x 512 card at 1.333x, Lanczos from the 2x frames):
-real time throughout (no speed change). Output 11.72 s: 8.391 s of the take played straight (frame 0 = the SnipIntro's cut post title ->
+real time throughout (no speed change). Output 11.84 s: 8.529 s of the take played straight (frame 0 = the SnipIntro's cut post title ->
 vote), one cut (the overnight close: a page slide into the next day's real load, launch plate then front page, which holds),
 then the loop: for the last 0.47 s the day-2 page slides back in from the left playing the 0.47 s of real tile-cutting that comes
 right before frame 0 in the take, so frame N-1 -> frame 0 is continuous. Overlays drawn
@@ -65,7 +65,7 @@ composer header: "No. 2 · 17h 59m" (same countdown) · meter 9/36 col. (SOURDOU
 tray use-count badges (src/client/pieces.tsx count): page III shows x1 on SMELLS and LAUNCHED, each used once today by the sample
   lines "NEIGHBOR SMELLS OF MUSTARD" and "THE SQUIRRELS LAUNCHED A POTLUCK !" (badge glyph: ×1)
 composer tray tabs: I II III IV TYPE (the 24-tile tray paged by the composer: src/client/App.tsx tabs, src/server/tiles/cut.ts TRAY_SIZE)
-judge screen: header "No. 2 · judging" · kicker "WHICH ONE RUNS?" · pair dots "◉ ○ ○" (3 pairs dealt) -> after the first pick "● ◉ ○"; the player picks on pairs 1 and 2
+judge screen: header "No. 2 · judging" · kicker "WHICH ONE RUNS?" · pair dots drawn as marks with no text (role=img, aria-label "pair N of M", src/client/screens.tsx); this take recorded no label for them; the player picks on pairs 1 and 2
 filed: "SOURDOUGH ESCAPED TO THE OPERA" · scoop 3 · order 4 -> stamp "SCOOP · 3" · note "you were first to use 3 of 3 community words today" · 4 filed
 close (real runClose, source cron): rolled 2 -> 3 · winner "SOURDOUGH ESCAPED TO THE OPERA" by u/you · chosen by votes · sample votes cast 30
 tomorrow's post (FakeReddit.submitCustomPost, title from the close): t3_new3 "“SOURDOUGH ESCAPED TO THE OPERA” — headline by u/you · Clippings No. 3"
@@ -74,7 +74,8 @@ day 3 tray: cut at the close from the sample posts dated inside day 2 (added to 
 day 3 front page: No. 3 · Sun, Nov 29 (openedAt 2026-11-29 13:00:01 UTC) · closes 23h 59m (closesAt 2026-11-30 13:00:00 UTC) · 0 filed · 24 new words
   above the fold: "SOURDOUGH ESCAPED TO THE OPERA" · headline by u/you · No. 2 · chosen by votes · cut from 10 posts by 10 redditors
   credit line: "Tiles cut from 6 posts by 9 redditors"
-  byline as rendered: "headline by u/you · No. 2 · chosen by votes"
+  byline as rendered: "FRONT PAGE
+by u/you · won on votes"
 
-GIF: gifski --fps 25 --quality 100 --motion-quality 100 --lossy-quality 100 --extra --width 960 --repeat 0 · GIF89a · 960 x 720 · 201 frames (gifski merges identical frames) · 11.72 s · loop 0 (0 = forever)
-bytes: 4377742 (4.38 MB) · sha256 82c6b8a1088365025d2d074f1db3037c858a7af9e2238055dfde7b73fa79934d
+GIF: gifski --fps 25 --quality 90 --motion-quality 100 --lossy-quality 80 --extra --width 960 --repeat 0 · GIF89a · 960 x 720 · 208 frames (gifski merges identical frames) · 11.84 s · loop 0 (0 = forever)
+bytes: 5789428 (5.79 MB) · sha256 1ec4181b5fa71685348cf9407e928ac100f755a681dc22a7bec46ecbc89fe9be
