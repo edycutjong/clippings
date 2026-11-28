@@ -9,3 +9,13 @@ coverage/
 .devvit/
 *.log
 dist-site/
+!.env.example
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# Lighthouse
+.lighthouseci/
