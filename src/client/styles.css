@@ -72,7 +72,7 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
 .s0 .paper { background-color: var(--stock-broadsheet); font-family: "Old Standard TT", serif; font-weight: 700; }
 .s1 .paper { background-color: var(--stock-tabloid); background-image: none; color: var(--paper-hi); font-family: var(--font-head); text-transform: uppercase; letter-spacing: 0.03em; font-size: 20px; }
 .s1.sm .paper { font-size: 17px; }
-.tile.s2 { filter: drop-shadow(0 0.5px 0.7px rgba(28, 26, 22, 0.55)); }
+.tile.s0, .tile.s2 { filter: drop-shadow(0 0.5px 0.7px rgba(28, 26, 22, 0.55)); }
 .s2 .paper { background-color: var(--stock-glossy); background-image: linear-gradient(160deg, #fff 0%, var(--stock-glossy) 60%, #f1efe9 100%); font-family: "Abril Fatface", serif; }
 .s3 .paper { background-color: var(--stock-salmon); font-family: var(--font-body); font-style: italic; font-weight: 600; }
 .s4 .paper { background-color: var(--stock-manila); font-family: var(--font-data); font-weight: 700; font-size: 16px; }
@@ -195,7 +195,8 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
 .actions.row .consent { flex-basis: 100%; }
 .result:is(.tight1, .tight2, .tight3) .facts div:nth-child(3) { display: none; }
 .result:is(.tight2, .tight3) .facts div:nth-child(1) { display: none; }
-.result.tight3 .npcap { display: none; }
+.npcap .short, .result.tight3 .npcap .long { display: none; }
+.result.tight3 .npcap .short { display: inline; }
 .result .actions { margin-top: auto; padding-top: 8px; }
 .compose.short .consent { display: none; }
 
@@ -234,7 +235,7 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
   .tabs button:not([aria-selected="true"]):hover { color: var(--ink); border-bottom-color: var(--rule); }
   .proof:not(.won):not(.lost):hover { border-color: var(--ink); box-shadow: 0 4px 10px rgba(28, 26, 22, 0.14); transform: translateY(-1px); }
   button.tile:not(.used):hover { transform: rotate(var(--r)) translateY(-2px); filter: brightness(1.05); }
-  button.tile.s2:not(.used):hover { filter: drop-shadow(0 1px 1px rgba(28, 26, 22, 0.55)) brightness(1.03); }
+  button.tile.s0:not(.used):hover, button.tile.s2:not(.used):hover { filter: drop-shadow(0 1px 1px rgba(28, 26, 22, 0.55)) brightness(1.03); }
   button.tile:not(.used):active { transform: rotate(var(--r)) scale(0.94); }
   .storyline a:hover { color: var(--ink); }
 }
@@ -248,17 +249,18 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
 .card.wide .s4.md .paper, .card.wide .glue.md .paper { font-size: 19px; }
 .card.wide .tile.sm .paper { font-size: 17px; }
 @media (min-width: 640px) {
-  .card.wide .state.compose { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto auto auto auto auto 1fr auto; column-gap: 22px; align-content: start; }
+  .card.wide .state.compose { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto auto auto auto auto 1fr auto; column-gap: 22px; align-content: center; }
   .card.wide .compose > .strip, .card.wide .compose > .storyline { grid-column: 1 / -1; }
   .card.wide .compose > .rail { grid-column: 1; grid-row: 3; }
   .card.wide .compose > .meterrow { grid-column: 1; grid-row: 4; }
   .card.wide .compose > .consent { grid-column: 1; grid-row: 5; }
-  .card.wide .compose > .tabs { grid-column: 2; grid-row: 3; margin-top: 6px; }
+  .card.wide .compose > .tabs { grid-column: 2; grid-row: 3; margin-top: 6px; align-self: end; }
+  .card.wide .compose > .rail { min-height: 96px; }
   .card.wide .compose > .pagearea { grid-column: 2; grid-row: 4 / 7; }
   .card.wide .compose > .quick { grid-column: 2; grid-row: 7; align-self: start; }
   .card.wide .compose > .meterrow, .card.wide .compose > .consent { align-self: start; }
-  .card.wide .vote .pair { flex-direction: row; align-items: stretch; flex: 0 1 auto; margin-top: 18px; }
-  .card.wide .vote .pair .proof { min-height: 280px; max-height: none; }
+  .card.wide .vote .pair { flex-direction: row; align-items: stretch; flex: 0 1 auto; margin-block: auto; }
+  .card.wide .vote .pair .proof { min-height: 40vh; max-height: none; }
   .card.wide .vote .or { align-self: center; }
 }
 @media (min-width: 768px) {

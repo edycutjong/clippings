@@ -431,7 +431,7 @@ export function Result(p: { view: EditionView; filed: FiledLine; closesIn: strin
         <Stamp on={false} ink={filed.scoop <= 0} className="onfold">{stampText(filed)}</Stamp>
       </section>
       <section className="nextpost" aria-label="If this line wins">
-        <p className="npcap">If it wins at the close, tomorrow’s post in r/{view.sub} is titled</p>
+        <p className="npcap"><span className="long">If it wins at the close, tomorrow’s post in r/{view.sub} is titled</span><span className="short">Tomorrow’s title, if it wins:</span></p>
         <p className="nptitle">{winnerTitle(filed.text, view.user?.name ?? "you", view.edition!.n + 1)}</p>
       </section>
       <dl className="facts">
