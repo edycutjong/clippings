@@ -1,0 +1,488 @@
+Running build command: "vite build"...
+[G[1A[JRunning build command: "vite build"... ⣾
+[G[1A[JRunning build command: "vite build"... ⣽
+[G[1A[JRunning build command: "vite build"... ⣻
+[G[1A[JRunning build command: "vite build"... ⢿
+[G[1A[JRunning build command: "vite build"... ⡿
+[G[1A[JRunning build command: "vite build"... ⣟
+[G[1A[JRunning build command: "vite build"... ⣯
+[G[1A[JRunning build command: "vite build"... ⣷
+[G[1A[JRunning build command: "vite build"... ⣾
+[G[1A[JRunning build command: "vite build"... ⣽
+[G[1A[JRunning build command: "vite build"... ⣻
+[G[1A[JRunning build command: "vite build"... ⢿
+[G[1A[JRunning build command: "vite build"... ⡿
+[G[1A[JRunning build command: "vite build"... ⣟
+[G[1A[JRunning build command: "vite build"... ⣯
+[G[1A[JRunning build command: "vite build"... ⣷
+[G[1A[JRunning build command: "vite build"... ⣾
+[G[1A[JRunning build command: "vite build"... ⣽
+[G[1A[JRunning build command: "vite build"... ⣻
+[G[1A[JRunning build command: "vite build"... ⢿
+[G[1A[JRunning build command: "vite build"... ⡿
+[G[1A[JRunning build command: "vite build"... ⣟
+[G[1A[JRunning build command: "vite build"... ⣯
+[G[1A[JRunning build command: "vite build"... ⣷
+[G[1A[JRunning build command: "vite build"... ⣾
+[G[1A[JRunning build command: "vite build"... ⣽
+[G[1A[JRunning build command: "vite build"... ⣻
+[G[1A[JRunning build command: "vite build"... ⢿
+[G[1A[JRunning build command: "vite build"... ⡿
+[G[1A[JRunning build command: "vite build"... ⣟
+[G[1A[JRunning build command: "vite build"... ⣯
+[G[1A[JRunning build command: "vite build"... done
+Automatically bumped app version to: 0.0.23
+Building...
+[G[1A[JBuilding... ⣷
+[G[1A[JBuilding... done
+ ›   Warning: This app was built with Node.js 22.22.0, which is outdated. We 
+ ›   recommend Node.js 24. See 
+ ›   https://docs.npmjs.com/downloading-and-installing-node-js-and-npm for how 
+ ›   to upgrade.
+Uploading...
+[G[1A[JCouldn't find README.md, so not setting an 'about' for this app version (you can update this later)
+Uploading... ⣾
+[G[1A[JUploading... ⣽
+[G[1A[JUploading... ⣻
+[G[1A[JUploading... ⢿
+[G[1A[JUploading... ⡿
+[G[1A[JUploading... ⣟
+[G[1A[JUploading... ⣯
+[G[1A[JUploading... ⣷
+[G[1A[JUploading... ⣾
+[G[1A[JUploading... ⣽
+[G[1A[JUploading... ⣻
+[G[1A[JUploading... ⢿
+[G[1A[JUploading new WebView assets, 2 remaining (135.9KB)...
+[G[1A[JUploading new WebView assets, 2 remaining (135.9KB)... ⡿
+[G[1A[JUploading new WebView assets, 2 remaining (135.9KB)... ⣟
+[G[1A[JUploading new WebView assets, 2 remaining (135.9KB)... ⣯
+[G[1A[JUploading new WebView assets, 2 remaining (135.9KB)... ⣷
+[G[1A[JUploading new WebView assets, 2 remaining (135.9KB)... ⣾
+[G[1A[JUploading new WebView assets, 2 remaining (135.9KB)... ⣽
+[G[1A[JUploading new WebView assets, 2 remaining (135.9KB)... ⣻
+[G[1A[JUploading new WebView assets, 2 remaining (135.9KB)... ⢿
+[G[1A[JUploading new WebView assets, 2 remaining (135.9KB)... ⡿
+[G[1A[JUploading new WebView assets, 2 remaining (135.9KB)... ⣟
+[G[1A[JUploading new WebView assets, 1 remaining (112.53KB)...
+[G[1A[JUploading new WebView assets, 1 remaining (112.53KB)... ⣯
+[G[1A[JUploading new WebView assets, 1 remaining (112.53KB)... ⣷
+[G[1A[JUploading new WebView assets, 1 remaining (112.53KB)... ⣾
+[G[1A[JUploading new WebView assets, 1 remaining (112.53KB)... ⣽
+[G[1A[JUploading new WebView assets, 0 remaining (0B)...
+[G[1A[JUploading new WebView assets, 0 remaining (0B)... 2 new WebView assets uploaded.
+Finishing upload...
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... ⣟
+[G[1A[JFinishing upload... ⣯
+[G[1A[JFinishing upload... ⣷
+[G[1A[JFinishing upload... ⣾
+[G[1A[JFinishing upload... ⣽
+[G[1A[JFinishing upload... ⣻
+[G[1A[JFinishing upload... ⢿
+[G[1A[JFinishing upload... ⡿
+[G[1A[JFinishing upload... done
+
+✨ Visit https://developers.reddit.com/apps/clippings-press to view your app!
