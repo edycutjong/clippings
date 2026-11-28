@@ -1,0 +1,27 @@
+P2a visual assets — measured 2026-11-28 (WIB), build/ at 7925cf8
+================================================================
+
+Devvit app icon (devvit.json marketingAssets.icon = docs/devvit-icon.png)
+  size: 1024x1024 PNG, 130 KB (Devvit cap: square 1024x1024, <= 500 KB)
+  circular-crop check: farthest mark pixel r = 214.5 of a 256 half-width (inscribed circle r 214)
+  uploaded: `npx devvit upload` -> "Automatically bumped app version to: 0.0.20" (never published)
+
+In-post launch plate (src/client/index.html #launch, faded by body.ready in App.tsx)
+  local preview (scripts/preview-server.ts, fixture sub), Playwright 320x512, /api/* delayed 1500 ms on purpose:
+    plate visible after 79 ms from navigation commit
+    body.ready (first paper rendered) after 1616 ms -> #launch visibility: hidden
+    horizontal overflow at 320 px: 0
+    prefers-reduced-motion: reduce -> .lp-paste animation-name: none
+    console errors: 0
+  built dist/client/index.html: 19,551 bytes raw, 7,491 bytes gzip (plate + inline CSS)
+
+Media suite (docs/assets, 11 files, exported at 2x by Playwright, lossless oxipng)
+  og-image.png 2400x1260 · devto-cover.png 2000x840 · youtube-thumbnail.png 2560x1440 · devpost-thumbnail.png 2400x1600
+  devpost-gallery.png 2400x1600 · readme-hero.png 2560x1280 · icon-512.png 1024x1024 · icon-1024.png 2048x2048
+  icon.svg · icon-animated.svg (6 s loop) · readme-hero-animated.svg (8 s loop, no script, no external refs)
+  frame QA: 17 frames captured + judged, 9/9 auto-asserts PASS (poster usable, poster->beat change, seam pair identical,
+  plate opaque on white, icon visible at 16 px on light + dark, accent appears)
+
+Example headline in the art: MY FICUS IS AFRAID OF GRAVY (labelled "example" on every still that shows it)
+  columnWidth("MY FICUS IS AFRAID OF GRAVY") = 27 (src/server/play/rank.ts:20, COLUMN_MAX = 36) -> meter 27/36 col.
+  three cut tiles (FICUS, AFRAID, GRAVY) + three glue tiles (MY, IS, OF are in src/server/tiles/glue.ts) -> SCOOP · 3
