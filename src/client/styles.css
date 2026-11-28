@@ -193,10 +193,11 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
 .actions.row { display: flex; gap: 6px; flex-wrap: wrap; }
 .actions.row .stampbtn { flex: 1 1 0; width: auto; font-size: 15px; padding: 0 6px; letter-spacing: 0.04em; }
 .actions.row .consent { flex-basis: 100%; }
-.result:is(.tight1, .tight2, .tight3) .facts div:nth-child(3) { display: none; }
-.result:is(.tight2, .tight3) .facts div:nth-child(1) { display: none; }
+.result:is(.tight1, .tight2, .tight3, .tight4) .facts div:nth-child(3) { display: none; }
+.result:is(.tight2, .tight3, .tight4) .facts div:nth-child(1) { display: none; }
 .npcap .short, .result.tight3 .npcap .long { display: none; }
 .result.tight3 .npcap .short { display: inline; }
+.result.tight4 .npcap { display: none; }
 .result .actions { margin-top: auto; padding-top: 8px; }
 .compose.short .consent { display: none; }
 

@@ -402,10 +402,10 @@ export function Result(p: { view: EditionView; filed: FiledLine; closesIn: strin
   const rootRef = useRef<HTMLDivElement>(null);
   const [tight, setTight] = useState(0);
   useEffect(() => journeyEnd(), []); // the result card is the End of the journey
-  // shorter cards shed, in order: the "judged" row, the streak row, the preview's caption — never the actions or the title
+  // shorter cards shed, in order: the "judged" row, the streak row, the long caption (→ short), the caption — never the actions or the title
   useLayoutEffect(() => {
     const el = rootRef.current;
-    if (el && tight < 3 && el.scrollHeight > el.clientHeight + 1) setTight(tight + 1);
+    if (el && tight < 4 && el.scrollHeight > el.clientHeight + 1) setTight(tight + 1);
   }, [tight, shareState]);
   const streak = view.me?.streak ?? filed.streak;
   // rank null = not on the board (spiked or held by the desk): never promise it will be shown
