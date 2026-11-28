@@ -1,6 +1,9 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
   "name": "clippings-press",
+  "marketingAssets": {
+    "icon": "docs/devvit-icon.png"
+  },
   "permissions": {
     "reddit": {
       "enable": true,
