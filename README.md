@@ -1,0 +1,195 @@
+<div align="center">
+  <img src="docs/assets/icon.svg" alt="Clippings Icon" width="144">
+  <h1>Clippings ✂️</h1>
+  <p><em>Make today's headline from words cut out of this subreddit's own posts. The best one titles tomorrow's post.</em></p>
+  <img src="docs/broll.gif" alt="Clippings: tiles cut from a subreddit's posts, a headline filed with its scoop score, pairs voted, and the winner becoming tomorrow's post title" width="100%">
+
+  <p><sub>Recorded from the real Clippings webview and game code in a local preview: sample subreddit, posts and players (written by us), scripted votes, simulated Reddit API and clock. Real time; one cut (the overnight close), then it loops. Touch rings, pencil mark and captions are added. How it was made: <a href="evidence/broll-capture-2026-11-28.txt">evidence/broll-capture-2026-11-28.txt</a></sub></p>
+
+  <br/>
+
+  [![Devvit App](https://img.shields.io/badge/🚀_Devvit-App-ff4500?style=for-the-badge)](https://developers.reddit.com/apps/clippings-press)
+  [![Architecture](https://img.shields.io/badge/🏗️_Architecture-Diagram-f59e0b?style=for-the-badge)](docs/architecture.png)
+  [![Built for Reddit Game of the Day](https://img.shields.io/badge/Devpost-Reddit_Game_of_the_Day_2026-8b5cf6?style=for-the-badge)](https://redditgameofday2026.devpost.com/)
+
+  <br/>
+
+  ![Devvit Web](https://img.shields.io/badge/Devvit_Web_0.15.6-ff4500?style=flat)
+  ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
+  ![React API](https://img.shields.io/badge/React_19_API_(Preact_compat)-20232a?style=flat&logo=react)
+  ![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat&logo=vite&logoColor=white)
+  ![Vitest](https://img.shields.io/badge/Vitest-117_tests-6E9F18?style=flat&logo=vitest&logoColor=white)
+  [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
+
+</div>
+
+---
+
+## 📸 See it in Action
+
+The loop above is one day of Clippings:
+
+1. **Cut.** Tiles are words cut from the subreddit's own recent posts and comments. A **SCOOP** counts the cut tiles nobody filed before you today.
+2. **File.** Tap tiles onto the rail (2 to 8 tiles, it must fit the column) and file the headline. It is typeset as a ransom-note line and you get the scoop verdict at once.
+3. **Judge.** Vote on pairs of other readers' headlines ("Which one runs?").
+4. **Close.** At the daily close the top headline **becomes the title of the next daily post**, with a byline, and the front page credits its sources.
+
+<div align="center">
+  <img src="docs/assets/readme-hero.png" alt="Clippings poster: the cut-paper masthead, a filed headline and tomorrow's post title" width="100%">
+</div>
+
+## 💡 The Problem & Solution
+
+### The Problem
+
+Many small subreddits have no daily reason to open them. The daily games on Reddit are authored by their developers and are the same in every community. A small hobby sub cannot staff a content pipeline, and a generic puzzle says nothing about the community it runs in.
+
+### The Solution
+
+Clippings makes the subreddit itself the raw material. The members supply the words, the members pick the winner, and the winner lands in the feed as a real post title. There is no author to staff, and no AI in the product: the daily content is the community's own text.
+
+- **Community-sourced tiles with credit lines.** The front page says how many posts and redditors the tiles were cut from, from real counts. Usernames are never stored with tiles.
+- **A word blocklist before any tile is cut.** An obscenity dataset (with l33t variants), harm and violence verbs, a HARD tier that is never cut, a SOFT tier that is cut but never shown as a teaser, and the mods' own extra words. Harm combinations such as `YOU` plus a SOFT death word are refused at filing.
+- **Thin days do not break the game.** The source widens to 7 days, then to up to 3 source subreddits the mods name (one that cannot be read is skipped), then tops up with plainly labelled **HOUSE** tiles, which never count toward the scoop.
+
+## 🏗️ Architecture & Tech Stack
+
+<div align="center">
+  <a href="docs/architecture.png"><img src="docs/architecture.png" alt="Clippings architecture: webview, server routes, Redis keys, scheduler jobs, Reddit API and the tile pipeline" width="100%"></a>
+  <p><sub>Drawn from the code as built. Click for the full-size image.</sub></p>
+</div>
+
+| Layer | What | Where |
+|---|---|---|
+| Webview | Inline feed card and expanded view: front page, composer, stamp, vote, result, morgue | `src/client/` |
+| Server routes | `/api/edition`, `/api/file`, `/api/pairs`, `/api/vote`, `/api/share`, `/api/archive`, `/api/height` | `src/server/index.ts` |
+| Tile pipeline | read, clean, blocklist, cut, select, glue and HOUSE tiles | `src/server/tiles/` |
+| Play | filing and scoop, pair dealing, Wilson-score ranking, streaks, flair | `src/server/play/` |
+| Close | idempotent daily close: crown the winner, title tomorrow's post, credits, Copy desk | `src/server/close/` |
+| State | Redis day keys with `watch`/`multi`/`exec` and retention | `src/server/state/` |
+| Scheduler | `daily-close` (cron `0 13 * * *`, UTC) and a self-enqueueing `close-catchup` | `devvit.json` |
+| Fonts | Abril Fatface, Newsreader, Old Standard TT, Pathway Gothic One, UnifrakturMaguntia, Courier Prime (all OFL, bundled) | `src/client/fonts.css` |
+
+## 🏆 Devvit Integration
+
+Clippings only works on Devvit Web: it needs the Reddit API to read the host sub, a scheduler to close the day, Redis for live per-day counts, and `submitCustomPost` to turn the winner into the next post.
+
+| Platform capability | How Clippings uses it |
+|---|---|
+| Scheduler (`cron` + one-off tasks) | `daily-close` runs the close; `close-catchup` re-enqueues itself with an attempt counter when a stage runs past its 20 s budget (stops at 10) |
+| `reddit` API: read | the sub's recent posts and top comments become the day's tiles |
+| `submitCustomPost` | the next daily post, titled with yesterday's winning headline and a byline |
+| Post and user flair | progress line on the post, winner flair that never overwrites a flair the user chose |
+| Comments | a stickied, app-authored **Copy desk** comment; a player's share is one labelled reply under it, never top level |
+| Redis | day keys, tile use counts (`hIncrBy`), filing and vote transactions with `watch`/`multi`/`exec`, streak bitfield, close mutex owned by token |
+| Triggers | `onAppInstall`, `onAppUpgrade`, `onPostDelete`, `onCommentDelete` (a deleted source item is never cut) |
+| Mod menu and settings | "open today's edition now", pause, "spike a headline"; settings for source subreddits and extra blocked words |
+| Journeys | funnel events, fire and forget (they never throw into the game) |
+
+## 📊 Engineering Rigor
+
+| Metric | Value |
+|---|---|
+| Tests | **117** across 7 files (`npm test`) |
+| Type check | `npm run typecheck` runs `tsc --noEmit` on the server and client configs |
+| Live checks on the dev subreddit | loop probe 13/13 on six logged dev-sub upgrades (v0.0.11 to v0.0.18), logs in [`evidence/`](evidence/) |
+
+### Attacks defeated
+
+| Control | Why it is load-bearing | Test |
+|---|---|---|
+| Harm combinations refused at filing | `YOU` plus a SOFT death word would turn a player's headline into an attack on another user | `src/server/play/play.test.ts:138`, `src/server/tiles/tiles.test.ts:72` |
+| HARD and SOFT bands never overlap | a word cannot be both unfit to cut and safe to show | `src/server/tiles/tiles.test.ts:66` |
+| Filing is one transaction | a failure inside it writes nothing, and a retry files normally | `src/server/play/play.test.ts:156`, `:168` |
+| One filing per player per edition | a second filing returns the stored line (409), so counts cannot be inflated | `src/server/play/play.test.ts:115` |
+| Tray from another edition cannot file | tile ids repeat daily, so a stale tab must not file into today | `src/server/play/play.test.ts:103` |
+| Votes only on dealt pairs, capped at 6 per edition | no vote stuffing by forging a pair id | `src/server/play/play.test.ts:276`, `:282` |
+| Close runs exactly once | a crash mid-close resumes at every stage with one post, once-counted win | `src/server/close/close.test.ts:248` |
+| Publish retried after Reddit accepted the post | reconcile adopts the existing post instead of posting twice | `src/server/close/close.test.ts:127` |
+| Mutex released by its owner's token only | a deferred run never deletes a successor's lock | `src/server/close/close.test.ts:182` |
+| No source-author usernames in Redis tile data | the sub's authors stay anonymous (players' own handles are stored with their filings) | `src/server/close/close.test.ts:53` |
+| Spiked or held lines are never crowned | a mod can pull a headline before the close | `src/server/close/close.test.ts:330` |
+
+### Honest limits (9)
+
+1. **The demo subreddit is a developer playtest sub.** Edition 1 was posted by the install trigger. The first **scheduled** close (`0 13 * * *`, written as UTC in the code) has not been observed live yet, so the platform's timezone for the cron is unconfirmed.
+2. **No outside players yet.** The loop was proven on real Devvit Redis by a scripted live probe and in local previews, not by a crowd. No phone run of the in-post card is logged.
+3. **The GIF is a simulation.** Sample sub, sample players, scripted votes, simulated Reddit API and clock (see the caption under it). The real server code runs; the platform does not.
+4. **Thin source subs can miss the tile floor.** The demo sub's own text measured 1 item and 3 usable words against a floor of 10 and 30, so its first edition used HOUSE tiles. The ladder (7 days, source subs, HOUSE) exists for exactly this and is tested, but a real thin sub is still a weaker game.
+5. **A Reddit timeout after a share reply was accepted can duplicate the reply on retry.** The port has no reply lookup.
+6. **Journeys receipts have not been observed.**
+7. **The server bundle is large** (word lists for the blocklist and tile filter are bundled into it). It started fine on every logged dev-sub upgrade (v0.0.11 to v0.0.18), but there is no cold-start benchmark.
+8. **Whether Devvit gates `/internal/*` from webview fetches is not established** by the documentation we have; the internal routes assume it does.
+9. **No client unit harness.** Reload timing and double taps were walked headless instead of tested.
+
+Bugs found in review rounds during the build became regression tests (epoch on filing, share desk lock and edition pin, the close mutex, the watched vote re-score) or code fixes (the client rollover re-fetch, checked by a headless walk, not a test).
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js 22 (built on 22.22) and npm
+- A Reddit account with a Devvit app (see the [Devvit docs](https://developers.reddit.com/docs/)); the first upload of a new app name stops at a browser step to create the app
+
+### Installation
+
+```bash
+npm install
+npm run ci                  # typecheck + 117 tests + build
+npx devvit login
+npx devvit upload           # uploads the app; never publish it for judging
+npx devvit playtest <your_test_subreddit>
+```
+
+The app installs into the subreddit, opens **No. 1** on install, and closes each day at 13:00 UTC. A moderator can run **Clippings: open today's edition now** from the subreddit menu if a close is missed.
+
+## 🧪 Testing & CI
+
+```bash
+npm test                    # vitest: 117 tests, 7 files
+npm run typecheck           # server + client tsconfigs
+npm run build               # vite build -> dist/client, dist/server
+npm run tile-report -- <dump.json>   # usable-tile report for a dump of a sub's posts and comments (see scripts/tile-report.ts)
+```
+
+There is no hosted CI yet: the repository has no remote, so `npm run ci` is the local gate.
+
+## 📁 Project Structure
+
+```
+src/
+  client/    webview: front page, composer, vote, result, morgue
+  server/
+    tiles/   read, clean, blocklist, cut, select
+    play/    filing + scoop, pairs, ranking, streaks, flair
+    close/   daily close, clock, tomorrow's post title
+    state/   Redis keys and transactions
+  shared/    types shared by client and server
+docs/        architecture.png/.html, broll.gif, brand assets, DX-REPORT.md
+evidence/    raw logs: live probes, uploads, measurements
+scripts/     tile-report, preview server
+devvit.json  permissions, scheduler, triggers, menu, settings
+```
+
+## 🗺️ Roadmap
+
+- [x] Community-sourced tiles with credit lines, blocklist, HOUSE top-up
+- [x] Filing with instant scoop score, pair voting, winner titles tomorrow's post
+- [x] Streaks, flair, Copy desk, mod menu, Journeys
+- [ ] Observe the first scheduled close on the platform
+- [ ] A public judged subreddit with real players
+- [ ] Phone playtest of the inline card
+
+## 📽️ Demo Materials
+
+- **App:** <https://developers.reddit.com/apps/clippings-press> (unpublished; installed in a developer playtest subreddit)
+- **Architecture:** [`docs/architecture.png`](docs/architecture.png)
+- **Platform friction log:** [`docs/DX-REPORT.md`](docs/DX-REPORT.md)
+
+## 📄 License
+
+MIT. See [LICENSE](LICENSE).
+
+## 🙏 Acknowledgments
+
+Built for the Reddit Game of the Day Hackathon on Devvit Web. Word filtering uses [obscenity](https://github.com/jo3-l/obscenity) and [wordlist-english](https://www.npmjs.com/package/wordlist-english). Type is set in OFL faces from [Fontsource](https://fontsource.org/).
