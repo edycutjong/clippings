@@ -17,6 +17,9 @@ textures as PNG, no CSS inlining                                       2860, 285
 + nameplate path shared with the plate via <use>                       shipcheck median 2556 (2556/2707/2555)
 Newsreader 500 dropped (glue tiles at 400) — tried, reverted            2564, 2562   (no gain, so no design change)
 prefetch + app-ready deferred 1 s — tried, reverted                     2560, 2554   (no gain)
+post-cap (after the QA r3 layout + copy fixes, 61de9d6), shipcheck        2554, 2560, 2556 (median 2556 — unchanged by the UI work)
+document.fonts.load(italic 600 Newsreader) from the entry script — tried   2008, 2705, 2553 (median 2553: no reliable gain,
+  so the LCP face downloads alongside /api/edition; reverted                more variance — reverted)
 
 Reading: observed LCP is ~90-120 ms in the trace, at the paragraph's web-font swap; the simulated figure is pinned by four
 serial requests (document -> default.js -> /api/edition -> the fonts the first render asks for) at the simulated 562 ms
