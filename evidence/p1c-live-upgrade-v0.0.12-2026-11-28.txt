@@ -1,5 +1,5 @@
 LIVE Devvit runtime, app clippings-press v0.0.12 (build/ bdbab76 + preact alias) upgrade-installed in r/semalam_market_dev 2026-11-28 05:13 WIB via devvit upload + install (never publish).
-Dev-sub loop probe 13/13 on the 3.8 MB server bundle (express is bundled by @devvit/analytics: +0.9 MB vs 2.9 MB, cold start unaffected in this run). Webview probes (client height, postData) still need a phone open (HUMAN-TODO #16).
+Dev-sub loop probe 13/13 on the 3.8 MB server bundle (express is bundled by @devvit/analytics: +0.9 MB vs 2.9 MB, cold start unaffected in this run). Webview probes (client height, postData) still need a phone open.
 TILE-REPORT {"sub":"home r/semalam_market_dev","window":"7d","postsRead":2,"items":1,"posts":1,"comments":0,"tokens":26,"blocked":{"obscenity":0,"violence":0,"hard":0,"mod":0},"usableWords":12,"usableAfterCap":3,"flavorWords":3,"tilesCut":3,"houseTiles":13,"srcItems":1,"srcPosts":1,"srcAuthors":1,"story":"yes (3 words in tray)","a2Bar":"MISS"}
 TILE-REPORT {"sub":"home r/semalam_market_dev","window":"24h","postsRead":2,"items":1,"posts":1,"comments":0,"tokens":26,"blocked":{"obscenity":0,"violence":0,"hard":0,"mod":0},"usableWords":12,"usableAfterCap":3,"flavorWords":3,"tilesCut":3,"houseTiles":13,"srcItems":1,"srcPosts":1,"srcAuthors":1,"story":"yes (3 words in tray)","a2Bar":"MISS"}
 SPIKE redis.set+get ok 6ms get=v1
