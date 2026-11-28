@@ -2,7 +2,7 @@
 // play + close code over the in-memory fakes and the test fixture sub, so the 320 px card can be measured and clicked
 // through in a browser without Reddit. Every number it shows comes from the fixture, never from a real subreddit.
 //   npm run build && npx tsx scripts/preview-server.ts [--port 5178] [--day2]
-// Pick the player with ?as=<name> on the page URL (the API reads the Referer); default "judge".
+// Pick the player with ?as=<name> on the page URL (the API reads the Referer); default "judge". ?post=<n> opens edition n's post.
 import { Hono } from "hono";
 import { serve } from "@hono/node-server";
 import { serveStatic } from "@hono/node-server/serve-static";
@@ -26,11 +26,14 @@ async function fileSome(n: number, who: string[]) {
   const tiles = (JSON.parse((await kv.get(K.tiles(n)))!) as Tile[]).filter((x) => !x.glue && !x.house);
   const glue = (JSON.parse((await kv.get(K.tiles(n)))!) as Tile[]).filter((x) => x.glue);
   const g = (s: string) => glue.find((x) => x.text === s)!.id;
+  // day 2 files other words than day 1 (offset), so today's top line never just repeats yesterday's winner
+  const o = n > 1 ? 7 : 0;
+  const t = (i: number) => tiles[(o + i) % tiles.length]!.id;
   const plays = [
-    [g("MY"), tiles[0]!.id, tiles[1]!.id, g("!")],
-    [tiles[2]!.id, g("OF"), tiles[3]!.id],
-    [g("WHY"), tiles[4]!.id, tiles[0]!.id, g("?")],
-    [tiles[5]!.id, g("IS"), tiles[6]!.id],
+    [g("MY"), t(0), t(1), g("!")],
+    [t(2), g("OF"), t(3)],
+    [g("WHY"), t(4), t(0), g("?")],
+    [t(5), g("IS"), t(6)],
   ];
   for (const [i, u] of who.entries()) await fileHeadline(d, u, plays[i % plays.length]!);
 }
@@ -50,7 +53,9 @@ const user = (ref: string | undefined) => {
 };
 const app = new Hono();
 const reply = <T>(c: { json: (b: object, s: number) => Response }, r: Reply<T>) => c.json(r.body as object, r.status);
-app.get("/api/edition", async (c) => c.json(await editionView(d, user(c.req.header("referer")), null)));
+// ?post=<n> on the page URL opens edition n's post (as an older post in the feed does); default = today's post
+const postN = (ref: string | undefined) => Number(/[?&]post=(\d+)/.exec(ref ?? "")?.[1]) || null;
+app.get("/api/edition", async (c) => c.json(await editionView(d, user(c.req.header("referer")), postN(c.req.header("referer")))));
 app.post("/api/file", async (c) => {
   // mirrors src/server/index.ts: the edition the tray was composed in is required (null → 409 stale)
   const body = (await c.req.json().catch(() => ({}))) as { tileIds?: unknown; edition?: unknown };
