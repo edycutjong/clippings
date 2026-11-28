@@ -146,6 +146,16 @@ describe("credit counts", () => {
   });
 });
 
+describe("regression: mod-listed words on thin days", () => {
+  it("a HOUSE word the mods have blocked never tops up the tray", () => {
+    const blocked = new Set(HOUSE_WORDS.slice(0, 40).map((w) => w.toLowerCase()));
+    const c = cutTray({ items: [], subreddit: "s", edition: 1, modWords: blocked });
+    const house = c.tiles.filter((t) => t.house);
+    expect(house).toHaveLength(HOUSE_FLOOR);
+    for (const t of house) expect(blocked.has(t.text.toLowerCase())).toBe(false);
+  });
+});
+
 describe("cutTray", () => {
   const fixtureItems = async () => {
     const r = new FakeReddit(structuredClone(POSTS), structuredClone(COMMENTS), APP);

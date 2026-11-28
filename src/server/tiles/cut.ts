@@ -177,7 +177,10 @@ export function cutTray(input: CutInput): CutResult {
   let houseCount = 0;
   if (tiles.length < HOUSE_FLOOR) {
     const have = new Set(tiles.map((t) => t.text.toLowerCase()));
-    const house = HOUSE_WORDS.filter((w) => !have.has(w) && !recent.has(w)).sort((a, b) => tieKey(seed, a) - tieKey(seed, b));
+    // the mods' extra words bind HOUSE tiles too (a HOUSE word a mod has blocked must not reach the tray)
+    const house = HOUSE_WORDS.filter((w) => !have.has(w) && !recent.has(w) && !blockReason(w, modWords)).sort(
+      (a, b) => tieKey(seed, a) - tieKey(seed, b),
+    );
     for (const w of house) {
       if (tiles.length >= HOUSE_FLOOR) break;
       tiles.push({ id: `h${houseCount}`, text: w.toUpperCase(), house: true, stock: fnv1a(w) % 5 });
