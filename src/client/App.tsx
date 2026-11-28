@@ -325,7 +325,7 @@ function Front(p: {
               <Stamp on={false} className="fp">FRONT PAGE</Stamp>
               <span>by <b>u/{y.user}</b> · {y.chosenBy === "votes" ? "won on votes" : y.scoop > 0 ? "won on scoop" : "first filed, no votes"}</span>
             </p>
-            <p className="byline">No. {y.n} · cut from {plural(y.srcPosts, "post", "posts")} by {plural(y.srcAuthors, "redditor", "redditors")}</p>
+            <p className="byline">No. {y.n} · Tiles cut from {plural(y.srcPosts, "post", "posts")} by {plural(y.srcAuthors, "redditor", "redditors")}</p>
           </>
         ) : (
           <p className="waiting">No. {ed.n}: cut a headline from this sub’s own words. Today’s best line becomes the title of tomorrow’s post.</p>

@@ -77,16 +77,19 @@ export function TileButton({
   size = "md",
   onTap,
   pasted,
+  placed,
 }: {
   t: Tile;
   count?: number;
+  /** on the rail (the player's own line): the label names it, never a tray freshness it was not given */
+  placed?: boolean;
   used?: boolean;
   size?: "sm" | "md";
   onTap: (el: HTMLElement) => void;
   pasted?: boolean;
 }) {
   const cls = t.glue ? "glue" : `s${t.stock ?? 0}`;
-  const label = t.glue ? `glue tile: ${t.text}` : t.house ? `house tile: ${t.text}` : `tile: ${t.text}, cut from a post${count ? `, filed ${count === 1 ? "once" : `${count} times`} today` : ", fresh"}`;
+  const label = placed ? `in your headline: ${t.text}, tap to take it out` : t.glue ? `glue tile: ${t.text}` : t.house ? `house tile: ${t.text}` : `tile: ${t.text}, cut from a post${count ? `, filed ${count === 1 ? "once" : `${count} times`} today` : ", fresh"}`;
   return (
     <button
       type="button"

@@ -200,7 +200,8 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
 .actions.row .stampbtn { flex: 1 1 0; width: auto; font-size: 15px; padding: 0 6px; letter-spacing: 0.04em; }
 .actions.row .consent { flex-basis: 100%; }
 .result:is(.tight1, .tight2, .tight3, .tight4, .tight5) .facts div:nth-child(3) { display: none; }
-.result:is(.tight2, .tight3, .tight4, .tight5) .facts div:nth-child(1) { display: none; }
+/* a short card keeps the streak (the daily-return hook) and drops the rank line first */
+.result:is(.tight2, .tight3, .tight4, .tight5) .facts div:nth-child(2) { display: none; }
 .npcap .short, .result:is(.tight3, .tight4, .tight5) .npcap .long { display: none; }
 .result:is(.tight3, .tight4) .npcap .short { display: inline; }
 .result:is(.tight4, .tight5) .nextpost { margin-top: 14px; }

@@ -187,7 +187,7 @@ export function Composer(p: {
             {g.map(({ id, i, t }) => (
               <Fragment key={`${id}-${i}`}>
                 {swapAt === i && <span className="caret" aria-hidden="true" />}
-                <TileButton t={t} size="sm" onTap={() => tapPlaced(i)} pasted={lastAdded === i} />
+                <TileButton t={t} size="sm" placed onTap={() => tapPlaced(i)} pasted={lastAdded === i} />
               </Fragment>
             ))}
           </li>
@@ -453,11 +453,11 @@ export function Result(p: { view: EditionView; filed: FiledLine; closesIn: strin
       </dl>
       <div className={`actions ${(view.me?.pairsLeft ?? 0) > 0 ? "row" : ""}`}>
         <button className="stampbtn wide" disabled={shareState === "busy" || shareState === "done"} onClick={() => void share()}>
-          {shareState === "done" ? "Shared in the comments" : shareState === "busy" ? "Sharing…" : "Share as a comment"}
+          {shareState === "done" ? "Shared under today’s post" : shareState === "busy" ? "Sharing…" : "Share as a comment"}
         </button>
         {shareState !== "idle" && shareState !== "busy" && shareState !== "done" && <p className="consent">{shareState}</p>}
         {(view.me?.pairsLeft ?? 0) > 0 && <button className="stampbtn wide ghost" onClick={p.onJudge}>Judge more</button>}
-        <p className="disclosure sharenote">shares post as a labelled app reply</p>
+        <p className="disclosure sharenote">a labelled app reply under today’s post</p>
       </div>
       <footer className="foot">
         <button className="link" onClick={p.onMorgue}>Past front pages</button>
