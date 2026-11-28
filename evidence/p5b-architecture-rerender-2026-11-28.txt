@@ -1,0 +1,13 @@
+P5b architecture re-render — 2026-11-28 (measured, not estimated)
+change: figcaption credit-string example 'Tiles cut from N posts by M redditors' -> 'Tiles cut from N threads by M redditors (a thread is a post and its comments)', matching src/server/tiles/cut.ts creditLine at dd659ad
+diagram-design self_check: OK docs/architecture.html
+render: Playwright Chromium, viewport 920 x 900 CSS px, deviceScaleFactor 2, full-page screenshot
+document size at 920: 920 x 2847 CSS px (scrollWidth == clientWidth: True)
+PNG dims: 1840 x 5694 = 2 x (920 x 2847): True
+page at 375 viewport: scrollWidth 375 clientWidth 375
+fonts: loaded | clipped text elements: 0 | console errors: 0
+oxipng: oxipng 10.2.0 · command: oxipng -o max --strip safe docs/architecture.png (exit 0)
+bytes before -> after: 1324304 -> 893011
+lossless: decoded RGBA pixels identical = True
+pixel sha256 before: 816c9f6e7f0c6dd685ef1e7275fc7053042b2fad6a1dc5b12291acf136bb970c
+pixel sha256 after:  816c9f6e7f0c6dd685ef1e7275fc7053042b2fad6a1dc5b12291acf136bb970c

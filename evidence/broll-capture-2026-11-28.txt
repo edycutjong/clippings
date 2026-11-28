@@ -79,3 +79,9 @@ by u/you · won on votes"
 
 GIF: gifski --fps 25 --quality 90 --motion-quality 100 --lossy-quality 80 --extra --width 960 --repeat 0 · GIF89a · 960 x 720 · 208 frames (gifski merges identical frames) · 11.84 s · loop 0 (0 = forever)
 bytes: 5789428 (5.79 MB) · sha256 1ec4181b5fa71685348cf9407e928ac100f755a681dc22a7bec46ecbc89fe9be
+
+LATER COPY CHANGES (P5b, 2026-11-28; the GIF was captured at 6593157 and was not re-recorded): the GIF shows the capture-time UI copy.
+Client commits since then (git log 6593157..dd659ad -- src/client): 8330272 vote-recap wording, b96263c result-card labels + tile aria-label,
+43d869a HOW IT WORKS scoop line + edition on credit lines, 51c9c0d short result card keeps the streak / rail aria / share destination,
+419ccba + dd659ad credit lines. Example: the GIF footer reads "Tiles cut from 10 posts by 10 redditors"; HEAD renders
+"Today's tiles: cut from N threads by M redditors" (same count: a thread is a post and its comments). Game rules and close code: unchanged.
