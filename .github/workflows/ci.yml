@@ -155,7 +155,7 @@ jobs:
         with:
           name: build
       - name: Lighthouse CI (landing page + deck)
-        run: npx lhci autorun
+        run: npm run lighthouse # local @lhci/cli bin; never bare `npx lhci` (that package name is squatted)
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
         continue-on-error: true # advisory — never blocks the gate
