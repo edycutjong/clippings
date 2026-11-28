@@ -265,6 +265,9 @@ footer p{max-width:none;margin:0 0 6px}
 @media (max-width:980px){
   .hero .wrap{grid-template-columns:minmax(0,1fr);gap:30px}
   .pile .front{width:min(80%,360px);margin:0 auto}
+  .fold{display:contents}
+  .hero .wrap>*,.fold>*{min-width:0}
+  .fold>.kick{order:1}.fold>.hed{order:2}.fold>.deckline{order:3}.pile{order:4}.fold>.sub{order:5}.fold>.ctas{order:6}
   .pile .note{margin:14px auto 0;max-width:360px}
   .steps{grid-template-columns:repeat(3,minmax(0,1fr))}
   .pair,.wilson,.ladder,.corr .cols,.letters{grid-template-columns:minmax(0,1fr)}
@@ -280,6 +283,9 @@ footer p{max-width:none;margin:0 0 6px}
   .rc:nth-child(-n+2){border-top:0}
 }
 @media (max-width:640px){
+  .pile .front{width:min(66%,270px)}
+  .hero .wrap{gap:18px}
+  .deckline{margin:30px 0 0}
   body{font-size:17px}
   .wrap{padding:0 18px}
   section{padding:60px 0}
@@ -336,8 +342,8 @@ footer p{max-width:none;margin:0 0 6px}
       <span class="column" aria-hidden="true">
         <span class="hl"><span class="tile s4" style="--r:-2deg;--i:0;--fx:-60px;--fy:-50px;--fr:-14deg"><span class="paper">YOUR</span></span> <span class="tile s0" style="--r:1.4deg;--i:1;--fx:40px;--fy:-70px;--fr:10deg"><span class="paper">SUBREDDIT</span></span></span>
         <span class="hl"><span class="tile s1" style="--r:-1.6deg;--i:2;--fx:-30px;--fy:60px;--fr:-9deg"><span class="paper">WROTE</span></span> <span class="tile s3" style="--r:2.2deg;--i:3;--fx:50px;--fy:50px;--fr:12deg"><span class="paper">TODAY’S</span></span></span>
-        <span class="hl"><span class="tile s2" style="--r:-1deg;--i:4;--fx:70px;--fy:-40px;--fr:-11deg"><span class="paper">PAPER</span></span> <span class="stamp ink" style="--sr:-8deg">1st on the page</span></span>
-        <span class="meter"><span data-count="34">34</span>/36 col.</span>
+        <span class="hl"><span class="tile s2" style="--r:-1deg;--i:4;--fx:70px;--fy:-40px;--fr:-11deg"><span class="paper">PAPER</span></span> <span class="stamp ink" style="--sr:-8deg">Filed</span></span>
+        <span class="meter">fits the column · <span data-count="34">34</span>/36 col.</span>
       </span>
     </h1>
     <p class="deckline">…without meaning to.</p>
@@ -349,7 +355,7 @@ footer p{max-width:none;margin:0 0 6px}
     </div>
   </div>
   <div class="pile">
-    <figure class="clip front"><div class="hero-media"><img src="/shots/filed.webp" srcset="/shots/filed-375.webp 375w, /shots/filed-600.webp 600w, /shots/filed.webp 750w" sizes="(max-width: 980px) min(80vw, 360px), 390px" width="750" height="1024" alt="A filed headline SOURDOUGH ESCAPED TO THE OPERA with a red SCOOP · 3 stamp: you were first to use 3 of 3 community words today"><video class="hero-vid" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-webm="/media/hero-loop.webm" data-mp4="/media/hero-loop.mp4"></video></div><figcaption>No. 2 — tiles tapped, line set, filed: SCOOP&nbsp;·&nbsp;3 (one real-time take, 10&nbsp;s loop)</figcaption></figure>
+    <figure class="clip front"><div class="hero-media"><img src="/shots/filed.webp" srcset="/shots/filed-375.webp 375w, /shots/filed-600.webp 600w, /shots/filed.webp 750w" sizes="(max-width: 980px) min(80vw, 360px), 390px" width="750" height="1024" alt="A filed headline SOURDOUGH ESCAPED TO THE OPERA with a red SCOOP · 3 stamp: you were first to use 3 of 3 community words today"><video class="hero-vid" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-webm="/media/hero-loop.webm" data-mp4="/media/hero-loop.mp4"></video></div><figcaption>No. 2 — tiles tapped, line set, filed: SCOOP&nbsp;·&nbsp;3 (one real-time take, looped from the stamp)</figcaption></figure>
     <p class="note">The shipped webview in a local preview, recorded in real time: sample sub r/clippings_sample, sample players, scripted votes.</p>
   </div>
 </div></section>
@@ -392,7 +398,7 @@ footer p{max-width:none;margin:0 0 6px}
       <div class="hd">clippings-press 0.0.24 · on-upgrade loop probe · r/semalam_market_dev (dev sub)</div>
       <div class="ln">LOOP-PROBE open-edition <span class="ok">ok</span> "rolled"</div>
       <div class="ln">LOOP-PROBE tray <span class="ok">ok</span> {"cut":24,"house":0}</div>
-      <div class="ln">LOOP-PROBE file-scoop-2 <span class="ok">ok</span> {"id":"h1","text":"<span class="k">NIGHT LANTERN</span>",…,"scoop":2,"order":1}</div>
+      <div class="ln">LOOP-PROBE file-scoop-2 <span class="ok">ok</span> {"id":"h1","text":"<span class="k">NIGHT LANTERN</span>",…,"scoop":2,"order":1,…}</div>
       <div class="ln">LOOP-PROBE second-filing-409 <span class="ok">ok</span> 409</div>
       <div class="ln">LOOP-PROBE watch-conflict→null (retry path) <span class="ok">ok</span> null</div>
       <div class="ln">LOOP-PROBE pairs-3 <span class="ok">ok</span> 3</div>
