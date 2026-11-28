@@ -1,6 +1,6 @@
 Demo video (assets, uploaded to YouTube by the human) — 2026-11-28 (measured, not estimated)
 
-WHAT IT SHOWS: the real Clippings webview bundle (dist/client, `npm run build` from HEAD 75691c6; dist/client sha256[:16]
+WHAT IT SHOWS: the real Clippings webview bundle (dist/client, `npm run build` from HEAD 84f4b61; dist/client sha256[:16]
 index.html 465930b9a1ae20dc) answering /api/* with the REAL play + close code (src/server/play/play.ts,
 src/server/close/dailyClose.ts) over the in-memory fakes (src/server/__tests__/fakes.ts) and the test fixture sub
 (src/server/tiles/__fixtures__/sample.ts: posts written by us; sample players). LOCAL PREVIEW, not the Reddit runtime: the same
@@ -42,29 +42,29 @@ EDIT (1920 x 1080, 30 fps, the 750 x 1024 frames at 1:1 on a newsprint canvas): 
     1.2 s, then the first painted next-day frame (take 36.39 s) slides in and holds; the clock was moved forward to the close (said on screen);
   38.76 s-end = take 36.39 s onward, played straight; the end card fades in at 44.53 s (the take ends at 43.80 s; anything later sits under the end card).
   Added on top: touch rings at each tap, a pencil underline under the winner's byline, captions, the end card, and slow camera
-  pushes over the holds (max 1.07x, top-anchored; at that scale only the card's own side padding leaves the frame).
+  pushes over the holds (max 1.04x, top-anchored; at that scale only the card's own side padding leaves the frame).
   Footage disclosure chip on every frame: LOCAL PREVIEW · SAMPLE SUB · SCRIPTED VOTES
 
 ON-SCREEN TEXT (captions column, verbatim):
   0.00-5.68 s [CUT] Every day / Tiles cut from this sub’s posts
       Up to 24 words a day from the sub’s own recent posts and comments, after a blocklist.
   5.68-12.16 s [SET] Your turn / Tap tiles into a headline
-      Glue words fill the gaps; the meter shows how wide your line may run.
+      Glue words fill the gaps; the meter (here 30/36 col.) shows how wide your line may run.
   12.16-17.88 s [FILE] Filed / An instant scoop for fresh words
-      One point for each community word you used first today. Glue words don’t count.
+      One point for each community word you used first today (here 3 of 3). Glue words don’t count.
   17.88-24.29 s [JUDGE] The desk / Which one runs? The sub judges
       Two at a time, up to three pairs a round. The top line at the close titles tomorrow’s post.
   24.29-31.85 s [WIN] The prize / Win, and you title tomorrow’s post
       Your result card: if it wins at the close, tomorrow’s post is titled: “SOURDOUGH ESCAPED TO THE OPERA” — headline by u/you · Clippings No. 3 / Rank: #1 of 4 filed
   31.85-35.46 s [WIN] Share / Share it under today’s post
-      The labelled reply the app posts in today’s Copy desk thread: Filed via Clippings: “SOURDOUGH ESCAPED TO THE OPERA” — SCOOP · 3 · headline by u/you
-  35.46-38.76 s [WIN] Overnight / The close counts the votes
-      The Copy desk comment the close posts under today’s post: No. 2 closed: 1. “SOURDOUGH ESCAPED TO THE OPERA” (winner, by u/you) / chosen by votes · 4 lines filed · clock moved forward to the close
+      The labelled reply the app posts in today’s Copy desk thread (simulated Reddit API): Filed via Clippings: “SOURDOUGH ESCAPED TO THE OPERA” — SCOOP · 3 · headline by u/you
+  35.46-38.76 s [WIN] Overnight · clock moved forward to the close / The close counts the votes
+      The Copy desk comment under today’s post, as the close updates it (simulated Reddit API): No. 2 closed: 1. “SOURDOUGH ESCAPED TO THE OPERA” (winner, by u/you) … / chosen by votes · 4 lines filed
   38.76-48.78 s [PRINT] Next morning / Front page. Fresh tiles.
-      Post No. 3, as the close submitted it: “SOURDOUGH ESCAPED TO THE OPERA” — headline by u/you · Clippings No. 3 / On the front page: “by u/you · won on votes” · “24 new since yesterday”
-  footnote (all scenes): The real Clippings webview and game code at the inline post size (375 × 512), in a local preview. Sample sub, posts and players; scripted votes; Reddit API simulated; clock moved forward to the close. One take, one cut. Added: captions, touch rings, a pencil underline, slow zooms.
+      Post No. 3’s title, as the close code submitted it (simulated Reddit API): “SOURDOUGH ESCAPED TO THE OPERA” — headline by u/you · Clippings No. 3 / On the front page: “by u/you · won on votes” · “24 new since yesterday”
+  footnote (all scenes): The real Clippings webview and game code at a 375 × 512 px viewport (our inline-post test size), in a local preview. Sample sub, posts and players; scripted votes; Reddit API simulated; clock moved forward to the close. One take, one cut. Added: captions, touch rings, a pencil underline, slow zooms, a dim-and-slide at the cut.
   end card: The Clippings / A daily headline game, cut from your own subreddit. / APP LINK: developers.reddit.com/apps/clippings-press / BUILT ON: Devvit Web · Redis · scheduler · Reddit API / ENTRY: Reddit Game of the Day 2026
-  end card footnote: Footage: the shipped webview over the real play and close code in a local preview, with a sample sub and scripted votes.
+  end card footnote: Footage: the real Clippings webview and game code in a local preview, sample sub, scripted votes. Narration: AI text-to-speech. Music: AI-generated.
 
 NARRATION (ElevenLabs TTS, one voice; each clip starts at the time shown):
   0.25 s (5.85 s) Every day, Clippings cuts your subreddit's own posts and comments into word tiles.
@@ -84,4 +84,4 @@ reply under today's post'), src/server/play/play.ts (scoop: +1 per non-glue, non
 deal your own line), src/shared/titles.ts (winnerTitle), src/server/close/dailyClose.ts (crown, next post, Copy desk comment).
 Music: an instrumental we generated with Suno for an earlier project of ours, ducked under the narration.
 
-FILE: 1920 x 1080 h264 30/1 fps + aac; duration 48.76 s (rules: under one minute); 17,801,639 bytes; integrated loudness -15.9 LUFS, true peak -1.4 dBFS.
+FILE: 1920 x 1080 h264 30/1 fps + aac; duration 48.76 s (rules: under one minute); 17,365,071 bytes; integrated loudness -15.9 LUFS, true peak -1.4 dBFS.
