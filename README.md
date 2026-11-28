@@ -1,14 +1,13 @@
 <div align="center">
-  <img src="docs/assets/icon.svg" alt="Clippings Icon" width="144">
+  <img src="docs/assets/icon-animated.svg" alt="Clippings Icon" width="144">
   <h1>Clippings ✂️</h1>
   <p><em>Make today's headline from words cut out of this subreddit's own posts. The best one titles tomorrow's post.</em></p>
-  <img src="docs/broll.gif" alt="Clippings: tiles cut from a subreddit's posts, a headline filed with its scoop score, pairs voted, and the winner becoming tomorrow's post title" width="100%">
-
-  <p><sub>Local preview of the real Clippings webview and game code: sample subreddit, posts and players (written by us), scripted votes, simulated Reddit API and clock. Real time, one cut (the overnight close), then it loops; touch rings, pencil mark and captions added; some UI copy has changed since the capture. <a href="evidence/broll-capture-2026-11-28.txt">How it was made</a></sub></p>
+  <img src="docs/assets/readme-hero-animated.svg" alt="Clippings poster: the cut-paper masthead, a filed headline and tomorrow's post title" width="100%">
 
   <br/>
 
   [![Devvit App](https://img.shields.io/badge/🚀_Devvit-App-ff4500?style=for-the-badge)](https://developers.reddit.com/apps/clippings-press)
+  [![For Judges](https://img.shields.io/badge/⚖️_For-Judges-06b6d4?style=for-the-badge)](JUDGE.md)
   [![Architecture](https://img.shields.io/badge/🏗️_Architecture-Diagram-f59e0b?style=for-the-badge)](docs/architecture.png)
   [![Built for Reddit Game of the Day](https://img.shields.io/badge/Devpost-Reddit_Game_of_the_Day_2026-8b5cf6?style=for-the-badge)](https://redditgameofday2026.devpost.com/)
 
@@ -18,7 +17,9 @@
   ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
   ![React API](https://img.shields.io/badge/React_19_API_(Preact_compat)-20232a?style=flat&logo=react)
   ![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat&logo=vite&logoColor=white)
-  ![Vitest](https://img.shields.io/badge/Vitest-118_tests-6E9F18?style=flat&logo=vitest&logoColor=white)
+  ![Vitest](https://img.shields.io/badge/Vitest-122_tests-6E9F18?style=flat&logo=vitest&logoColor=white)
+  [![CI](https://github.com/edycutjong/clippings/actions/workflows/ci.yml/badge.svg)](https://github.com/edycutjong/clippings/actions/workflows/ci.yml)
+  [![Release](https://img.shields.io/github/v/release/edycutjong/clippings?style=flat)](https://github.com/edycutjong/clippings/releases)
   [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
 </div>
@@ -26,6 +27,11 @@
 ---
 
 ## 📸 See it in Action
+
+<div align="center">
+  <img src="docs/broll.gif" alt="Clippings: tiles cut from a subreddit's posts, a headline filed with its scoop score, pairs voted, and the winner becoming tomorrow's post title" width="100%">
+  <p><sub>Local preview of the real Clippings webview and game code: sample subreddit, posts and players (written by us), scripted votes, simulated Reddit API and clock. Real time, one cut (the overnight close), then it loops; touch rings, pencil mark and captions added; some UI copy has changed since the capture. <a href="evidence/broll-capture-2026-11-28.txt">How it was made</a></sub></p>
+</div>
 
 ### How to play
 
@@ -37,10 +43,6 @@ The loop above is one day of Clippings. The subreddit supplies the words, its me
 4. **Close.** At the daily close (scheduled for 13:00 UTC) the top headline **becomes the title of the next daily post**, with a byline, and the front page credits its sources. Top means the best pair win rate, discounted when few pairs were judged (a Wilson lower bound, so 7 wins of 10 beats 1 of 1); ties go to the most pairs won, then scoop, then the earliest filing. With no votes, the highest scoop wins.
 
 Any Clippings post opens today's edition; an older post shows a strip naming it ("No. 4 ran as “…” · today's paper is No. 6", or "No. 1's post · today's paper is No. 6" for the install post).
-
-<div align="center">
-  <img src="docs/assets/readme-hero.png" alt="Clippings poster: the cut-paper masthead, a filed headline and tomorrow's post title" width="100%">
-</div>
 
 ## 💡 The Problem & Solution
 
@@ -94,7 +96,10 @@ Clippings only works on Devvit Web: it needs the Reddit API to read the host sub
 
 | Metric | Value |
 |---|---|
-| Tests | **118** across 7 files (`npm test`) |
+| Tests | **122** across 8 files (`npm test`), 73.5 % line coverage of `src/server` + `src/shared` (`npm run test:coverage`) |
+| Property-based verification | **3,000 generated cases** (fast-check, 3 properties × 1,000): no blocked or mod-listed word ever becomes a tile; the tray always holds 16–24 distinct tiles, ≤ 3 per source item; same sub + edition + posts → same tray. It found one real defect (a mod-blocked word could enter as a HOUSE tile on a thin day), now fixed and pinned by `regression: mod-listed words on thin days` |
+| E2E | **9** Playwright tests: landing page + deck, and the webview's cut → file → stamp loop on the local preview harness (simulated Reddit API) |
+| Upload readiness | **19** checks before any upload (`npm run upload:check`): `devvit.json` valid against Reddit's schema, every referenced file built, every endpoint routed, one Devvit version |
 | Type check | `npm run typecheck` runs `tsc --noEmit` on the server and client configs |
 | Live checks on the dev subreddit | loop probe 13/13 on seven logged dev-sub upgrades (v0.0.11 to v0.0.24; latest deployed v0.0.27 not re-probed), logs in [`evidence/`](evidence/) |
 
@@ -102,6 +107,7 @@ Clippings only works on Devvit Web: it needs the Reddit API to read the host sub
 
 | Control | Why it is load-bearing | Test |
 |---|---|---|
+| Mod-listed words never become tiles, HOUSE included | a moderator's extra blocklist must bind every tile source | `src/server/tiles/tiles.property.test.ts`, `src/server/tiles/tiles.test.ts` (regression) |
 | Harm combinations refused at filing | `YOU` plus a SOFT death word would turn a player's headline into an attack on another user | `src/server/play/play.test.ts:142`, `src/server/tiles/tiles.test.ts:72` |
 | HARD and SOFT bands never overlap | a word cannot be both unfit to cut and safe to show | `src/server/tiles/tiles.test.ts:66` |
 | Filing is one transaction | a failure inside it writes nothing, and a retry files normally | `src/server/play/play.test.ts:160`, `:172` |
@@ -124,7 +130,7 @@ Clippings only works on Devvit Web: it needs the Reddit API to read the host sub
 6. **Journeys receipts have not been observed.**
 7. **The server bundle is large** (word lists for the blocklist and tile filter are bundled into it). It started fine on every logged dev-sub upgrade (v0.0.11 to v0.0.24), but there is no cold-start benchmark.
 8. **Whether Devvit gates `/internal/*` from webview fetches is not established** by the documentation we have; the internal routes assume it does.
-9. **No client unit harness.** Reload timing and double taps were walked headless instead of tested.
+9. **No client unit harness.** The core cut → file → stamp loop has a Playwright test on the local preview harness; reload timing and double taps were walked headless instead of tested.
 
 Bugs found in review rounds during the build became regression tests (epoch on filing, share desk lock and edition pin, the close mutex, the watched vote re-score) or code fixes (the client rollover re-fetch in `src/client/App.tsx` has no automated test).
 
@@ -139,9 +145,9 @@ Bugs found in review rounds during the build became regression tests (epoch on f
 
 ```bash
 npm install
-npm run ci                  # typecheck + 118 tests + build
+npm run ci                  # audit + lint + typecheck + 122 tests with coverage + build
 npx devvit login
-npx devvit upload           # uploads the app; never publish it for judging
+npm run upload              # build + upload-readiness check + devvit upload; never publish it for judging
 npx devvit playtest <your_test_subreddit>
 ```
 
@@ -149,14 +155,37 @@ The app installs into the subreddit, opens **No. 1** on install, and is schedule
 
 ## 🧪 Testing & CI
 
+**6-stage pipeline** on every push to `main` ([`ci.yml`](.github/workflows/ci.yml)): Quality → Security → Build → E2E → Performance → Deploy Gate.
+
 ```bash
-npm test                    # vitest: 118 tests, 7 files
+# ── Code quality ─────────────────────────────
+npm run lint                # ESLint (typescript-eslint + React hooks rules)
 npm run typecheck           # server + client tsconfigs
-npm run build               # vite build -> dist/client, dist/server
-npm run tile-report -- <dump.json>   # usable-tile report for a dump of a sub's posts and comments (see scripts/tile-report.ts)
+npm test                    # vitest: 122 tests, 8 files (incl. 3 fast-check properties)
+npm run test:coverage       # + v8 coverage of src/server and src/shared
+npm run ci                  # audit + lint + typecheck + coverage + build
+
+# ── E2E + performance ────────────────────────
+npm run build && npm run site:build
+npm run e2e                 # Playwright: landing page + webview on the local preview harness
+npm run lighthouse          # Lighthouse CI on the landing page + deck
+
+# ── Ship ─────────────────────────────────────
+npm run upload:check        # devvit.json schema, built files, routed endpoints, one Devvit version
+npm run tile-report -- <dump.json>   # usable-tile report for a dump of a sub's posts and comments
 ```
 
-There is no hosted CI: `npm run ci` is the local gate.
+| Stage | Tool | Gate |
+|---|---|---|
+| 1 · Code Quality | ESLint · tsc · vitest + fast-check, coverage (Node 22 and 24) | blocking |
+| 2 · Security | TruffleHog (full history) · `npm audit` on runtime deps · license check | blocking |
+| 3 · Build | `vite build` for the app and the site · webview bundle budget (baseline 524 KB) | blocking |
+| 4 · E2E | Playwright, 9 tests (desktop + Pixel 7) | blocking |
+| 5 · Performance | Lighthouse CI | advisory |
+| 6 · Deploy Gate | upload-readiness check on `main` | blocking |
+| Alongside | CodeQL · gitleaks (full history) · Dependabot alerts + grouped monthly updates · secret scanning with push protection | — |
+
+No Reddit credential lives in this repo or in CI: the Devvit upload is a manual, logged-in step, and Stage 6 proves `main` is ready for it. Releases are tagged automatically from conventional commits ([`release.yml`](.github/workflows/release.yml)).
 
 ## 📁 Project Structure
 
@@ -171,7 +200,9 @@ src/
   shared/    types shared by client and server
 docs/        architecture.png/.html, broll.gif, brand assets, DX-REPORT.md
 evidence/    raw logs: live probes, uploads, measurements
-scripts/     tile-report, preview server
+scripts/     tile-report, preview server (local, simulated Reddit API), upload-readiness check
+e2e/         Playwright tests
+.github/     CI, CodeQL, gitleaks, release, Pages workflows; community files
 devvit.json  permissions, scheduler, triggers, menu, settings
 ```
 
