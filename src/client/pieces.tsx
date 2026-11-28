@@ -86,7 +86,7 @@ export function TileButton({
   pasted?: boolean;
 }) {
   const cls = t.glue ? "glue" : `s${t.stock ?? 0}`;
-  const label = t.glue ? `glue tile: ${t.text}` : t.house ? `house tile: ${t.text}` : `tile: ${t.text}, cut from a post${count ? `, filed ${count} times today` : ", fresh"}`;
+  const label = t.glue ? `glue tile: ${t.text}` : t.house ? `house tile: ${t.text}` : `tile: ${t.text}, cut from a post${count ? `, filed ${count === 1 ? "once" : `${count} times`} today` : ", fresh"}`;
   return (
     <button
       type="button"

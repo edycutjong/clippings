@@ -421,7 +421,7 @@ export function Result(p: { view: EditionView; filed: FiledLine; closesIn: strin
   }, [tight, shareState]);
   const streak = view.me?.streak ?? filed.streak;
   // rank null = not on the board (spiked or held by the desk): never promise it will be shown
-  const rankText = filed.rank === null ? "Off the page today" : filed.shown === 0 ? "Not judged yet" : `#${filed.rank} of ${view.filedCount} filed`;
+  const rankText = filed.rank === null ? "Off the page today" : filed.shown === 0 ? "Not in a pair yet" : `#${filed.rank} of ${view.filedCount} filed`;
   const share = async () => {
     setShareState("busy");
     const r = await api.share(view.edition!.n); // the edition this card's line was filed in, even if the close rolled since
@@ -449,7 +449,7 @@ export function Result(p: { view: EditionView; filed: FiledLine; closesIn: strin
       <dl className="facts">
         <div><dt>Streak</dt><dd>{streak > 1 ? `Filed ${streak} days running` : "Streak starts today"}</dd></div>
         <div><dt>Rank</dt><dd>{rankText}</dd></div>
-        <div><dt>Judged</dt><dd>{plural(view.me?.votedCount ?? 0, "pair", "pairs")} today</dd></div>
+        <div><dt>You judged</dt><dd>{plural(view.me?.votedCount ?? 0, "pair", "pairs")} today</dd></div>
       </dl>
       <div className={`actions ${(view.me?.pairsLeft ?? 0) > 0 ? "row" : ""}`}>
         <button className="stampbtn wide" disabled={shareState === "busy" || shareState === "done"} onClick={() => void share()}>
