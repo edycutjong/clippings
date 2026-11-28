@@ -28,7 +28,7 @@ export type EditionMeta = {
   deskId?: string;
 };
 
-/** A filed headline as its filer sees it (result card). scoop 0 renders "ON THE PAGE · No. {order}", never a 0. */
+/** A filed headline as its filer sees it (result card). scoop 0 renders "{ordinal} ON THE PAGE" (shared/titles.ts onThePage), never a 0. */
 export type FiledLine = { id: string; text: string; tiles: string[]; scoop: number; order: number; rank: number | null; streak: number; shown: number };
 
 export type TopLine = { id: string; text: string; user: string; scoop: number; tiles: string[] };

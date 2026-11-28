@@ -95,8 +95,11 @@ describe("filing + scoop", () => {
     expect((await s.kv.hGetAll(K.use(1)))["h0"]).toBeUndefined();
   });
 
-  it("no '0' is ever shown: a scoop-0 share reads ON THE PAGE · No. {order}", () => {
-    expect(shareText({ text: "A B", user: "x", scoop: 0, order: 7 })).toBe("Filed via Clippings: “A B” — ON THE PAGE · No. 7 · headline by u/x");
+  it("no '0' is ever shown: a scoop-0 share reads {ordinal} ON THE PAGE (filing order, never 'No.', which is the edition)", () => {
+    expect(shareText({ text: "A B", user: "x", scoop: 0, order: 7 })).toBe("Filed via Clippings: “A B” — 7TH ON THE PAGE · headline by u/x");
+    expect(shareText({ text: "A B", user: "x", scoop: 0, order: 1 })).toBe("Filed via Clippings: “A B” — FIRST ON THE PAGE · headline by u/x");
+    expect(shareText({ text: "A B", user: "x", scoop: 0, order: 22 })).toBe("Filed via Clippings: “A B” — 22ND ON THE PAGE · headline by u/x");
+    expect(shareText({ text: "A B", user: "x", scoop: 0, order: 13 })).toBe("Filed via Clippings: “A B” — 13TH ON THE PAGE · headline by u/x");
     expect(shareText({ text: "A B", user: "x", scoop: 3, order: 7 })).toContain("SCOOP 3");
   });
 
