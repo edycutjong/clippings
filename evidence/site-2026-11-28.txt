@@ -1,0 +1,26 @@
+Site evidence — landing page + pitch deck (site/, https://clippings.edycu.dev/ once Pages is enabled), 2026-11-28
+
+Build:   npx vite build -c vite.site.config.ts   → dist-site/ (index.html, deck/index.html, 404.html)
+Preview: npx vite preview -c vite.site.config.ts → http://localhost:4174 (unknown paths serve 404.html with status 404, as Pages does)
+
+Numbers on the page and deck, and where they come from:
+- 24 word tiles: TRAY_SIZE = 24, src/server/tiles/cut.ts
+- 13 glue tiles: GLUE_WORDS (13 entries: THE A OF TO IN IS MY AND NO WHY YOU ! ?), src/server/tiles/glue.ts
+- 6 pairs: PAIR_CAP = 6, src/server/play/rank.ts · 2 to 8 tiles: MAX_TILES = 8, rank.ts · 36 col.: COLUMN_MAX = 36, rank.ts
+- 34/36 col. (hero headline YOUR SUBREDDIT WROTE TODAY'S PAPER): 34 characters including spaces, the column meter's rule
+  (evidence/demo-video-2026-11-28.txt: SOURDOUGH ESCAPED TO THE OPERA = 30/36 col.)
+- 16 HOUSE floor: HOUSE_FLOOR = 16, cut.ts · up to 3 source subs: MAX_SOURCE_SUBS = 3, src/server/close/dailyClose.ts
+- 118 tests across 7 files: README Engineering Rigor; evidence/p5b-tests-2026-11-28.txt
+- 13/13 in 3479 ms and the probe lines: evidence/p4-live-upgrade-v0.0.24-2026-11-28.txt (excerpt; '…' marks cut JSON fields)
+- Wilson bars, run on the shipped function with npx tsx: wilson(7,10) = 0.3968 · wilson(1,1) = 0.2065
+  (bar widths 39.68% and 20.65%; labels 0.397 and 0.207)
+
+Screens (site/public/shots/*.webp, 750x1024 = 375x512 @2x; *-375.webp = the same frames at 1x):
+the shipped webview over the real play + close code in a local preview (sample sub r/clippings_sample, sample players,
+scripted votes, simulated Reddit API and clock), frames of the P6 take logged in evidence/demo-video-2026-11-28.txt:
+front f00167 (t+5.70 s) · compose f00276 (t+9.38 s) · filed f00418 (t+14.17 s) · vote f00568 (t+19.18 s) ·
+result f00785 (t+26.49 s) · shared f00995 (t+33.58 s) · front3 f01140 (t+38.55 s)
+Video loop (site/public/media/broll.{mp4,webm}): docs/broll.gif re-encoded (h264 crf 24 / vp9 crf 36), same frames, 11.84 s.
+
+Lighthouse (shipcheck, 3 samples, local preview, mobile simulation): landing perf 97, a11y 100, LCP 2405 ms;
+deck perf 97, a11y 100, LCP 2254 ms.

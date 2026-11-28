@@ -235,6 +235,7 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:"+";font:400 26px/1 var(--font-data);color:var(--before);transition:transform .2s ease}
 details[open] summary::after{transform:rotate(45deg)}
 summary:hover{color:var(--before)}
+summary:active{transform:translateY(1px)}
 details p{font-size:17px;padding:0 2px 6px}
 details[open] p{animation:drop .28s ease}
 @keyframes drop{from{opacity:0;transform:translateY(-4px)}}
