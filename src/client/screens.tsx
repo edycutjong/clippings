@@ -42,7 +42,8 @@ export function Composer(p: {
   const flyFrom = useRef<DOMRect | null>(null);
   const [short, setShort] = useState(false);
   const pages = Math.max(1, Math.ceil(cut.length / perPage));
-  const tabs = [...Array.from({ length: pages }, (_, i) => ROMAN[i] ?? String(i + 1)), "Type"];
+  // one page of tiles (the expanded view) is named, not numbered: a lone "I" reads as a stray mark
+  const tabs = [...(pages === 1 ? ["Tiles"] : Array.from({ length: pages }, (_, i) => ROMAN[i] ?? String(i + 1))), "Type"];
   const isCase = tab === pages;
   const pageTiles = isCase ? glue : cut.slice(tab * perPage, tab * perPage + perPage);
 

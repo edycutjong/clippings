@@ -275,7 +275,6 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
   .card.wide .state.compose { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto auto auto minmax(0, 1fr); column-gap: 26px; }
   .card.wide .compose > .strip, .card.wide .compose > .storyline { grid-column: 1 / -1; }
   .card.wide .compose .desk, .card.wide .compose .case { display: flex; flex-direction: column; grid-row: 3; align-self: start; padding-block: 22px 28px; }
-  .card.wide .compose .desk { padding-top: 67px; } /* the galley lines up with the tray, under the tab bar */
   .card.wide .compose .desk { grid-column: 1; }
   .card.wide .compose .case { grid-column: 2; }
   .card.wide .compose .rail { margin-top: 0; min-height: max(148px, 34vh); align-content: flex-start; padding: 12px; gap: 6px 6px; }
@@ -310,6 +309,7 @@ button.tile:active { transform: rotate(var(--r)) scale(0.94); }
   .nameplate { font-size: 44px; }
   .nameplate.small { font-size: 28px; }
   .morguelist { grid-template-columns: 1fr 1fr; }
+  .morguelist li:only-child { grid-column: 1 / -1; } /* one edition spans the page instead of half of it */
 }
 @media (prefers-reduced-motion: reduce) {
   .tile, .stamp.on, .paste, .proof, .caret, .snip, .snipbit, .stampbtn, .link, .back, .tabs button, .cutline, .recap li, .tick path { animation: none !important; transition: none !important; }
