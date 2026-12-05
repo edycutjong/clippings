@@ -8,7 +8,7 @@
 
   [![Devvit App](https://img.shields.io/badge/🚀_Devvit-App-ff4500?style=for-the-badge)](https://developers.reddit.com/apps/clippings-press)
   [![For Judges](https://img.shields.io/badge/⚖️_For-Judges-06b6d4?style=for-the-badge)](JUDGE.md)
-  [![Architecture](https://img.shields.io/badge/🏗️_Architecture-Diagram-f59e0b?style=for-the-badge)](docs/architecture.png)
+  [![Architecture](https://img.shields.io/badge/🏗️_Architecture-Diagram-f59e0b?style=for-the-badge)](https://raw.githubusercontent.com/edycutjong/clippings/main/docs/architecture.png)
   [![Built for Reddit Game of the Day](https://img.shields.io/badge/Devpost-Reddit_Game_of_the_Day_2026-8b5cf6?style=for-the-badge)](https://redditgameofday2026.devpost.com/)
 
   <br/>
@@ -29,7 +29,7 @@
 ## 📸 See it in Action
 
 <div align="center">
-  <img src="docs/broll.gif" alt="Clippings: tiles cut from a subreddit's posts, a headline filed with its scoop score, pairs voted, and the winner becoming tomorrow's post title" width="100%">
+  <img src="https://raw.githubusercontent.com/edycutjong/clippings/main/docs/broll.gif" alt="Clippings: tiles cut from a subreddit's posts, a headline filed with its scoop score, pairs voted, and the winner becoming tomorrow's post title" width="100%">
   <p><sub>Local preview of the real Clippings webview and game code: sample subreddit, posts and players (written by us), scripted votes, simulated Reddit API and clock. Real time, one cut (the overnight close), then it loops; touch rings, pencil mark and captions added; some UI copy has changed since the capture. <a href="evidence/broll-capture-2026-11-28.txt">How it was made</a></sub></p>
 </div>
 
@@ -61,7 +61,7 @@ Clippings makes the subreddit itself the raw material. The members supply the wo
 ## 🏗️ Architecture & Tech Stack
 
 <div align="center">
-  <a href="docs/architecture.png"><img src="docs/architecture.png" alt="Clippings architecture: webview, server routes, Redis keys, scheduler jobs, Reddit API and the tile pipeline" width="100%"></a>
+  <a href="https://raw.githubusercontent.com/edycutjong/clippings/main/docs/architecture.png"><img src="https://raw.githubusercontent.com/edycutjong/clippings/main/docs/architecture.png" alt="Clippings architecture: webview, server routes, Redis keys, scheduler jobs, Reddit API and the tile pipeline" width="100%"></a>
   <p><sub>Drawn from the code as built. Click for the full-size image.</sub></p>
 </div>
 
@@ -219,7 +219,7 @@ devvit.json  permissions, scheduler, triggers, menu, settings
 ## 📽️ Demo Materials
 
 - **App:** <https://developers.reddit.com/apps/clippings-press> (unpublished; installed in a developer playtest subreddit)
-- **Architecture:** [`docs/architecture.png`](docs/architecture.png)
+- **Architecture:** [`docs/architecture.png`](https://raw.githubusercontent.com/edycutjong/clippings/main/docs/architecture.png)
 - **Platform friction log:** [`docs/DX-REPORT.md`](docs/DX-REPORT.md)
 
 ## 📄 License
