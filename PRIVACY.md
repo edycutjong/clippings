@@ -21,7 +21,7 @@ It is made by u/edycutjong. It has no servers, website backend or analytics of i
 - Post flair with the day's count, and the user flair "Front-page byline" for winners, never over a flair you chose.
 
 ## Analytics
-The app sends Reddit's own Devvit Journeys events (for example "filed a headline"). Reddit processes them under its own
+The app reports two Devvit Journeys progress steps, "filed" and "judged", only after you tap to play. Reddit processes them under its own
 policy. The app sends nothing to any third party: it has no outside network access, no ads, and sells nothing.
 
 ## Removal
