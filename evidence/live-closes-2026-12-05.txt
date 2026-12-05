@@ -1,0 +1,24 @@
+# Live scheduled closes — clippings-press in r/semalam_market_dev (developer playtest sub)
+# Source: npx devvit logs semalam_market_dev clippings-press --since 7d --verbose, captured 2026-12-05 23:5x WIB (UTC+7; log times are WIB).
+# Cron 0 13 * * * fired at 20:01 WIB = 13:01 UTC each day -> the cron runs in UTC. winner=none: nobody filed in this sub.
+[DEBUG] Nov 29 20:01:01 CLOSE published 3 t3_1y8e5ou tiles=16 house=1
+[DEBUG] Nov 29 20:01:02 CLOSE rolled 2→3 post=t3_1y8e5ou winner=none ladder=widen-7d,house:1 2763 ms
+[DEBUG] Nov 29 20:01:02 CLOSE cron {"action":"rolled","n":2,"opened":3,"postId":"t3_1y8e5ou","winner":null,"tiles":16,"houseCount":1}
+[DEBUG] Nov 30 20:01:03 CLOSE published 4 t3_1y97jht tiles=21 house=0
+[DEBUG] Nov 30 20:01:04 CLOSE rolled 3→4 post=t3_1y97jht winner=none ladder=widen-7d 3045 ms
+[DEBUG] Nov 30 20:01:04 CLOSE cron {"action":"rolled","n":3,"opened":4,"postId":"t3_1y97jht","winner":null,"tiles":21,"houseCount":0}
+[DEBUG] Dec 1 20:01:02 CLOSE published 5 t3_1ya2plg tiles=22 house=0
+[DEBUG] Dec 1 20:01:04 CLOSE rolled 4→5 post=t3_1ya2plg winner=none ladder=widen-7d 3114 ms
+[DEBUG] Dec 1 20:01:04 CLOSE cron {"action":"rolled","n":4,"opened":5,"postId":"t3_1ya2plg","winner":null,"tiles":22,"houseCount":0}
+[DEBUG] Dec 2 20:01:04 CLOSE published 6 t3_1yaxz9w tiles=24 house=0
+[DEBUG] Dec 2 20:01:06 CLOSE rolled 5→6 post=t3_1yaxz9w winner=none ladder=widen-7d 3403 ms
+[DEBUG] Dec 2 20:01:06 CLOSE cron {"action":"rolled","n":5,"opened":6,"postId":"t3_1yaxz9w","winner":null,"tiles":24,"houseCount":0}
+[DEBUG] Dec 3 20:01:52 CLOSE published 7 t3_1ybtj6t tiles=24 house=0
+[DEBUG] Dec 3 20:01:55 CLOSE rolled 6→7 post=t3_1ybtj6t winner=none ladder=widen-7d 4338 ms
+[DEBUG] Dec 3 20:01:55 CLOSE cron {"action":"rolled","n":6,"opened":7,"postId":"t3_1ybtj6t","winner":null,"tiles":24,"houseCount":0}
+[DEBUG] Dec 4 20:01:03 CLOSE published 8 t3_1ycnkek tiles=24 house=0
+[DEBUG] Dec 4 20:01:04 CLOSE rolled 7→8 post=t3_1ycnkek winner=none ladder=widen-7d 3764 ms
+[DEBUG] Dec 4 20:01:04 CLOSE cron {"action":"rolled","n":7,"opened":8,"postId":"t3_1ycnkek","winner":null,"tiles":24,"houseCount":0}
+[DEBUG] Dec 5 20:01:03 CLOSE published 9 t3_1ydh9h0 tiles=24 house=0
+[DEBUG] Dec 5 20:01:04 CLOSE rolled 8→9 post=t3_1ydh9h0 winner=none ladder=widen-7d 3377 ms
+[DEBUG] Dec 5 20:01:04 CLOSE cron {"action":"rolled","n":8,"opened":9,"postId":"t3_1ydh9h0","winner":null,"tiles":24,"houseCount":0}
