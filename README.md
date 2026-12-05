@@ -122,7 +122,7 @@ Clippings only works on Devvit Web: it needs the Reddit API to read the host sub
 
 ### Honest limits (9)
 
-1. **The demo subreddit is a developer playtest sub.** Edition 1 was posted by the install trigger. The first **scheduled** close (`0 13 * * *`, written as UTC in the code) has not been observed live yet, so the platform's timezone for the cron is unconfirmed.
+1. **The live closes so far ran in a developer playtest sub.** Edition 1 was posted by the install trigger. The **scheduled** close (`0 13 * * *`) then fired by itself at 13:01 UTC on each of the 7 days we pulled logs for (29 Nov to 5 Dec, 2.8 to 4.3 s per close, each publishing the next edition post; [`evidence/live-closes-2026-12-05.txt`](evidence/live-closes-2026-12-05.txt)), which confirms the cron runs in UTC. Nobody filed in that sub, so all 7 were no-winner closes.
 2. **No outside players yet.** The loop was proven on real Devvit Redis by a scripted live probe and in local previews, not by a crowd. The probe stubs Reddit writes, so no winner-titled post exists on Reddit yet. No phone run of the in-post card is logged.
 3. **The GIF is a simulation.** Sample sub, sample players, scripted votes, simulated Reddit API and clock (see the caption under it). The real server code runs; the platform does not.
 4. **Thin source subs can miss the tile floor.** The demo sub's own text measured 1 item and 3 usable words (after the per-post cap) against a bar of 10 and 30, so its first edition used HOUSE tiles. The ladder (7 days, source subs, HOUSE) exists for exactly this and is tested, but a real thin sub is still a weaker game.
@@ -212,7 +212,7 @@ devvit.json  permissions, scheduler, triggers, menu, settings
 - [x] Filing with instant scoop score, pair voting, winner titles tomorrow's post
 - [x] Streaks, flair, Copy desk, mod menu
 - [x] Journeys events wired (Devvit drops them until an app passes review, so no receipt is observable while the app stays unpublished)
-- [ ] Observe the first scheduled close on the platform
+- [x] Observe the scheduled close on the platform (7 consecutive, 29 Nov to 5 Dec)
 - [ ] A public judged subreddit with real players
 - [ ] Phone playtest of the inline card
 
