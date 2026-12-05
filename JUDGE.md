@@ -51,5 +51,5 @@ The install opens **No. 1**; the scheduler closes each day at 13:00 UTC.
 
 - Repo: <https://github.com/edycutjong/clippings>
 - App: <https://developers.reddit.com/apps/clippings-press>
-- Architecture: [`docs/architecture.png`](docs/architecture.png) · Platform friction log: [`docs/DX-REPORT.md`](docs/DX-REPORT.md)
+- Architecture: [`docs/architecture.png`](https://raw.githubusercontent.com/edycutjong/clippings/main/docs/architecture.png) · Platform friction log: [`docs/DX-REPORT.md`](docs/DX-REPORT.md)
 - Hackathon: <https://redditgameofday2026.devpost.com/>
