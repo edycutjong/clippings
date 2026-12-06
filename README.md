@@ -8,6 +8,7 @@
 
   [![Play on Reddit](https://img.shields.io/badge/▶_Play-r%2FClippingsKitchen-c4122f?style=for-the-badge)](https://www.reddit.com/r/ClippingsKitchen/)
   [![Devvit App](https://img.shields.io/badge/🚀_Devvit-App-ff4500?style=for-the-badge)](https://developers.reddit.com/apps/clippings-press)
+  [![Website](https://img.shields.io/badge/🌐_Website-clippings.edycu.dev-1C1A16?style=for-the-badge)](https://clippings.edycu.dev/)
   [![For Judges](https://img.shields.io/badge/⚖️_For-Judges-06b6d4?style=for-the-badge)](JUDGE.md)
   [![Architecture](https://img.shields.io/badge/🏗️_Architecture-Diagram-f59e0b?style=for-the-badge)](https://raw.githubusercontent.com/edycutjong/clippings/main/docs/architecture.png)
   [![Built for Reddit Game of the Day](https://img.shields.io/badge/Devpost-Reddit_Game_of_the_Day_2026-8b5cf6?style=for-the-badge)](https://redditgameofday2026.devpost.com/)
