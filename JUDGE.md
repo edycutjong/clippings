@@ -4,7 +4,7 @@
 
 ## The 30-second path
 
-1. Open the demo post: **link added when the public demo subreddit is live** (the app is installed today only in a developer playtest subreddit).
+1. Open the demo post: **[Clippings No. 1 in r/ClippingsKitchen](https://www.reddit.com/r/ClippingsKitchen/comments/1ye2u86/)**, or the newest post in [r/ClippingsKitchen](https://www.reddit.com/r/ClippingsKitchen/) (a new edition every day at 13:00 UTC). The app is installed there and stays unpublished, as the event asks.
 2. Tap a tile in **Today's cuttings**, or **Cut today's headline**. Every tile is a word cut from that subreddit's own posts and comments; the credit line says how many threads and redditors supplied them.
 3. Tap tiles into the rail, then **File**. The scoop score stamps instantly.
 4. **Judge today's headlines**: pick the better line in each pair. Your picks move the board.
@@ -19,7 +19,8 @@ Every number below comes from a command or a log in this repo.
 | What | Number | Source |
 |---|---|---|
 | Live loop probe on real Devvit Redis | **13/13 steps** (open edition, tray, filing, 409 on a second filing, retry path, pairs, votes move rank, share, close crowns, morgue, streak) in **3,435–3,690 ms**, 7 runs | [`evidence/live-upgrade-hardening-2026-11-28.txt`](evidence/live-upgrade-hardening-2026-11-28.txt) and the other `evidence/*live*` logs |
-| Latest uploaded app version | **v0.0.27** | [`evidence/p5b-r2b-devvit-upload-2026-11-28.log`](evidence/p5b-r2b-devvit-upload-2026-11-28.log) |
+| Scheduled daily close, live on Reddit | fired by itself at 13:01 UTC on **7 days** (29 Nov to 5 Dec) in the developer playtest sub, **2.8 to 4.3 s** per close, each publishing the next edition | [`evidence/live-closes-2026-12-05.txt`](evidence/live-closes-2026-12-05.txt) |
+| Installed app version | **v0.0.29** in r/ClippingsKitchen (6 Dec 2026) | [app page](https://developers.reddit.com/apps/clippings-press) |
 | Tests | **122** in 8 files (vitest) | `npm test` |
 | Property-based verification | **3,000 generated cases** (3 properties × 1,000): no blocked or moderator-listed word ever becomes a tile; the tray always holds 16–24 distinct tiles with ≤ 3 per source item; the same sub, edition and posts always cut the same tray | [`src/server/tiles/tiles.property.test.ts`](src/server/tiles/tiles.property.test.ts) |
 | Defect the property test found | a moderator-blocked word could still enter as a HOUSE tile on a thin day; fixed, and pinned by a regression test named for it | `fix:` commit 23920c3, `src/server/tiles/tiles.test.ts` |
@@ -44,12 +45,14 @@ The install opens **No. 1**; the scheduler closes each day at 13:00 UTC.
 ## Honest limitations
 
 1. **A thin subreddit makes a weaker game.** Tiles come only from the sub's own text (then up to three source subs, then HOUSE words). A quiet sub gets HOUSE tiles, and they are labelled.
-2. **No outside players yet.** The loop is proven by the live probe and local previews, not by a crowd; the first scheduled close on the platform has not been observed.
+2. **No outside players yet.** The scheduled close has run live (7 days in the playtest sub), but nobody filed there, so no edition has been titled by a real winning headline yet. The public demo sub went live on 6 Dec 2026.
 3. **Journeys events are dropped until an app passes review**, and the app stays unpublished for judging, so no Journeys receipt is observable.
 
 ## Links
 
+- Play: <https://www.reddit.com/r/ClippingsKitchen/>
 - Repo: <https://github.com/edycutjong/clippings>
+- Devpost entry: <https://devpost.com/software/clippings>
 - App: <https://developers.reddit.com/apps/clippings-press>
 - Architecture: [`docs/architecture.png`](https://raw.githubusercontent.com/edycutjong/clippings/main/docs/architecture.png) · Platform friction log: [`docs/DX-REPORT.md`](docs/DX-REPORT.md)
 - Hackathon: <https://redditgameofday2026.devpost.com/>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clippings — for judges</title>
+<meta name="description" content="For judges: how to play Clippings in 30 seconds, every measured number with its source, how to reproduce it, and its honest limits.">
+<link rel="canonical" href="https://clippings.edycu.dev/judge/">
+<meta name="theme-color" content="#EFEAE0">
+<meta name="color-scheme" content="light">
+<meta name="author" content="Edy Cu Tjong">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Newsreader";src:url(/fonts/newsreader-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Pathway Gothic One";src:url(/fonts/pathway-gothic-one-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Courier Prime";src:url(/fonts/courier-prime-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{--bg:#EFEAE0;--card:#F8F5EE;--ink:#1C1A16;--muted:#5A5448;--accent:#C4122F;--link:#2E5E9E;--rule:#C9C1B1;--head:"Pathway Gothic One","Arial Narrow",sans-serif;--body:"Newsreader",Georgia,serif;--data:"Courier Prime","Courier New",monospace;}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--ink)}
+body{margin:0;font:400 18px/1.65 var(--body);-webkit-text-size-adjust:100%}
+a{color:var(--link);text-underline-offset:3px;text-decoration-thickness:1px;transition:color .2s}
+a:hover{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+.wrap{max-width:760px;margin:0 auto;padding:28px 22px 56px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;font:400 15px/1.4 var(--data);color:var(--muted);margin-bottom:26px}
+.top a{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:clamp(22px,5vw,44px)}
+h1{font:400 clamp(2rem,6vw,3rem)/1.05 var(--head);margin:0 0 10px}
+h2{font:400 1.45rem/1.2 var(--head);margin:30px 0 8px;letter-spacing:.02em}
+.meta{font:400 14px/1.5 var(--data);color:var(--muted);margin:0 0 18px}
+p,li{max-width:68ch}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:14px 0;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-family:var(--data);font-size:13px;color:var(--muted);font-weight:400}
+code{font-family:var(--data);font-size:.88em}
+pre{background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:12px 14px;overflow-x:auto}
+blockquote{margin:0 0 18px;padding:2px 0 2px 16px;border-left:3px solid var(--accent)}
+h3{font-size:1.1rem}
+main{overflow-wrap:anywhere;min-width:0}
+table,pre{max-width:100%}
+td code,li code{overflow-wrap:anywhere}
+ol,ul{padding-left:1.3em}
+li{margin:0 0 8px}
+li::marker{color:var(--accent)}
+footer{margin-top:26px;font:400 14px/1.6 var(--data);color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 18px}
+footer a{color:var(--muted)}
+h1{text-transform:uppercase;letter-spacing:.01em}.card{box-shadow:0 1px 0 var(--rule),0 10px 30px -18px rgba(28,26,22,.35);transform:rotate(-.3deg)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="/">← Clippings</a><a href="/terms/">Terms of use</a></div>
+<main class="card">
+<h1>Clippings — for judges</h1>
+<blockquote>
+<p><strong>Cut a headline from words your subreddit already posted. The sub votes. The prize is the title of tomorrow's post.</strong></p>
+</blockquote>
+<h2>The 30-second path</h2>
+<ol>
+<li>Open the demo post: <strong><a href="https://www.reddit.com/r/ClippingsKitchen/comments/1ye2u86/" rel="noopener">Clippings No. 1 in r/ClippingsKitchen</a></strong>, or the newest post in <a href="https://www.reddit.com/r/ClippingsKitchen/" rel="noopener">r/ClippingsKitchen</a> (a new edition every day at 13:00 UTC). The app is installed there and stays unpublished, as the event asks.</li>
+<li>Tap a tile in <strong>Today's cuttings</strong>, or <strong>Cut today's headline</strong>. Every tile is a word cut from that subreddit's own posts and comments; the credit line says how many threads and redditors supplied them.</li>
+<li>Tap tiles into the rail, then <strong>File</strong>. The scoop score stamps instantly.</li>
+<li><strong>Judge today's headlines</strong>: pick the better line in each pair. Your picks move the board.</li>
+<li>Come back after the daily close (13:00 UTC): the winning headline is the title of the next day's post, credited to its author. <strong>Past front pages</strong> shows every edition.</li>
+</ol>
+<p>No sign-up and no setup: it runs inside a Reddit post. Moderators get a subreddit menu (open today's edition, spike a headline, pause, tile report).</p>
+<h2>Receipts</h2>
+<p>Every number below comes from a command or a log in this repo.</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Number</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Live loop probe on real Devvit Redis</td>
+<td><strong>13/13 steps</strong> (open edition, tray, filing, 409 on a second filing, retry path, pairs, votes move rank, share, close crowns, morgue, streak) in <strong>3,435–3,690 ms</strong>, 7 runs</td>
+<td><a href="https://github.com/edycutjong/clippings/blob/main/evidence/live-upgrade-hardening-2026-11-28.txt" rel="noopener"><code>evidence/live-upgrade-hardening-2026-11-28.txt</code></a> and the other <code>evidence/*live*</code> logs</td>
+</tr>
+<tr>
+<td>Scheduled daily close, live on Reddit</td>
+<td>fired by itself at 13:01 UTC on <strong>7 days</strong> (29 Nov to 5 Dec) in the developer playtest sub, <strong>2.8 to 4.3 s</strong> per close, each publishing the next edition</td>
+<td><a href="https://github.com/edycutjong/clippings/blob/main/evidence/live-closes-2026-12-05.txt" rel="noopener"><code>evidence/live-closes-2026-12-05.txt</code></a></td>
+</tr>
+<tr>
+<td>Installed app version</td>
+<td><strong>v0.0.29</strong> in r/ClippingsKitchen (6 Dec 2026)</td>
+<td><a href="https://developers.reddit.com/apps/clippings-press" rel="noopener">app page</a></td>
+</tr>
+<tr>
+<td>Tests</td>
+<td><strong>122</strong> in 8 files (vitest)</td>
+<td><code>npm test</code></td>
+</tr>
+<tr>
+<td>Property-based verification</td>
+<td><strong>3,000 generated cases</strong> (3 properties × 1,000): no blocked or moderator-listed word ever becomes a tile; the tray always holds 16–24 distinct tiles with ≤ 3 per source item; the same sub, edition and posts always cut the same tray</td>
+<td><a href="https://github.com/edycutjong/clippings/blob/main/src/server/tiles/tiles.property.test.ts" rel="noopener"><code>src/server/tiles/tiles.property.test.ts</code></a></td>
+</tr>
+<tr>
+<td>Defect the property test found</td>
+<td>a moderator-blocked word could still enter as a HOUSE tile on a thin day; fixed, and pinned by a regression test named for it</td>
+<td><code>fix:</code> commit 23920c3, <code>src/server/tiles/tiles.test.ts</code></td>
+</tr>
+<tr>
+<td>E2E</td>
+<td><strong>9 Playwright tests</strong>: landing page (smoke, deck, 404, 375/768/1440 px) and the webview's core loop on the local preview harness</td>
+<td><a href="https://github.com/edycutjong/clippings/blob/main/e2e/" rel="noopener"><code>e2e/</code></a></td>
+</tr>
+<tr>
+<td>Upload readiness</td>
+<td><strong>19 checks</strong>: <code>devvit.json</code> valid against Reddit's schema, every referenced file built, every trigger/scheduler/menu/form endpoint routed, one Devvit version</td>
+<td><code>npm run upload:check</code> (CI Stage 6)</td>
+</tr>
+</tbody>
+</table>
+<h2>Reproduce</h2>
+<p><strong>Real path (the product):</strong> a Reddit account and a test subreddit you moderate.</p>
+<pre><code class="language-bash">npm install
+npx devvit login
+npm run upload                      # build + readiness check + devvit upload (never publish)
+npx devvit playtest &lt;your_test_subreddit&gt;
+</code></pre>
+<p>The install opens <strong>No. 1</strong>; the scheduler closes each day at 13:00 UTC.</p>
+<p><strong>Local preview harness (not the product):</strong> <code>npm run build &amp;&amp; npm run preview:webview</code> serves the real webview and the real play/close code over in-memory fakes and a written fixture subreddit, with a <strong>simulated Reddit API</strong>. It is what the E2E tests and the README GIF use. Nothing it shows comes from a real subreddit.</p>
+<h2>Honest limitations</h2>
+<ol>
+<li><strong>A thin subreddit makes a weaker game.</strong> Tiles come only from the sub's own text (then up to three source subs, then HOUSE words). A quiet sub gets HOUSE tiles, and they are labelled.</li>
+<li><strong>No outside players yet.</strong> The scheduled close has run live (7 days in the playtest sub), but nobody filed there, so no edition has been titled by a real winning headline yet. The public demo sub went live on 6 Dec 2026.</li>
+<li><strong>Journeys events are dropped until an app passes review</strong>, and the app stays unpublished for judging, so no Journeys receipt is observable.</li>
+</ol>
+<h2>Links</h2>
+<ul>
+<li>Play: <a href="https://www.reddit.com/r/ClippingsKitchen/" rel="noopener">https://www.reddit.com/r/ClippingsKitchen/</a></li>
+<li>Repo: <a href="https://github.com/edycutjong/clippings" rel="noopener">https://github.com/edycutjong/clippings</a></li>
+<li>Devpost entry: <a href="https://devpost.com/software/clippings" rel="noopener">https://devpost.com/software/clippings</a></li>
+<li>App: <a href="https://developers.reddit.com/apps/clippings-press" rel="noopener">https://developers.reddit.com/apps/clippings-press</a></li>
+<li>Architecture: <a href="https://raw.githubusercontent.com/edycutjong/clippings/main/docs/architecture.png" rel="noopener"><code>docs/architecture.png</code></a> · Platform friction log: <a href="https://github.com/edycutjong/clippings/blob/main/docs/DX-REPORT.md" rel="noopener"><code>docs/DX-REPORT.md</code></a></li>
+<li>Hackathon: <a href="https://redditgameofday2026.devpost.com/" rel="noopener">https://redditgameofday2026.devpost.com/</a></li>
+</ul>
+</main>
+<footer><a href="https://www.reddit.com/r/ClippingsKitchen/">Play on Reddit</a><a href="/">Home</a><a href="/terms/">Terms of use</a><a href="https://github.com/edycutjong/clippings/blob/main/JUDGE.md">Source of this page (JUDGE.md)</a><a href="https://www.reddit.com/policies/privacy-policy">Reddit Privacy Policy</a></footer>
+</div>
+</body>
+</html>
