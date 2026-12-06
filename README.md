@@ -11,6 +11,9 @@
   [![For Judges](https://img.shields.io/badge/⚖️_For-Judges-06b6d4?style=for-the-badge)](JUDGE.md)
   [![Architecture](https://img.shields.io/badge/🏗️_Architecture-Diagram-f59e0b?style=for-the-badge)](https://raw.githubusercontent.com/edycutjong/clippings/main/docs/architecture.png)
   [![Built for Reddit Game of the Day](https://img.shields.io/badge/Devpost-Reddit_Game_of_the_Day_2026-8b5cf6?style=for-the-badge)](https://redditgameofday2026.devpost.com/)
+  [![Devpost entry](https://img.shields.io/badge/Devpost-Entry-003E54?style=for-the-badge&logo=devpost&logoColor=white)](https://devpost.com/software/clippings)
+  [![Write-up on dev.to](https://img.shields.io/badge/dev.to-Write--up-0A0A0A?style=for-the-badge&logo=devdotto&logoColor=white)](https://dev.to/edycutjong/devvits-redis-throws-on-a-watch-conflict-6-surprises-building-a-daily-reddit-game-e1g)
+  [![Post on X](https://img.shields.io/badge/X-Post-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/edycutjong/status/2129524575126069522)
 
   <br/>
 
