@@ -14,7 +14,7 @@ export default defineConfig({
   build: {
     outDir: here("./dist-site"),
     emptyOutDir: true,
-    rollupOptions: { input: { main: here("./site/index.html"), deck: here("./site/deck/index.html"), notFound: here("./site/404.html"), terms: here("./site/terms/index.html"), privacy: here("./site/privacy/index.html") } },
+    rollupOptions: { input: { main: here("./site/index.html"), deck: here("./site/deck/index.html"), notFound: here("./site/404.html"), terms: here("./site/terms/index.html"), privacy: here("./site/privacy/index.html"), judge: here("./site/judge/index.html") } },
   },
   preview: { port: 4174, strictPort: true },
   plugins: [
