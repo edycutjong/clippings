@@ -43,8 +43,10 @@ export function redditPort(): RedditPort {
       const posts = await reddit.getNewPosts({ subredditName: sub, limit, pageSize: Math.min(limit, 100) }).all();
       return posts.filter((p) => (p.authorName ?? "").toLowerCase() === me).map((p) => ({ id: p.id, title: p.title }));
     },
+    // No custom colours: shreddit drew textColor "light" as dark text on the #1C1A16 pill (seen live 2026-12-06).
+    // Reddit's default flair colours stay readable in every view, as in semalam-market.
     async setPostFlair(sub, postId, text) {
-      await reddit.setPostFlair({ subredditName: sub, postId: t3(postId), text, backgroundColor: "#1C1A16", textColor: "light" });
+      await reddit.setPostFlair({ subredditName: sub, postId: t3(postId), text });
     },
     async submitComment(parentId, text) {
       const id = parentId.startsWith("t1_") ? t1(parentId) : t3(parentId);
@@ -70,7 +72,7 @@ export function redditPort(): RedditPort {
       return f?.flairText ?? "";
     },
     async setUserFlair(sub, username, text) {
-      await reddit.setUserFlair({ subredditName: sub, username, text, backgroundColor: "#1C1A16", textColor: "light" });
+      await reddit.setUserFlair({ subredditName: sub, username, text });
     },
   };
 }
