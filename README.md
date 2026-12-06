@@ -6,6 +6,7 @@
 
   <br/>
 
+  [![Play on Reddit](https://img.shields.io/badge/▶_Play-r%2FClippingsKitchen-c4122f?style=for-the-badge)](https://www.reddit.com/r/ClippingsKitchen/)
   [![Devvit App](https://img.shields.io/badge/🚀_Devvit-App-ff4500?style=for-the-badge)](https://developers.reddit.com/apps/clippings-press)
   [![For Judges](https://img.shields.io/badge/⚖️_For-Judges-06b6d4?style=for-the-badge)](JUDGE.md)
   [![Architecture](https://img.shields.io/badge/🏗️_Architecture-Diagram-f59e0b?style=for-the-badge)](https://raw.githubusercontent.com/edycutjong/clippings/main/docs/architecture.png)
