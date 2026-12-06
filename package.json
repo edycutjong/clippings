@@ -1,6 +1,6 @@
 {
   "name": "clippings",
-  "version": "0.1.0",
+  "version": "0.1.3",
   "private": true,
   "description": "Clippings: a daily headline game for Reddit. Each day's word tiles are cut from the subreddit's own posts; the winning headline becomes the title of tomorrow's post.",
   "type": "module",
